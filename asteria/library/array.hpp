@@ -13,40 +13,48 @@ std_array_slice(V_array data, optV_integer from, optV_integer length);
 
 // `std.array.replace_slice`
 V_array
-std_array_replace_slice(V_array data, optV_integer from, optV_integer length, V_array replacement,
-                        optV_integer rfrom, optV_integer rlength);
+std_array_replace_slice(V_array data, optV_integer from, optV_integer length,
+      V_array replacement, optV_integer rfrom, optV_integer rlength);
 
 // `std.array.find`
 optV_integer
-std_array_find(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_find(Global_Context& global, V_array data, optV_integer from,
+      optV_integer length, Value target);
 
 // `std.array.find_not`
 optV_integer
-std_array_find_not(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_find_not(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.rfind`
 optV_integer
-std_array_rfind(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_rfind(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.rfind`
 optV_integer
-std_array_rfind_not(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_rfind_not(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.count`
 V_integer
-std_array_count(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_count(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.count_not`
 V_integer
-std_array_count_not(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_count_not(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.exclude`
 V_array
-std_array_exclude(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_exclude(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.exclude_not`
 V_array
-std_array_exclude_not(Global_Context& global, V_array data, optV_integer from, optV_integer length, Value target);
+std_array_exclude_not(Global_Context& global, V_array data,
+      optV_integer from, optV_integer length, Value target);
 
 // `std.array.is_sorted`
 V_boolean
@@ -54,19 +62,23 @@ std_array_is_sorted(Global_Context& global, V_array data, optV_function comparat
 
 // `std.array.binary_search`
 optV_integer
-std_array_binary_search(Global_Context& global, V_array data, Value target, optV_function comparator);
+std_array_binary_search(Global_Context& global, V_array data,
+      Value target, optV_function comparator);
 
 // `std.array.lower_bound`
 V_integer
-std_array_lower_bound(Global_Context& global, V_array data, Value target, optV_function comparator);
+std_array_lower_bound(Global_Context& global, V_array data,
+      Value target, optV_function comparator);
 
 // `std.array.upper_bound`
 V_integer
-std_array_upper_bound(Global_Context& global, V_array data, Value target, optV_function comparator);
+std_array_upper_bound(Global_Context& global, V_array data,
+      Value target, optV_function comparator);
 
 // `std.array.equal_range`
 pair<V_integer, V_integer>
-std_array_equal_range(Global_Context& global, V_array data, Value target, optV_function comparator);
+std_array_equal_range(Global_Context& global, V_array data,
+      Value target, optV_function comparator);
 
 // `std.array.sort`
 V_array

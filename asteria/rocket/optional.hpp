@@ -34,33 +34,30 @@ class optional
 
   public:
     // 19.6.3.1, constructors
-    constexpr
-    optional(nullopt_t = nullopt)
-      noexcept
+    constexpr optional(nullopt_t = nullopt) noexcept
       :
         m_stor()
       { }
 
     optional(const value_type& value)
-      noexcept(is_nothrow_copy_constructible<value_type>::value)
+          noexcept(is_nothrow_copy_constructible<value_type>::value)
       { this->m_stor.emplace_back(value);  }
 
     optional(value_type&& value)
-      noexcept(is_nothrow_move_constructible<value_type>::value)
+          noexcept(is_nothrow_move_constructible<value_type>::value)
       { this->m_stor.emplace_back(move(value));  }
 
     template<typename yvalueT,
     ASTERIA_ENABLE_IF(is_convertible<yvalueT&&, value_type>::value)>
     optional(yvalueT&& yvalue)
-      noexcept(is_nothrow_constructible<value_type, yvalueT&&>::value)
+          noexcept(is_nothrow_constructible<value_type, yvalueT&&>::value)
       { this->m_stor.emplace_back(forward<yvalueT>(yvalue));  }
 
     template<typename yvalueT,
     ASTERIA_ENABLE_IF(is_convertible<const typename optional<yvalueT>::value_type&,
                                     value_type>::value)>
     optional(const optional<yvalueT>& other)
-      noexcept(is_nothrow_constructible<value_type,
-               const typename optional<yvalueT>::value_type&>::value)
+          noexcept(is_nothrow_constructible<value_type, const typename optional<yvalueT>::value_type&>::value)
       {
         if(other.m_stor.empty())
           this->m_stor.emplace_back(other.m_stor.front());
@@ -70,8 +67,7 @@ class optional
     ASTERIA_ENABLE_IF(is_convertible<typename optional<yvalueT>::value_type&&,
                                     value_type>::value)>
     optional(optional<yvalueT>&& other)
-      noexcept(is_nothrow_constructible<value_type,
-               typename optional<yvalueT>::value_type&&>::value)
+          noexcept(is_nothrow_constructible<value_type, typename optional<yvalueT>::value_type&&>::value)
       {
         if(!other.m_stor.empty())
           this->m_stor.emplace_back(move(other.m_stor.mut_front()));
@@ -164,24 +160,20 @@ class optional
     // 19.6.3.4, swap
     optional&
     swap(optional& other)
-      noexcept(conjunction<is_nothrow_swappable<value_type>,
-                           is_nothrow_move_constructible<value_type>,
-                           is_nothrow_move_assignable<value_type>>::value)
+          noexcept(conjunction<is_nothrow_swappable<value_type>, is_nothrow_move_constructible<value_type>, is_nothrow_move_assignable<value_type>>::value)
       {
         this->m_stor.swap(other.m_stor);
         return *this;
       }
 
-    explicit constexpr
-    operator bool()
-      const noexcept
+    explicit constexpr operator
+    bool() const noexcept
       { return this->m_stor.size() != 0;  }
 
   private:
     [[noreturn]] ASTERIA_NEVER_INLINE
     reference
-    do_throw_valueless()
-      const
+    do_throw_valueless() const
       {
         noadl::sprintf_and_throw<length_error>("variant: no value set");
       }
@@ -190,13 +182,11 @@ class optional
     // 19.6.3.5, observers
     constexpr
     bool
-    has_value()
-      const noexcept
+    has_value() const noexcept
       { return this->m_stor.size() != 0;  }
 
     const_reference
-    value()
-      const
+    value() const
       {
         return this->m_stor.empty()
                  ? this->do_throw_valueless()
@@ -213,8 +203,7 @@ class optional
 
     // N.B. This is a non-standard extension.
     const value_type*
-    value_ptr()
-      const
+    value_ptr() const
       {
         return this->m_stor.empty()
                  ? nullptr
@@ -233,8 +222,7 @@ class optional
     // N.B. The return type differs from `std::variant`.
     template<typename defvalT>
     typename select_type<const_reference, defvalT&&>::type
-    value_or(defvalT&& defval)
-      const
+    value_or(defvalT&& defval) const
       {
         return this->m_stor.empty()
                  ? forward<defvalT>(defval)
@@ -263,8 +251,7 @@ class optional
 
     constexpr
     const_reference
-    operator*()
-      const
+    operator*() const
       { return this->m_stor.front();  }
 
     constexpr
@@ -274,8 +261,7 @@ class optional
 
     constexpr
     const value_type*
-    operator->()
-      const
+    operator->() const
       { return ::std::addressof(this->m_stor.front());  }
 
     constexpr
@@ -285,8 +271,7 @@ class optional
 
     // 19.6.3.6, modifiers
     optional&
-    reset()
-      noexcept
+    reset() noexcept
       {
         this->m_stor.clear();
         return *this;
@@ -321,70 +306,66 @@ template<typename valueT>
 constexpr
 bool
 operator==(const optional<valueT>& lhs, const optional<valueT>& rhs)
-  noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
+      noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
   { return (lhs && rhs) ? (*lhs == *rhs) : (!lhs == !rhs);  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const optional<valueT>& lhs, const optional<valueT>& rhs)
-  noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
+      noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
   { return (lhs && rhs) ? (*lhs != *rhs) : (!lhs != !rhs);  }
 
 template<typename valueT>
 constexpr
 bool
-operator==(const optional<valueT>& lhs, nullopt_t)
-  noexcept
+operator==(const optional<valueT>& lhs, nullopt_t) noexcept
   { return !lhs;  }
 
 template<typename valueT>
 constexpr
 bool
-operator!=(const optional<valueT>& lhs, nullopt_t)
-  noexcept
+operator!=(const optional<valueT>& lhs, nullopt_t) noexcept
   { return !!lhs;  }
 
 template<typename valueT>
 constexpr
 bool
-operator==(nullopt_t, const optional<valueT>& rhs)
-  noexcept
+operator==(nullopt_t, const optional<valueT>& rhs) noexcept
   { return !rhs;  }
 
 template<typename valueT>
 constexpr
 bool
-operator!=(nullopt_t, const optional<valueT>& rhs)
-  noexcept
+operator!=(nullopt_t, const optional<valueT>& rhs) noexcept
   { return !!rhs;  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(const optional<valueT>& lhs, const valueT& rhs)
-  noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
+      noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
   { return !!lhs && (*lhs == rhs);  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const optional<valueT>& lhs, const valueT& rhs)
-  noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
+      noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
   { return !lhs || (*lhs != rhs);  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(const valueT& lhs, const optional<valueT>& rhs)
-  noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
+      noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
   { return !!rhs && (lhs == *rhs);  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const valueT& lhs, const optional<valueT>& rhs)
-  noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
+      noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
   { return !rhs || (lhs != *rhs);  }
 
 template<typename charT, typename valueT>

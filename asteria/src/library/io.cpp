@@ -61,8 +61,8 @@ class IOF_Sentry
         ::funlockfile(this->m_fp);
       }
 
-    operator ::FILE*()
-      const noexcept
+    operator
+    ::FILE*() const noexcept
       { return this->m_fp;  }
 
     IOF_Sentry(const IOF_Sentry&) = delete;
@@ -96,7 +96,8 @@ do_write_utf8_common(const IOF_Sentry& sentry, const cow_string& text)
   }
 
 size_t
-do_format_write_utf8_common(const IOF_Sentry& sentry, const V_string& templ, const cow_vector<Value>& values)
+do_format_write_utf8_common(const IOF_Sentry& sentry, const V_string& templ,
+      const cow_vector<Value>& values)
   {
     // Prepare inserters.
     cow_vector<formatter> insts;

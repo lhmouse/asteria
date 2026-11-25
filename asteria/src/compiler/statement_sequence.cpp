@@ -325,14 +325,12 @@ enum scope_flags : uint32_t
 
 constexpr
 scope_flags
-operator&(scope_flags x, scope_flags y)
-  noexcept
+operator&(scope_flags x, scope_flags y) noexcept
   { return (scope_flags) ((uint32_t) x & (uint32_t) y);  }
 
 constexpr
 scope_flags
-operator|(scope_flags x, scope_flags y)
-  noexcept
+operator|(scope_flags x, scope_flags y) noexcept
   { return (scope_flags) ((uint32_t) x | (uint32_t) y);  }
 
 opt<Statement>
@@ -357,8 +355,8 @@ do_accept_expression_opt(Token_Stream& tstrm)
   }
 
 bool
-do_accept_expression_and_check(cow_vector<Expression_Unit>& units, Token_Stream& tstrm,
-                               bool by_ref)
+do_accept_expression_and_check(cow_vector<Expression_Unit>& units,
+      Token_Stream& tstrm, bool by_ref)
   {
     auto sloc = tstrm.next_sloc();
     if(!do_accept_expression(units, tstrm))
@@ -992,7 +990,7 @@ do_accept_while_statement_opt(Token_Stream& tstrm, scope_flags scope)
 
 opt<Statement>
 do_accept_for_complement_range_opt(Token_Stream& tstrm, const Source_Location& op_sloc,
-                                   scope_flags scope)
+      scope_flags scope)
   {
     // for-complement-range ::=
     //   `each` identifier ( [ `,` `:` `=` ] identifier )? arrow-initializer `)`
@@ -1086,8 +1084,8 @@ do_accept_for_initializer_opt(Token_Stream& tstrm)
   }
 
 opt<Statement>
-do_accept_for_complement_triplet_opt(Token_Stream& tstrm, const Source_Location& op_sloc,
-                                     scope_flags scope)
+do_accept_for_complement_triplet_opt(Token_Stream& tstrm,
+      const Source_Location& op_sloc, scope_flags scope)
   {
     // for-complement-triplet ::=
     //   for-initializer ( expression )? `;` ( expression )? `)`
@@ -1141,7 +1139,7 @@ do_accept_for_complement_triplet_opt(Token_Stream& tstrm, const Source_Location&
 
 opt<Statement>
 do_accept_for_complement_opt(Token_Stream& tstrm, const Source_Location& op_sloc,
-                             scope_flags scope)
+      scope_flags scope)
   {
     // for-complement ::=
     //   for-complement-range
@@ -1631,8 +1629,7 @@ constexpr s_prefix_keyword_xop[] =
 
 constexpr
 bool
-operator==(const Prefix_Keyword_Xop& lhs, Keyword rhs)
-  noexcept
+operator==(const Prefix_Keyword_Xop& lhs, Keyword rhs) noexcept
   {
     return lhs.kwrd == rhs;
   }
@@ -1655,8 +1652,7 @@ constexpr s_prefix_punctuator_xop[] =
 
 constexpr
 bool
-operator==(const Prefix_Punctuator_Xop& lhs, Punctuator rhs)
-  noexcept
+operator==(const Prefix_Punctuator_Xop& lhs, Punctuator rhs) noexcept
   {
     return lhs.punct == rhs;
   }
@@ -2315,8 +2311,7 @@ constexpr s_postfix_punctuator_xop[] =
 
 constexpr
 bool
-operator==(const Postfix_Punctuator_Xop& lhs, Punctuator rhs)
-  noexcept
+operator==(const Postfix_Punctuator_Xop& lhs, Punctuator rhs) noexcept
   {
     return lhs.punct == rhs;
   }
@@ -2628,8 +2623,7 @@ constexpr s_infix_punctuator_xop[] =
 
 constexpr
 bool
-operator==(const Infix_Punctuator_Xop& lhs, Punctuator rhs)
-  noexcept
+operator==(const Infix_Punctuator_Xop& lhs, Punctuator rhs) noexcept
   {
     return lhs.punct == rhs;
   }
@@ -2740,8 +2734,7 @@ Statement_Sequence::
 
 void
 Statement_Sequence::
-clear()
-  noexcept
+clear() noexcept
   {
     this->m_stmts.clear();
   }

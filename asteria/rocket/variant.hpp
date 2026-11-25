@@ -57,29 +57,25 @@ class variant
     template<size_t indexT>
     ASTERIA_PURE
     const typename alternative_at<indexT>::type*
-    do_cast_storage()
-      const noexcept
+    do_cast_storage() const noexcept
       { return (const typename alternative_at<indexT>::type*) this->m_stor;  }
 
     template<size_t indexT>
     ASTERIA_PURE
     typename alternative_at<indexT>::type*
-    do_cast_storage()
-      noexcept
+    do_cast_storage() noexcept
       { return (typename alternative_at<indexT>::type*) this->m_stor;  }
 
   public:
     // 23.7.3.1, constructors
-    ASTERIA_CONSTEXPR_INLINE variant()
-      noexcept(is_nothrow_constructible<typename alternative_at<0>::type>::value)
+    ASTERIA_CONSTEXPR_INLINE variant() noexcept(is_nothrow_constructible<typename alternative_at<0>::type>::value)
       :
         m_init_stor(), m_init_index()
       { }
 
     template<typename paramT,
     ASTERIA_ENABLE_IF_HAS_VALUE(index_of<typename decay<paramT>::type>::value)>
-    variant(paramT&& param)
-      noexcept(is_nothrow_constructible<typename decay<paramT>::type, paramT&&>::value)
+    variant(paramT&& param) noexcept(is_nothrow_constructible<typename decay<paramT>::type, paramT&&>::value)
       {
 #ifdef ASTERIA_DEBUG
         ::std::memset(this->m_stor, '*', sizeof(m_stor));
@@ -92,7 +88,7 @@ class variant
       }
 
     variant(const variant& other)
-      noexcept(conjunction<is_nothrow_copy_constructible<altsT>...>::value)
+          noexcept(conjunction<is_nothrow_copy_constructible<altsT>...>::value)
       {
 #ifdef ASTERIA_DEBUG
         ::std::memset(this->m_stor, '*', sizeof(m_stor));
@@ -104,8 +100,7 @@ class variant
         this->m_index = index_new;
       }
 
-    variant(variant&& other)
-      noexcept
+    variant(variant&& other) noexcept
       {
 #ifdef ASTERIA_DEBUG
         ::std::memset(this->m_stor, '*', sizeof(m_stor));
@@ -174,8 +169,7 @@ class variant
     template<typename paramT,
     ASTERIA_ENABLE_IF_HAS_VALUE(index_of<paramT>::value)>
     variant&
-    operator=(paramT&& param)
-      & noexcept(is_nothrow_move_assignable<paramT>::value)
+    operator=(paramT&& param) & noexcept(is_nothrow_move_assignable<paramT>::value)
       {
         auto index_old = this->m_index;
         constexpr auto index_new = index_of<paramT>::value;
@@ -239,8 +233,8 @@ class variant
       }
 
     variant&
-    operator=(variant&& other)
-      & noexcept(conjunction<is_nothrow_move_assignable<altsT>...>::value)
+    operator=(variant&& other) &
+          noexcept(conjunction<is_nothrow_move_assignable<altsT>...>::value)
       {
         auto index_old = this->m_index;
         auto index_new = other.m_index;
@@ -273,8 +267,7 @@ class variant
 
     // 23.7.3.6, swap
     variant&
-    swap(variant& other)
-      noexcept(conjunction<is_nothrow_swappable<altsT>...>::value)
+    swap(variant& other) noexcept(conjunction<is_nothrow_swappable<altsT>...>::value)
       {
         auto index_old = this->m_index;
         auto index_new = other.m_index;
@@ -317,8 +310,7 @@ class variant
   private:
     [[noreturn]] ASTERIA_NEVER_INLINE
     void
-    do_throw_index_mismatch(size_t yindex, const type_info& ytype)
-      const
+    do_throw_index_mismatch(size_t yindex, const type_info& ytype) const
       {
         noadl::sprintf_and_throw<invalid_argument>(
               "variant: index mismatch (expecting `%d` [`%s`], got `%d` [`%s`]).",
@@ -328,18 +320,15 @@ class variant
 
   public:
     // 23.7.3.5, value status
-    ASTERIA_CONSTEXPR_INLINE
-    size_t
-    index()
-      const noexcept
+    ASTERIA_CONSTEXPR_INLINE size_t
+    index() const noexcept
       {
         ASTERIA_ASSERT(this->m_index < alternative_size);
         return this->m_index;
       }
 
     const type_info&
-    type()
-      const noexcept
+    type() const noexcept
       {
         static const type_info* const ti_table[] = { &(typeid(altsT))... };
         return *(ti_table[this->m_index]);
@@ -348,8 +337,7 @@ class variant
     // accessors
     template<size_t indexT>
     const typename alternative_at<indexT>::type*
-    ptr()
-      const noexcept
+    ptr() const noexcept
       {
         if(this->m_index != indexT)
           return nullptr;
@@ -359,16 +347,14 @@ class variant
     template<typename targetT,
     ASTERIA_ENABLE_IF_HAS_VALUE(index_of<targetT>::value)>
     const targetT*
-    ptr()
-      const noexcept
+    ptr() const noexcept
       {
         return this->ptr<index_of<targetT>::value>();
       }
 
     template<size_t indexT>
     typename alternative_at<indexT>::type*
-    mut_ptr()
-      noexcept
+    mut_ptr() noexcept
       {
         if(this->m_index != indexT)
           return nullptr;
@@ -378,16 +364,14 @@ class variant
     template<typename targetT,
     ASTERIA_ENABLE_IF_HAS_VALUE(index_of<targetT>::value)>
     targetT*
-    mut_ptr()
-      noexcept
+    mut_ptr() noexcept
       {
         return this->mut_ptr<index_of<targetT>::value>();
       }
 
     template<size_t indexT>
     const typename alternative_at<indexT>::type&
-    as()
-      const
+    as() const
       {
         if(this->m_index != indexT)
           this->do_throw_index_mismatch(indexT,
@@ -398,8 +382,7 @@ class variant
     template<typename targetT,
     ASTERIA_ENABLE_IF_HAS_VALUE(index_of<targetT>::value)>
     const targetT&
-    as()
-      const
+    as() const
       {
         return this->as<index_of<targetT>::value>();
       }
@@ -424,8 +407,7 @@ class variant
 
     template<typename visitorT>
     void
-    visit(visitorT&& visitor)
-      const
+    visit(visitorT&& visitor) const
       {
         static constexpr auto nt_funcs =
              details_variant::const_func_table<void (const void*, visitorT&&),
@@ -448,9 +430,7 @@ class variant
     // 23.7.3.4, modifiers
     template<size_t indexT, typename... paramsT>
     typename alternative_at<indexT>::type&
-    emplace(paramsT&&... params)
-      noexcept(is_nothrow_constructible<typename alternative_at<indexT>::type,
-                                        paramsT&&...>::value)
+    emplace(paramsT&&... params) noexcept(is_nothrow_constructible<typename alternative_at<indexT>::type, paramsT&&...>::value)
       {
         auto index_old = this->m_index;
         constexpr auto index_new = indexT;
@@ -489,7 +469,7 @@ class variant
     template<typename targetT, typename... paramsT>
     targetT&
     emplace(paramsT&&... params)
-      noexcept(is_nothrow_constructible<targetT, paramsT&&...>::value)
+          noexcept(is_nothrow_constructible<targetT, paramsT&&...>::value)
       {
         return this->emplace<index_of<targetT>::value>(
                          forward<paramsT>(params)...);
@@ -504,8 +484,7 @@ const size_t variant<altsT...>::alternative_size;
 template<typename... altsT>
 inline
 void
-swap(variant<altsT...>& lhs, variant<altsT...>& rhs)
-  noexcept(noexcept(lhs.swap(rhs)))
+swap(variant<altsT...>& lhs, variant<altsT...>& rhs) noexcept(noexcept(lhs.swap(rhs)))
   { lhs.swap(rhs);  }
 
 }  // namespace asteria

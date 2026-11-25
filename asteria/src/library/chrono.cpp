@@ -137,7 +137,8 @@ do_match(const char*& rptr_out, const char* cstr, size_t len)
 template<uint32_t N, uint32_t S>
 inline
 bool
-do_match(const char*& rptr_out, uint32_t& add_to_value, const char (&cstrs)[N][S], int limit)
+do_match(const char*& rptr_out, uint32_t& add_to_value,
+      const char (&cstrs)[N][S], int limit)
   {
     // If a previous match has failed, don't do anything.
     if(rptr_out == nullptr)

@@ -24,7 +24,8 @@ do_throw_if_error(::FILE* fp)
 
 template<typename xwcharT, typename xmbrtowcT>
 size_t
-do_xfgetn_common(::FILE* fp, xmbrtowcT&& xmbrtowc, ::mbstate_t& mbst, xwcharT* ws, size_t n)
+do_xfgetn_common(::FILE* fp, xmbrtowcT&& xmbrtowc,
+      ::mbstate_t& mbst, xwcharT* ws, size_t n)
   {
     ::flockfile(fp);
     const unique_ptr<::FILE, void (::FILE*)> lock(fp, ::funlockfile);
@@ -84,7 +85,8 @@ do_xfgetn_common(::FILE* fp, xmbrtowcT&& xmbrtowc, ::mbstate_t& mbst, xwcharT* w
 
 template<typename xwcharT, typename xwcrtombT>
 size_t
-do_xfputn_common(::FILE* fp, xwcrtombT&& xwcrtomb, ::mbstate_t& mbst, const xwcharT* ws, size_t n)
+do_xfputn_common(::FILE* fp, xwcrtombT&& xwcrtomb, ::mbstate_t& mbst,
+      const xwcharT* ws, size_t n)
   {
     ::flockfile(fp);
     const unique_ptr<::FILE, void (::FILE*)> lock(fp, ::funlockfile);

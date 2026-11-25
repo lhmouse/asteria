@@ -23,8 +23,7 @@ class Variable
     int m_gc_ref;  // uninitialized by default
 
   public:
-    Variable()
-      noexcept
+    Variable() noexcept
       { }
 
   public:
@@ -34,13 +33,11 @@ class Variable
 
     // accessors
     bool
-    initialized()
-      const noexcept
+    initialized() const noexcept
       { return this->m_init;  }
 
     const Value&
-    value()
-      const noexcept
+    value() const noexcept
       { return this->m_value;  }
 
     Value&
@@ -57,21 +54,18 @@ class Variable
       }
 
     void
-    uninitialize()
-      noexcept
+    uninitialize() noexcept
       {
         this->m_value = &"[[`destroyed variable`]]";
         this->m_init = false;
       }
 
     bool
-    immutable()
-      const noexcept
+    immutable() const noexcept
       { return this->m_immutable;  }
 
     void
-    set_immutable(bool immut = true)
-      noexcept
+    set_immutable(bool immut = true) noexcept
       { this->m_immutable = immut;  }
   };
 

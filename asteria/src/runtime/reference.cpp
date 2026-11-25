@@ -21,8 +21,7 @@ template class variant<ASTERIA_EINUD0SU_(Reference::St)>;
 ASTERIA_FLATTEN
 void
 Reference::
-do_destroy_variant_slow()
-  noexcept
+do_destroy_variant_slow() noexcept
   {
     if(auto st2 = this->m_stor.ptr<St_var>()) {
       // If the variable is only reachable from this reference and its
@@ -38,8 +37,7 @@ do_destroy_variant_slow()
 
 void
 Reference::
-do_throw_not_dereferenceable()
-  const
+do_throw_not_dereferenceable() const
   {
     if(this->m_stor.ptr<St_bad>())
       throw Runtime_Error(xtc_format,
@@ -58,8 +56,7 @@ do_throw_not_dereferenceable()
 
 void
 Reference::
-collect_variables(Variable_HashMap& staged, Variable_HashMap& temp)
-  const
+collect_variables(Variable_HashMap& staged, Variable_HashMap& temp) const
   {
     if(auto st1 = this->m_stor.ptr<St_temp>())
       st1->val.collect_variables(staged, temp);
@@ -75,8 +72,7 @@ collect_variables(Variable_HashMap& staged, Variable_HashMap& temp)
 ASTERIA_FLATTEN
 const Value&
 Reference::
-do_dereference_readonly_slow()
-  const
+do_dereference_readonly_slow() const
   {
     if(auto st1 = this->m_stor.ptr<St_temp>()) {
       // Read this temporary value.
@@ -186,8 +182,7 @@ do_dereference_copy_slow()
 ASTERIA_FLATTEN
 Value&
 Reference::
-dereference_mutable()
-  const
+dereference_mutable() const
   {
     if(this->m_stor.ptr<St_temp>()) {
       // The user is attempting to modify a temporary value. Unlike
@@ -223,8 +218,7 @@ dereference_mutable()
 ASTERIA_FLATTEN
 Value
 Reference::
-dereference_unset()
-  const
+dereference_unset() const
   {
     if(this->m_stor.ptr<St_temp>()) {
       // The user is attempting to modify a temporary value. Unlike

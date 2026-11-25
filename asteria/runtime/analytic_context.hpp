@@ -27,17 +27,15 @@ class Analytic_Context
     // Names found in ancestor contexts will be bound into the
     // instantiated function object.
     Analytic_Context(Uxtc_function, const Abstract_Context* parent_opt,
-                     const cow_vector<phcow_string>& params);
+          const cow_vector<phcow_string>& params);
 
   protected:
     bool
-    do_is_analytic()
-      const noexcept override
+    do_is_analytic() const noexcept override
       { return true;  }
 
     const Abstract_Context*
-    do_get_parent_opt()
-      const noexcept override
+    do_get_parent_opt() const noexcept override
       { return this->m_parent_opt;  }
 
   public:
@@ -46,8 +44,7 @@ class Analytic_Context
     ~Analytic_Context();
 
     const Abstract_Context*
-    get_parent_opt()
-      const noexcept
+    get_parent_opt() const noexcept
       { return this->m_parent_opt;  }
   };
 

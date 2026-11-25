@@ -51,7 +51,7 @@ do_return_rebound_opt(bool dirty, xNode&& bound)
 
 void
 do_collect_variables_for_each(Variable_HashMap& staged, Variable_HashMap& temp,
-                              const cow_vector<AIR_Node>& code)
+      const cow_vector<AIR_Node>& code)
   {
     for(size_t i = 0;  i < code.size();  ++i)
       code.at(i).collect_variables(staged, temp);
@@ -149,7 +149,7 @@ do_get_target_function(const Reference& top)
 
 void
 do_invoke_partial(Reference& self, Executive_Context& ctx, const Source_Location& sloc,
-                  PTC_Aware ptc, const cow_function& target)
+      PTC_Aware ptc, const cow_function& target)
   {
     ctx.global().call_hook(&Abstract_Hooks::on_trap, sloc, ctx);
 
@@ -198,8 +198,7 @@ do_duplicate_sequence(const xContainer& src, int64_t count)
 
 opt<Value>
 AIR_Node::
-get_constant_opt()
-  const noexcept
+get_constant_opt() const noexcept
   {
     switch(this->m_stor.index())
       {
@@ -222,8 +221,7 @@ get_constant_opt()
 
 bool
 AIR_Node::
-is_terminator()
-  const noexcept
+is_terminator() const noexcept
   {
     switch(static_cast<Index>(this->m_stor.index()))
       {
@@ -306,8 +304,7 @@ is_terminator()
 
 opt<AIR_Node>
 AIR_Node::
-rebind_opt(const Abstract_Context& ctx)
-  const
+rebind_opt(const Abstract_Context& ctx) const
   {
     switch(static_cast<Index>(this->m_stor.index()))
       {
@@ -574,8 +571,7 @@ rebind_opt(const Abstract_Context& ctx)
 
 void
 AIR_Node::
-collect_variables(Variable_HashMap& staged, Variable_HashMap& temp)
-  const
+collect_variables(Variable_HashMap& staged, Variable_HashMap& temp) const
   {
     switch(static_cast<Index>(this->m_stor.index()))
       {
@@ -767,8 +763,7 @@ collect_variables(Variable_HashMap& staged, Variable_HashMap& temp)
 
 void
 AIR_Node::
-solidify(AVM_Rod& rod)
-  const
+solidify(AVM_Rod& rod) const
   {
     switch(static_cast<Index>(this->m_stor.index()))
       {

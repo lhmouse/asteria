@@ -65,7 +65,8 @@ do_rsa_sign(const V_string& private_key_path, int type, const uint8_t* m, unsign
   }
 
 bool
-do_rsa_verify(const V_string& public_key_path, int type, const uint8_t* m, unsigned mlen, const V_string& sig)
+do_rsa_verify(const V_string& public_key_path, int type, const uint8_t* m,
+      unsigned mlen, const V_string& sig)
   {
     unique_posix_file key_file(::fopen(public_key_path.safe_c_str(), "rb"));
     if(!key_file)

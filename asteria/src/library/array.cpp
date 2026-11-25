@@ -62,7 +62,7 @@ do_slice(const V_array& data, const optV_integer& from, const optV_integer& leng
 template<typename xIter>
 opt<xIter>
 do_find_opt(Reference& self, Reference_Stack& stack, Global_Context& global,
-            xIter begin, xIter end, const Value& target, bool match)
+      xIter begin, xIter end, const Value& target, bool match)
   {
     for(auto it = move(begin);  it != end;  ++it) {
       bool result;
@@ -86,7 +86,7 @@ do_find_opt(Reference& self, Reference_Stack& stack, Global_Context& global,
 
 Compare
 do_compare_total(Reference& self, Reference_Stack& stack, Global_Context& global,
-                 const optV_function& kcomp, const Value& lhs, const Value& rhs)
+      const optV_function& kcomp, const Value& lhs, const Value& rhs)
   {
     // Use the builtin 3-way comparison operator if no comparator is provided.
     if(ASTERIA_EXPECT(!kcomp))
@@ -103,8 +103,8 @@ do_compare_total(Reference& self, Reference_Stack& stack, Global_Context& global
 
 template<typename xIter>
 pair<xIter, bool>
-do_bsearch(Reference& self, Reference_Stack& stack, Global_Context& global,
-           xIter begin, xIter end, const optV_function& kcomp, const Value& target)
+do_bsearch(Reference& self, Reference_Stack& stack, Global_Context& global, xIter begin,
+      xIter end, const optV_function& kcomp, const Value& target)
   {
     auto bpos = move(begin);
     auto epos = move(end);
@@ -130,9 +130,8 @@ do_bsearch(Reference& self, Reference_Stack& stack, Global_Context& global,
 
 template<typename xIter, typename xPred>
 xIter
-do_bound(Reference& self, Reference_Stack& stack, Global_Context& global,
-         xIter begin, xIter end, const optV_function& kcomp, const Value& target,
-         xPred&& pred)
+do_bound(Reference& self, Reference_Stack& stack, Global_Context& global, xIter begin,
+      xIter end, const optV_function& kcomp, const Value& target, xPred&& pred)
   {
     auto bpos = move(begin);
     auto epos = move(end);
@@ -155,8 +154,8 @@ do_bound(Reference& self, Reference_Stack& stack, Global_Context& global,
 
 template<typename xComparator>
 V_array&
-do_merge_blocks(V_array& output, bool unique, V_array& input, xComparator&& compare,
-                ptrdiff_t bsize)
+do_merge_blocks(V_array& output, bool unique, V_array& input,
+      xComparator&& compare, ptrdiff_t bsize)
   {
     ASTERIA_ASSERT(output.size() >= input.size());
     ASTERIA_ASSERT(bsize > 0);

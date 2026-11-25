@@ -28,22 +28,18 @@ class basic_tinyfmt_str
     open_mode m_mode = tinyfmt_base::open_read_write;
 
   public:
-    basic_tinyfmt_str()
-      noexcept(is_nothrow_default_constructible<string_type>::value)
+    basic_tinyfmt_str() noexcept(is_nothrow_default_constructible<string_type>::value)
       :
         m_str()
       { }
 
-    explicit
-    basic_tinyfmt_str(const allocator_type& alloc)
-      noexcept
+    explicit basic_tinyfmt_str(const allocator_type& alloc) noexcept
       :
         m_str(alloc)
       { }
 
-    explicit
-    basic_tinyfmt_str(open_mode mode, const allocator_type& alloc = allocator_type())
-      noexcept
+    explicit basic_tinyfmt_str(open_mode mode,
+          const allocator_type& alloc = allocator_type()) noexcept
       :
         m_str(alloc), m_mode(mode)
       { }
@@ -51,8 +47,8 @@ class basic_tinyfmt_str
     template<typename xstrT,
     ASTERIA_ENABLE_IF(is_constructible<string_type, xstrT&&, const allocator_type&>::value)>
     basic_tinyfmt_str(xstrT&& xstr, open_mode mode = tinyfmt_base::open_read_write,
-                      const allocator_type& alloc = allocator_type())
-      noexcept(is_nothrow_constructible<string_type, xstrT&&, const allocator_type>::value)
+          const allocator_type& alloc = allocator_type())
+          noexcept(is_nothrow_constructible<string_type, xstrT&&, const allocator_type>::value)
       :
         m_str(forward<xstrT>(xstr), alloc), m_mode(mode)
       { }
@@ -60,20 +56,20 @@ class basic_tinyfmt_str
     // The copy and move constructors are necessary because `basic_tinyfmt`
     // is not move-constructible.
     basic_tinyfmt_str(const basic_tinyfmt_str& other)
-      noexcept(is_nothrow_copy_constructible<string_type>::value)
+          noexcept(is_nothrow_copy_constructible<string_type>::value)
       :
         tinyfmt_type(), m_str(other.m_str), m_off(other.m_off), m_mode(other.m_mode)
       { }
 
-    basic_tinyfmt_str(const basic_tinyfmt_str& other, const allocator_type& alloc)
-      noexcept
+    basic_tinyfmt_str(const basic_tinyfmt_str& other,
+          const allocator_type& alloc) noexcept
       :
         m_str(other.m_str, alloc), m_off(other.m_off), m_mode(other.m_mode)
       { }
 
     basic_tinyfmt_str&
-    operator=(const basic_tinyfmt_str& other)
-      & noexcept(is_nothrow_copy_assignable<string_type>::value)
+    operator=(const basic_tinyfmt_str& other) &
+          noexcept(is_nothrow_copy_assignable<string_type>::value)
       {
         this->m_str = other.m_str;
         this->m_off = other.m_off;
@@ -82,14 +78,13 @@ class basic_tinyfmt_str
       }
 
     basic_tinyfmt_str(basic_tinyfmt_str&& other)
-      noexcept(is_nothrow_move_constructible<string_type>::value)
+          noexcept(is_nothrow_move_constructible<string_type>::value)
       :
         tinyfmt_type(), m_str(move(other.m_str)), m_off(noadl::exchange(other.m_off)),
         m_mode(noadl::exchange(other.m_mode))
       { }
 
-    basic_tinyfmt_str(basic_tinyfmt_str&& other, const allocator_type& alloc)
-      noexcept
+    basic_tinyfmt_str(basic_tinyfmt_str&& other, const allocator_type& alloc) noexcept
       :
         m_str(move(other.m_str), alloc), m_off(noadl::exchange(other.m_off)),
         m_mode(noadl::exchange(other.m_mode))
@@ -97,7 +92,7 @@ class basic_tinyfmt_str
 
     basic_tinyfmt_str&
     operator=(basic_tinyfmt_str& other) &&
-      noexcept(is_nothrow_move_assignable<string_type>::value)
+          noexcept(is_nothrow_move_assignable<string_type>::value)
       {
         this->m_str = move(other.m_str);
         this->m_off = noadl::exchange(other.m_off);
@@ -106,8 +101,7 @@ class basic_tinyfmt_str
       }
 
     basic_tinyfmt_str&
-    swap(basic_tinyfmt_str& other)
-      noexcept(is_nothrow_swappable<string_type>::value)
+    swap(basic_tinyfmt_str& other) noexcept(is_nothrow_swappable<string_type>::value)
       {
         this->m_str.swap(other.m_str);
         ::std::swap(this->m_off, other.m_off);
@@ -120,38 +114,31 @@ class basic_tinyfmt_str
 
     // Gets the internal string.
     const string_type&
-    get_string()
-      const noexcept
+    get_string() const noexcept
       { return this->m_str;  }
 
     const char_type*
-    c_str()
-      const noexcept
+    c_str() const noexcept
       { return this->m_str.c_str();  }
 
     size_t
-    length()
-      const noexcept
+    length() const noexcept
       { return this->m_str.length();  }
 
     const char_type*
-    data()
-      const noexcept
+    data() const noexcept
       { return this->m_str.data();  }
 
     size_t
-    size()
-      const noexcept
+    size() const noexcept
       { return this->m_str.size();  }
 
     ptrdiff_t
-    ssize()
-      const noexcept
+    ssize() const noexcept
       { return this->m_str.ssize();  }
 
     size_t
-    capacity()
-      const noexcept
+    capacity() const noexcept
       { return this->m_str.capacity();  }
 
     basic_tinyfmt_str&
@@ -199,8 +186,7 @@ class basic_tinyfmt_str
     // Does nothing. Strings need not be flushed.
     virtual
     basic_tinyfmt_str&
-    flush()
-      override
+    flush() override
       {
         return *this;
       }
@@ -209,8 +195,7 @@ class basic_tinyfmt_str
     // This cannot fail for strings.
     virtual
     int64_t
-    tell()
-      const override
+    tell() const override
       {
         return this->m_off;
       }
@@ -222,8 +207,7 @@ class basic_tinyfmt_str
     // unspecified state.
     virtual
     basic_tinyfmt_str&
-    seek(int64_t off, seek_dir dir)
-      override
+    seek(int64_t off, seek_dir dir) override
       {
         int64_t orig;
         switch(dir)
@@ -268,8 +252,7 @@ class basic_tinyfmt_str
     // unspecified state.
     virtual
     size_t
-    getn(char_type* s, size_t n)
-      override
+    getn(char_type* s, size_t n) override
       {
         if(!(this->m_mode & tinyfmt_base::open_read))
           noadl::sprintf_and_throw<invalid_argument>(
@@ -292,8 +275,7 @@ class basic_tinyfmt_str
     // unspecified state.
     virtual
     int
-    getc()
-      override
+    getc() override
       {
         if(!(this->m_mode & tinyfmt_base::open_read))
           noadl::sprintf_and_throw<invalid_argument>(
@@ -313,8 +295,7 @@ class basic_tinyfmt_str
     // unspecified state.
     virtual
     basic_tinyfmt_str&
-    putn(const char_type* s, size_t n)
-      override
+    putn(const char_type* s, size_t n) override
       {
         if(!(this->m_mode & tinyfmt_base::open_write))
           noadl::sprintf_and_throw<invalid_argument>(
@@ -348,8 +329,7 @@ class basic_tinyfmt_str
     // unspecified state.
     virtual
     basic_tinyfmt_str&
-    putc(char_type c)
-      override
+    putc(char_type c) override
       {
         if(!(this->m_mode & tinyfmt_base::open_write))
           noadl::sprintf_and_throw<invalid_argument>(
@@ -388,7 +368,7 @@ template<typename charT, typename allocT>
 inline
 void
 swap(basic_tinyfmt_str<charT, allocT>& lhs, basic_tinyfmt_str<charT, allocT>& rhs)
-  noexcept(noexcept(lhs.swap(rhs)))
+      noexcept(noexcept(lhs.swap(rhs)))
   { lhs.swap(rhs);  }
 
 using tinyfmt_str     = basic_tinyfmt_str<char>;

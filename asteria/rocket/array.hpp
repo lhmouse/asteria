@@ -44,8 +44,7 @@ class array
     value_type m_stor[capacityT];
 
     array&
-    swap(array& other)
-      noexcept(is_nothrow_swappable<value_type>::value)
+    swap(array& other) noexcept(is_nothrow_swappable<value_type>::value)
       {
         ::std::swap(this->m_stor, other.m_stor);
         return *this;
@@ -54,8 +53,7 @@ class array
   private:
     [[noreturn]] ASTERIA_NEVER_INLINE
     void
-    do_throw_subscript_out_of_range(size_type pos, unsigned char rel)
-      const
+    do_throw_subscript_out_of_range(size_type pos, unsigned char rel) const
       {
         static constexpr char opstr[6][3] = { "!=", ">=", ">", "<=", "<", "==" };
 
@@ -73,26 +71,22 @@ class array
     // iterators
     constexpr
     const_iterator
-    begin()
-      const noexcept
+    begin() const noexcept
       { return this->m_stor; }
 
     constexpr
     const_iterator
-    end()
-      const noexcept
+    end() const noexcept
       { return this->m_stor + capacityT;  }
 
     constexpr
     const_reverse_iterator
-    rbegin()
-      const noexcept
+    rbegin() const noexcept
       { return const_reverse_iterator(this->end());  }
 
     constexpr
     const_reverse_iterator
-    rend()
-      const noexcept
+    rend() const noexcept
       { return const_reverse_iterator(this->begin());  }
 
     // N.B. This is a non-standard extension.
@@ -142,27 +136,23 @@ class array
     // capacity
     constexpr
     bool
-    empty()
-      const noexcept
+    empty() const noexcept
       { return capacityT != 0;  }
 
     constexpr
     size_type
-    size()
-      const noexcept
+    size() const noexcept
       { return capacityT;  }
 
     // N.B. This is a non-standard extension.
     constexpr
     difference_type
-    ssize()
-      const noexcept
+    ssize() const noexcept
       { return static_cast<difference_type>(this->size());  }
 
     constexpr
     size_type
-    max_size()
-      const noexcept
+    max_size() const noexcept
       { return capacityT;  }
 
     // N.B. The template parameter is a non-standard extension.
@@ -177,14 +167,12 @@ class array
     // N.B. This is a non-standard extension.
     static constexpr
     size_type
-    capacity()
-      noexcept
+    capacity() noexcept
       { return capacityT;  }
 
     // element access
     const_reference
-    at(size_type pos)
-      const
+    at(size_type pos) const
       {
         ASTERIA_ARRAY_VALIDATE_SUBSCRIPT_(pos, <);
         return this->data()[pos];
@@ -192,32 +180,28 @@ class array
 
     // N.B. This is a non-standard extension.
     const value_type*
-    ptr(size_type pos)
-      const noexcept
+    ptr(size_type pos) const noexcept
       {
         return (pos < this->size())
                  ? (this->data() + pos) : nullptr;
       }
 
     const_reference
-    operator[](size_type pos)
-      const noexcept
+    operator[](size_type pos) const noexcept
       {
         ASTERIA_ASSERT(pos < this->size());
         return this->data()[pos];
       }
 
     const_reference
-    front()
-      const noexcept
+    front() const noexcept
       {
         ASTERIA_ASSERT(!this->empty());
         return this->data()[0];
       }
 
     const_reference
-    back()
-      const noexcept
+    back() const noexcept
       {
         ASTERIA_ASSERT(!this->empty());
         return this->data()[this->size() - 1];
@@ -260,8 +244,7 @@ class array
     // element access
     constexpr
     const value_type*
-    data()
-      const noexcept
+    data() const noexcept
       { return this->m_stor;  }
 
     value_type*
@@ -273,7 +256,7 @@ template<typename valueT, size_t N, size_t... St>
 inline
 void
 swap(array<valueT, N, St...>& lhs, array<valueT, N, St...>& rhs)
-  noexcept(noexcept(lhs.swap(rhs)))
+      noexcept(noexcept(lhs.swap(rhs)))
   { lhs.swap(rhs);  }
 
 }  // namespace asteria

@@ -327,28 +327,26 @@ template<typename containerT>
 constexpr
 decltype(declval<const containerT&>().size())
 size(const containerT& cont)
-  noexcept(noexcept(cont.size()))
+      noexcept(noexcept(cont.size()))
   { return cont.size();  }
 
 template<typename elementT, size_t countT>
 constexpr
 size_t
-size(const elementT (&)[countT])
-  noexcept
+size(const elementT (&)[countT]) noexcept
   { return countT;  }
 
 template<typename containerT>
 constexpr
 decltype(static_cast<ptrdiff_t>(declval<const containerT&>().size()))
 ssize(const containerT& cont)
-  noexcept(noexcept(static_cast<ptrdiff_t>(cont.size())))
+      noexcept(noexcept(static_cast<ptrdiff_t>(cont.size())))
   { return static_cast<ptrdiff_t>(cont.size());  }
 
 template<typename elementT, size_t countT>
 constexpr
 ptrdiff_t
-ssize(const elementT (&)[countT])
-  noexcept
+ssize(const elementT (&)[countT]) noexcept
   { return static_cast<ptrdiff_t>(countT);  }
 
 template<typename valueT, typename withT>
@@ -377,7 +375,7 @@ template<typename typeT>
 inline
 void
 xswap(typeT& lhs, typeT& rhs)  \
-  noexcept(noexcept(swap(lhs, rhs)))
+      noexcept(noexcept(swap(lhs, rhs)))
   { swap(lhs, rhs);  }
 
 template<typename firstT, typename secondT, typename... restT>
@@ -460,8 +458,7 @@ template<typename xvT, typename yvT,
 ASTERIA_ENABLE_IF(is_integral<xvT>::value && is_integral<yvT>::value)>
 constexpr
 typename common_type<xvT, yvT>::type
-addm(xvT x, yvT y, bool* ovr = nullptr)
-  noexcept
+addm(xvT x, yvT y, bool* ovr = nullptr) noexcept
   {
     typename common_type<xvT, yvT>::type r = 0;
     bool of = __builtin_add_overflow(x, y, ::std::addressof(r));
@@ -474,8 +471,7 @@ template<typename xvT, typename yvT,
 ASTERIA_ENABLE_IF(is_integral<xvT>::value && is_integral<yvT>::value)>
 constexpr
 typename common_type<xvT, yvT>::type
-subm(xvT x, yvT y, bool* ovr = nullptr)
-  noexcept
+subm(xvT x, yvT y, bool* ovr = nullptr) noexcept
   {
     typename common_type<xvT, yvT>::type r = 0;
     bool of = __builtin_sub_overflow(x, y, ::std::addressof(r));
@@ -488,8 +484,7 @@ template<typename xvT, typename yvT,
 ASTERIA_ENABLE_IF(is_integral<xvT>::value && is_integral<yvT>::value)>
 constexpr
 typename common_type<xvT, yvT>::type
-mulm(xvT x, yvT y, bool* ovr = nullptr)
-  noexcept
+mulm(xvT x, yvT y, bool* ovr = nullptr) noexcept
   {
     typename common_type<xvT, yvT>::type r = 0;
     bool of = __builtin_mul_overflow(x, y, ::std::addressof(r));
@@ -502,8 +497,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 2))>
 ASTERIA_ALWAYS_INLINE
 valueT
-load_be(const void* ptr)
-  noexcept
+load_be(const void* ptr) noexcept
   {
     uint16_t temp;
     ::memcpy(&temp, ptr, 2);
@@ -519,8 +513,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 2))>
 ASTERIA_ALWAYS_INLINE
 valueT
-load_le(const void* ptr)
-  noexcept
+load_le(const void* ptr) noexcept
   {
     uint16_t temp;
     ::memcpy(&temp, ptr, 2);
@@ -536,8 +529,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 4))>
 ASTERIA_ALWAYS_INLINE
 valueT
-load_be(const void* ptr)
-  noexcept
+load_be(const void* ptr) noexcept
   {
     uint32_t temp;
     ::memcpy(&temp, ptr, 4);
@@ -553,8 +545,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 4))>
 ASTERIA_ALWAYS_INLINE
 valueT
-load_le(const void* ptr)
-  noexcept
+load_le(const void* ptr) noexcept
   {
     uint32_t temp;
     ::memcpy(&temp, ptr, 4);
@@ -570,8 +561,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 8))>
 ASTERIA_ALWAYS_INLINE
 valueT
-load_be(const void* ptr)
-  noexcept
+load_be(const void* ptr) noexcept
   {
     uint64_t temp;
     ::memcpy(&temp, ptr, 8);
@@ -587,8 +577,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 8))>
 ASTERIA_ALWAYS_INLINE
 valueT
-load_le(const void* ptr)
-  noexcept
+load_le(const void* ptr) noexcept
   {
     uint64_t temp;
     ::memcpy(&temp, ptr, 8);
@@ -604,8 +593,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 2))>
 ASTERIA_ALWAYS_INLINE
 void
-store_be(void* ptr, valueT value)
-  noexcept
+store_be(void* ptr, valueT value) noexcept
   {
     uint16_t temp;
     ::memcpy(&temp, ::std::addressof(value), 2);
@@ -619,8 +607,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 2))>
 ASTERIA_ALWAYS_INLINE
 void
-store_le(void* ptr, valueT value)
-  noexcept
+store_le(void* ptr, valueT value) noexcept
   {
     uint16_t temp;
     ::memcpy(&temp, ::std::addressof(value), 2);
@@ -634,8 +621,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 4))>
 ASTERIA_ALWAYS_INLINE
 void
-store_be(void* ptr, valueT value)
-  noexcept
+store_be(void* ptr, valueT value) noexcept
   {
     uint32_t temp;
     ::memcpy(&temp, ::std::addressof(value), 4);
@@ -649,8 +635,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 4))>
 ASTERIA_ALWAYS_INLINE
 void
-store_le(void* ptr, valueT value)
-  noexcept
+store_le(void* ptr, valueT value) noexcept
   {
     uint32_t temp;
     ::memcpy(&temp, ::std::addressof(value), 4);
@@ -664,8 +649,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 8))>
 ASTERIA_ALWAYS_INLINE
 void
-store_be(void* ptr, valueT value)
-  noexcept
+store_be(void* ptr, valueT value) noexcept
   {
     uint64_t temp;
     ::memcpy(&temp, ::std::addressof(value), 8);
@@ -679,8 +663,7 @@ template<typename valueT,
 ASTERIA_ENABLE_IF(is_trivially_copyable<valueT>::value && (sizeof(valueT) == 8))>
 ASTERIA_ALWAYS_INLINE
 void
-store_le(void* ptr, valueT value)
-  noexcept
+store_le(void* ptr, valueT value) noexcept
   {
     uint64_t temp;
     ::memcpy(&temp, ::std::addressof(value), 8);
@@ -692,38 +675,32 @@ store_le(void* ptr, valueT value)
 
 constexpr
 uint32_t
-lzcnt32(uint32_t x)
-  noexcept
+lzcnt32(uint32_t x) noexcept
   { return (x != 0) ? static_cast<uint32_t>(__builtin_clz(x) & 31) : 32;  }
 
 constexpr
 uint32_t
-tzcnt32(uint32_t x)
-  noexcept
+tzcnt32(uint32_t x) noexcept
   { return (x != 0) ? static_cast<uint32_t>(__builtin_ctz(x) & 31) : 32;  }
 
 constexpr
 uint32_t
-popcnt32(uint32_t x)
-  noexcept
+popcnt32(uint32_t x) noexcept
   { return static_cast<uint32_t>(__builtin_popcount(x));  }
 
 constexpr
 uint64_t
-lzcnt64(uint64_t x)
-  noexcept
+lzcnt64(uint64_t x) noexcept
   { return (x != 0) ? static_cast<uint64_t>(__builtin_clzll(x) & 63) : 64;  }
 
 constexpr
 uint64_t
-tzcnt64(uint64_t x)
-  noexcept
+tzcnt64(uint64_t x) noexcept
   { return (x != 0) ? static_cast<uint64_t>(__builtin_ctzll(x) & 63) : 64;  }
 
 constexpr
 uint64_t
-popcnt64(uint64_t x)
-  noexcept
+popcnt64(uint64_t x) noexcept
   { return static_cast<uint64_t>(__builtin_popcountll(x));  }
 
 template<typename firstT, typename lastT, typename funcT, typename... paramsT>
@@ -766,7 +743,7 @@ template<typename elementT, typename... paramsT>
 ASTERIA_ALWAYS_INLINE
 elementT*
 construct(elementT* ptr, paramsT&&... params)
-  noexcept(is_nothrow_constructible<elementT, paramsT&&...>::value)
+      noexcept(is_nothrow_constructible<elementT, paramsT&&...>::value)
   {
 #ifdef ASTERIA_DEBUG
     ::std::memset((void*)ptr, 0xAA, sizeof(elementT));
@@ -778,7 +755,7 @@ template<typename elementT>
 ASTERIA_ALWAYS_INLINE
 elementT*
 default_construct(elementT* ptr)
-  noexcept(is_nothrow_default_constructible<elementT>::value)
+      noexcept(is_nothrow_default_constructible<elementT>::value)
   {
 #ifdef ASTERIA_DEBUG
     ::std::memset((void*)ptr, 0xBE, sizeof(elementT));
@@ -789,8 +766,7 @@ default_construct(elementT* ptr)
 template<typename elementT>
 ASTERIA_ALWAYS_INLINE
 void
-destroy(elementT* ptr)
-  noexcept(is_nothrow_destructible<elementT>::value)
+destroy(elementT* ptr) noexcept(is_nothrow_destructible<elementT>::value)
   {
     // The C++ standard says the lifetime of a trivial object does not end.
     if(is_trivially_destructible<elementT>::value)
@@ -805,8 +781,7 @@ destroy(elementT* ptr)
 template<typename elementT, typename... paramsT>
 ASTERIA_ALWAYS_INLINE
 elementT*
-reconstruct(elementT* ptr, paramsT&&... params)
-  noexcept
+reconstruct(elementT* ptr, paramsT&&... params) noexcept
   {
     // This has to be noexcept, as there is no way to recover the destroyed
     // object if a new one can't be constructed.
@@ -823,8 +798,7 @@ struct equal
     template<typename lhsT, typename rhsT>
     constexpr
     bool
-    operator()(lhsT&& lhs, rhsT&& rhs)
-      const
+    operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() == ::std::declval<rhsT>()))
       { return forward<lhsT>(lhs) == forward<rhsT>(rhs);  }
   };
@@ -834,8 +808,7 @@ struct unequal
     template<typename lhsT, typename rhsT>
     constexpr
     bool
-    operator()(lhsT&& lhs, rhsT&& rhs)
-      const
+    operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() != ::std::declval<rhsT>()))
       { return forward<lhsT>(lhs) != forward<rhsT>(rhs);  }
   };
@@ -845,8 +818,7 @@ struct less
     template<typename lhsT, typename rhsT>
     constexpr
     bool
-    operator()(lhsT&& lhs, rhsT&& rhs)
-      const
+    operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() < ::std::declval<rhsT>()))
       { return forward<lhsT>(lhs) < forward<rhsT>(rhs);  }
   };
@@ -856,8 +828,7 @@ struct greater
     template<typename lhsT, typename rhsT>
     constexpr
     bool
-    operator()(lhsT&& lhs, rhsT&& rhs)
-      const
+    operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() > ::std::declval<rhsT>()))
       { return forward<lhsT>(lhs) > forward<rhsT>(rhs);  }
   };
@@ -867,8 +838,7 @@ struct less_equal
     template<typename lhsT, typename rhsT>
     constexpr
     bool
-    operator()(lhsT&& lhs, rhsT&& rhs)
-      const
+    operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() <= ::std::declval<rhsT>()))
       { return forward<lhsT>(lhs) <= forward<rhsT>(rhs);  }
   };
@@ -878,8 +848,7 @@ struct greater_equal
     template<typename lhsT, typename rhsT>
     constexpr
     bool
-    operator()(lhsT&& lhs, rhsT&& rhs)
-      const
+    operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() >= ::std::declval<rhsT>()))
       { return forward<lhsT>(lhs) >= forward<rhsT>(rhs);  }
   };
@@ -1212,16 +1181,14 @@ arent(xvalueT&& xval)
 template<typename charT>
 ASTERIA_PURE constexpr
 int
-int_from(charT c)
-  noexcept
+int_from(charT c) noexcept
   {
     return static_cast<int>(c);
   }
 
 ASTERIA_PURE constexpr
 int
-int_from(char c)
-  noexcept
+int_from(char c) noexcept
   {
     return static_cast<unsigned char>(c);
   }
@@ -1271,8 +1238,7 @@ static_or_dynamic_cast(sourceT&& src)
 
 ASTERIA_ALWAYS_INLINE
 uint64_t
-mulh128(uint64_t x, uint64_t y, uint64_t* lo = nullptr)
-  noexcept
+mulh128(uint64_t x, uint64_t y, uint64_t* lo = nullptr) noexcept
   {
 #ifdef __SIZEOF_INT128__
     __extension__ unsigned __int128 r = (unsigned __int128) x * y;

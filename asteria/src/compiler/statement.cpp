@@ -14,7 +14,8 @@ namespace asteria {
 namespace {
 
 void
-do_user_declare(Analytic_Context& ctx, cow_vector<phcow_string>* names_opt, const phcow_string& name)
+do_user_declare(Analytic_Context& ctx, cow_vector<phcow_string>* names_opt,
+      const phcow_string& name)
   {
     if(name.empty())
       return;
@@ -35,8 +36,8 @@ do_generate_clear_stack(cow_vector<AIR_Node>& code)
 
 void
 do_generate_subexpression(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
-                          const Global_Context& global, const Analytic_Context& ctx,
-                          PTC_Aware ptc, const Statement::S_expression& expr)
+      const Global_Context& global, const Analytic_Context& ctx,
+      PTC_Aware ptc, const Statement::S_expression& expr)
   {
     if(opts.verbose_single_step_traps) {
       // Generate a single-step trap if it is requested. This happens at translation
@@ -56,8 +57,8 @@ do_generate_subexpression(cow_vector<AIR_Node>& code, const Compiler_Options& op
 
 void
 do_generate_expression(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
-                       const Global_Context& global, const Analytic_Context& ctx,
-                       PTC_Aware ptc, const Statement::S_expression& expr)
+      const Global_Context& global, const Analytic_Context& ctx,
+      PTC_Aware ptc, const Statement::S_expression& expr)
   {
     do_generate_clear_stack(code);
     do_generate_subexpression(code, opts, global, ctx, ptc, expr);
@@ -65,8 +66,7 @@ do_generate_expression(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
 
 cow_vector<AIR_Node>
 do_generate_expression(const Compiler_Options& opts, const Global_Context& global,
-                       Analytic_Context& ctx, PTC_Aware ptc,
-                       const Statement::S_expression& expr)
+      Analytic_Context& ctx, PTC_Aware ptc, const Statement::S_expression& expr)
   {
     cow_vector<AIR_Node> code;
     do_generate_expression(code, opts, global, ctx, ptc, expr);
@@ -75,9 +75,8 @@ do_generate_expression(const Compiler_Options& opts, const Global_Context& globa
 
 void
 do_generate_statement_list(cow_vector<AIR_Node>& code, Analytic_Context& ctx,
-                           cow_vector<phcow_string>* names_opt, const Global_Context& global,
-                           const Compiler_Options& opts, PTC_Aware ptc,
-                           const cow_vector<Statement>& stmts)
+      cow_vector<phcow_string>* names_opt, const Global_Context& global,
+      const Compiler_Options& opts, PTC_Aware ptc, const cow_vector<Statement>& stmts)
   {
     for(size_t i = 0;  i < stmts.size();  ++i)
       stmts.at(i).generate_code(code, ctx, names_opt, global, opts,
@@ -88,8 +87,8 @@ do_generate_statement_list(cow_vector<AIR_Node>& code, Analytic_Context& ctx,
 
 cow_vector<AIR_Node>
 do_generate_statement_list(Analytic_Context& ctx, cow_vector<phcow_string>* names_opt,
-                           const Global_Context& global, const Compiler_Options& opts,
-                           PTC_Aware ptc, const cow_vector<Statement>& stmts)
+      const Global_Context& global, const Compiler_Options& opts,
+      PTC_Aware ptc, const cow_vector<Statement>& stmts)
   {
     cow_vector<AIR_Node> code;
     do_generate_statement_list(code, ctx, names_opt, global, opts, ptc, stmts);
@@ -98,7 +97,7 @@ do_generate_statement_list(Analytic_Context& ctx, cow_vector<phcow_string>* name
 
 cow_vector<AIR_Node>
 do_generate_block(const Compiler_Options& opts, const Global_Context& global,
-                  const Analytic_Context& ctx, PTC_Aware ptc, const Statement::S_block& block)
+      const Analytic_Context& ctx, PTC_Aware ptc, const Statement::S_block& block)
   {
     cow_vector<AIR_Node> code;
     Analytic_Context ctx_stmts(xtc_plain, ctx);
@@ -112,8 +111,7 @@ void
 Statement::
 generate_code(cow_vector<AIR_Node>& code, Analytic_Context& ctx,
               cow_vector<phcow_string>* names_opt, const Global_Context& global,
-              const Compiler_Options& opts, PTC_Aware ptc)
-  const
+              const Compiler_Options& opts, PTC_Aware ptc) const
   {
     if(!code.empty() && code.back().is_terminator())
       return;

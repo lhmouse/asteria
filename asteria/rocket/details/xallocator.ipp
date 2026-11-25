@@ -15,19 +15,17 @@ class final_wrapper
   public:
     template<typename... paramsT>
     explicit constexpr final_wrapper(paramsT&&... params)
-      noexcept(is_nothrow_constructible<allocT, paramsT&&...>::value)
+          noexcept(is_nothrow_constructible<allocT, paramsT&&...>::value)
       :
         m_alloc(forward<paramsT>(params)...)
       { }
 
-    constexpr
-    operator const allocT&()
-      const noexcept
+    constexpr operator
+    const allocT&() const noexcept
       { return this->m_alloc;  }
 
     operator
-    allocT&()
-      noexcept
+    allocT&() noexcept
       { return this->m_alloc;  }
   };
 
@@ -39,8 +37,7 @@ struct propagate_none_tag
 
 template<typename allocT>
 void
-propagate(propagate_none_tag, allocT& /*lhs*/, const allocT& /*rhs*/)
-  noexcept
+propagate(propagate_none_tag, allocT& /*lhs*/, const allocT& /*rhs*/) noexcept
   {
   }
 
@@ -52,8 +49,7 @@ struct propagate_copy_tag
 
 template<typename allocT>
 void
-propagate(propagate_copy_tag, allocT& lhs, const allocT& rhs)
-  noexcept
+propagate(propagate_copy_tag, allocT& lhs, const allocT& rhs) noexcept
   {
     lhs = rhs;
   }
@@ -66,8 +62,7 @@ struct propagate_move_tag
 
 template<typename allocT>
 void
-propagate(propagate_move_tag, allocT& lhs, allocT& rhs)
-  noexcept
+propagate(propagate_move_tag, allocT& lhs, allocT& rhs) noexcept
   {
     lhs = move(rhs);
   }
@@ -80,8 +75,7 @@ struct propagate_swap_tag
 
 template<typename allocT>
 void
-propagate(propagate_swap_tag, allocT& lhs, allocT& rhs)
-  noexcept
+propagate(propagate_swap_tag, allocT& lhs, allocT& rhs) noexcept
   {
     noadl::xswap(lhs, rhs);
   }

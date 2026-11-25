@@ -31,8 +31,7 @@ class ascii_numget
 
   public:
     // Initializes the value zero.
-    ascii_numget()
-      noexcept = default;
+    ascii_numget() noexcept = default;
 
     ascii_numget(const ascii_numget&) = delete;
     ascii_numget& operator=(const ascii_numget&) = delete;
@@ -40,23 +39,19 @@ class ascii_numget
   public:
     // accessors
     bool
-    overflowed()
-      const noexcept
+    overflowed() const noexcept
       { return this->m_ovfl;  }
 
     bool
-    underflowed()
-      const noexcept
+    underflowed() const noexcept
       { return this->m_udfl;  }
 
     bool
-    inexact()
-      const noexcept
+    inexact() const noexcept
       { return this->m_inxct;  }
 
     void
-    clear()
-      noexcept
+    clear() noexcept
       {
         this->m_packed_bits = 0;
         this->m_exp = 0;
@@ -65,274 +60,255 @@ class ascii_numget
 
     // Gets and sets the radix point.
     char
-    radix_point()
-      const noexcept
+    radix_point() const noexcept
       { return this->m_rdxp;  }
 
     void
-    set_radix_point(char rdxp)
-      noexcept
+    set_radix_point(char rdxp) noexcept
       { this->m_rdxp = rdxp;  }
 
     // * boolean as `true` or `false`
     size_t
-    parse_TB(const char* str, size_t len)
-      noexcept;
+    parse_TB(const char* str, size_t len) noexcept;
 
     // * unsigned 64-bit integer in binary
     size_t
-    parse_BU(const char* str, size_t len)
-      noexcept;
+    parse_BU(const char* str, size_t len) noexcept;
 
     // * unsigned 64-bit integer in hexadecimal
     size_t
-    parse_XU(const char* str, size_t len)
-      noexcept;
+    parse_XU(const char* str, size_t len) noexcept;
 
     // * unsigned 64-bit integer in decimal
     size_t
-    parse_DU(const char* str, size_t len)
-      noexcept;
+    parse_DU(const char* str, size_t len) noexcept;
 
     // * signed 64-bit integer in binary
     size_t
-    parse_BI(const char* str, size_t len)
-      noexcept;
+    parse_BI(const char* str, size_t len) noexcept;
 
     // * signed 64-bit integer in hexadecimal
     size_t
-    parse_XI(const char* str, size_t len)
-      noexcept;
+    parse_XI(const char* str, size_t len) noexcept;
 
     // * signed 64-bit integer in decimal
     size_t
-    parse_DI(const char* str, size_t len)
-      noexcept;
+    parse_DI(const char* str, size_t len) noexcept;
 
     // * IEEE-754 double-precision floating-point number in binary
     size_t
-    parse_BD(const char* str, size_t len)
-      noexcept;
+    parse_BD(const char* str, size_t len) noexcept;
 
     // * IEEE-754 double-precision floating-point number in hexadecimal
     size_t
-    parse_XD(const char* str, size_t len)
-      noexcept;
+    parse_XD(const char* str, size_t len) noexcept;
 
     // * IEEE-754 double-precision floating-point number in decimal
     size_t
-    parse_DD(const char* str, size_t len)
-      noexcept;
+    parse_DD(const char* str, size_t len) noexcept;
 
     // * unsigned 64-bit integer in any format
     size_t
-    parse_U(const char* str, size_t len)
-      noexcept;
+    parse_U(const char* str, size_t len) noexcept;
 
     // * signed 64-bit integer in any format
     size_t
-    parse_I(const char* str, size_t len)
-      noexcept;
+    parse_I(const char* str, size_t len) noexcept;
 
     // * IEEE-754 double-precision in any format
     size_t
-    parse_D(const char* str, size_t len)
-      noexcept;
+    parse_D(const char* str, size_t len) noexcept;
 
     // * unsigned 64-bit integer
     void
-    cast_U(uint64_t& value, uint64_t min, uint64_t max)
-      noexcept;
+    cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept;
 
     // * signed 64-bit integer
     void
-    cast_I(int64_t& value, int64_t min, int64_t max)
-      noexcept;
+    cast_I(int64_t& value, int64_t min, int64_t max) noexcept;
 
     // * IEEE-754 single-precision floating-point
     void
-    cast_F(float& value, float min, float max)
-      noexcept;
+    cast_F(float& value, float min, float max) noexcept;
 
     // * IEEE-754 double-precision floating-point
     void
-    cast_D(double& value, double min, double max)
-      noexcept;
+    cast_D(double& value, double min, double max) noexcept;
 
     // These functions delegate to those above. These are designed to
     // take strings in any format.
     void
-    get(bool& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(bool& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_TB(str, len);
+        size_t ac_len = this->parse_TB(str, len);
         int64_t temp;
         this->cast_I(temp, -1, 0);
         value = temp < 0;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(void*& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(void*& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_XU(str, len);
+        size_t ac_len = this->parse_XU(str, len);
         uint64_t temp;
         constexpr auto min = numeric_limits<uintptr_t>::min();
         constexpr auto max = numeric_limits<uintptr_t>::max();
         this->cast_U(temp, min, max);
         value = (void*)(uintptr_t) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(unsigned char& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(unsigned char& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_U(str, len);
+        size_t ac_len = this->parse_U(str, len);
         uint64_t temp;
         constexpr auto min = numeric_limits<unsigned char>::min();
         constexpr auto max = numeric_limits<unsigned char>::max();
         this->cast_U(temp, min, max);
         value = (unsigned char) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(signed char& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(signed char& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_I(str, len);
+        size_t ac_len = this->parse_I(str, len);
         int64_t temp;
         constexpr auto min = numeric_limits<signed char>::min();
         constexpr auto max = numeric_limits<signed char>::max();
         this->cast_I(temp, min, max);
         value = (signed char) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(unsigned short& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(unsigned short& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_U(str, len);
+        size_t ac_len = this->parse_U(str, len);
         uint64_t temp;
         constexpr auto min = numeric_limits<unsigned short>::min();
         constexpr auto max = numeric_limits<unsigned short>::max();
         this->cast_U(temp, min, max);
         value = (unsigned short) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(short& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(short& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_I(str, len);
+        size_t ac_len = this->parse_I(str, len);
         int64_t temp;
         constexpr auto min = numeric_limits<short>::min();
         constexpr auto max = numeric_limits<short>::max();
         this->cast_I(temp, min, max);
         value = (short) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(unsigned int& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(unsigned int& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_U(str, len);
+        size_t ac_len = this->parse_U(str, len);
         uint64_t temp;
         constexpr auto min = numeric_limits<unsigned int>::min();
         constexpr auto max = numeric_limits<unsigned int>::max();
         this->cast_U(temp, min, max);
         value = (unsigned int) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(int& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(int& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_I(str, len);
+        size_t ac_len = this->parse_I(str, len);
         int64_t temp;
         constexpr auto min = numeric_limits<int>::min();
         constexpr auto max = numeric_limits<int>::max();
         this->cast_I(temp, min, max);
         value = (int) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(unsigned long& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(unsigned long& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_U(str, len);
+        size_t ac_len = this->parse_U(str, len);
         uint64_t temp;
         constexpr auto min = numeric_limits<unsigned long>::min();
         constexpr auto max = numeric_limits<unsigned long>::max();
         this->cast_U(temp, min, max);
         value = (unsigned long) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(long& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(long& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_I(str, len);
+        size_t ac_len = this->parse_I(str, len);
         int64_t temp;
         constexpr auto min = numeric_limits<long>::min();
         constexpr auto max = numeric_limits<long>::max();
         this->cast_I(temp, min, max);
         value = (long) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(unsigned long long& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(unsigned long long& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_U(str, len);
+        size_t ac_len = this->parse_U(str, len);
         uint64_t temp;
         constexpr auto min = numeric_limits<unsigned long long>::min();
         constexpr auto max = numeric_limits<unsigned long long>::max();
         this->cast_U(temp, min, max);
         value = (unsigned long long) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(long long& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(long long& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_I(str, len);
+        size_t ac_len = this->parse_I(str, len);
         int64_t temp;
         constexpr auto min = numeric_limits<long long>::min();
         constexpr auto max = numeric_limits<long long>::max();
         this->cast_I(temp, min, max);
         value = (long long) temp;
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(float& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(float& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_D(str, len);
+        size_t ac_len = this->parse_D(str, len);
         constexpr auto inf = numeric_limits<float>::infinity();
         this->cast_F(value, -inf, +inf);
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
     void
-    get(double& value, const char* str, size_t len, size_t* acclen_opt = nullptr)
-      noexcept
+    get(double& value, const char* str, size_t len,
+          size_t* accepted_len_opt = nullptr) noexcept
       {
-        size_t acclen = this->parse_D(str, len);
+        size_t ac_len = this->parse_D(str, len);
         constexpr auto inf = numeric_limits<double>::infinity();
         this->cast_D(value, -inf, +inf);
-        ASTERIA_SET_IF(acclen_opt, acclen);
+        ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
   };
 

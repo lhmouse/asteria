@@ -35,19 +35,14 @@ class basic_tinyfmt_file
     ::mbstate_t m_mbst_p = ::mbstate_t();
 
   public:
-    basic_tinyfmt_file()
-      noexcept = default;
+    basic_tinyfmt_file() noexcept = default;
 
-    explicit
-    basic_tinyfmt_file(file_type&& file)
-      noexcept
+    explicit basic_tinyfmt_file(file_type&& file) noexcept
       :
         m_file(move(file))
       { }
 
-    explicit
-    basic_tinyfmt_file(handle_type fp)
-      noexcept
+    explicit basic_tinyfmt_file(handle_type fp) noexcept
       :
         m_file(fp)
       { }
@@ -60,7 +55,7 @@ class basic_tinyfmt_file
     // This move constructor is necessary because `basic_tinyfmt` is not
     // move-constructible.
     basic_tinyfmt_file(basic_tinyfmt_file&& other)
-      noexcept(is_nothrow_move_constructible<file_type>::value)
+          noexcept(is_nothrow_move_constructible<file_type>::value)
       :
         m_file(move(other.m_file)),
         m_mbst_g(noadl::exchange(other.m_mbst_g)),
@@ -68,8 +63,8 @@ class basic_tinyfmt_file
       { }
 
     basic_tinyfmt_file&
-    operator=(basic_tinyfmt_file&& other)
-      & noexcept(is_nothrow_move_assignable<file_type>::value)
+    operator=(basic_tinyfmt_file&& other) &
+          noexcept(is_nothrow_move_assignable<file_type>::value)
       {
         this->m_file = move(other.m_file);
         this->m_mbst_g = noadl::exchange(other.m_mbst_g);
@@ -78,8 +73,7 @@ class basic_tinyfmt_file
       }
 
     basic_tinyfmt_file&
-    swap(basic_tinyfmt_file& other)
-      noexcept(is_nothrow_swappable<file_type>::value)
+    swap(basic_tinyfmt_file& other) noexcept(is_nothrow_swappable<file_type>::value)
       {
         this->m_file.swap(other.m_file);
         ::std::swap(this->m_mbst_g, other. m_mbst_g);
@@ -92,14 +86,12 @@ class basic_tinyfmt_file
 
     // Gets the file pointer.
     handle_type
-    get_handle()
-      const noexcept
+    get_handle() const noexcept
       { return this->m_file.get();  }
 
     // Takes ownership of an existent file.
     basic_tinyfmt_file&
-    reset(file_type&& file)
-      noexcept
+    reset(file_type&& file) noexcept
       {
         this->m_file = move(file);
         this->m_mbst_g = ::mbstate_t();
@@ -108,8 +100,7 @@ class basic_tinyfmt_file
       }
 
     basic_tinyfmt_file&
-    reset(handle_type fp)
-      noexcept
+    reset(handle_type fp) noexcept
       {
         this->m_file.reset(fp);
         this->m_mbst_g = ::mbstate_t();
@@ -201,8 +192,7 @@ class basic_tinyfmt_file
 
     // Closes the current file, if any.
     basic_tinyfmt_file&
-    close()
-      noexcept
+    close() noexcept
       {
         this->m_file.reset();
         this->m_mbst_g = ::mbstate_t();
@@ -214,8 +204,7 @@ class basic_tinyfmt_file
     // If no file has been opened, nothing happens.
     virtual
     basic_tinyfmt_file&
-    flush()
-      override
+    flush() override
       {
         if(!this->m_file)
           return *this;
@@ -233,8 +222,7 @@ class basic_tinyfmt_file
     // If no file has been opened, or the file is not seekable, `-1` is returned.
     virtual
     int64_t
-    tell()
-      const override
+    tell() const override
       {
         if(!this->m_file)
           return -1;
@@ -248,8 +236,7 @@ class basic_tinyfmt_file
     // unspecified state.
     virtual
     basic_tinyfmt_file&
-    seek(int64_t off, seek_dir dir)
-      override
+    seek(int64_t off, seek_dir dir) override
       {
         if(!this->m_file)
           noadl::sprintf_and_throw<invalid_argument>(
@@ -273,8 +260,7 @@ class basic_tinyfmt_file
     // unspecified state.
     virtual
     size_t
-    getn(char_type* s, size_t n)
-      override
+    getn(char_type* s, size_t n) override
       {
         if(!this->m_file)
           noadl::sprintf_and_throw<invalid_argument>(
@@ -290,8 +276,7 @@ class basic_tinyfmt_file
     // unspecified state.
     virtual
     int
-    getc()
-      override
+    getc() override
       {
         if(!this->m_file)
           noadl::sprintf_and_throw<invalid_argument>(
@@ -307,8 +292,7 @@ class basic_tinyfmt_file
     // unspecified state.
     virtual
     basic_tinyfmt_file&
-    putn(const char_type* s, size_t n)
-      override
+    putn(const char_type* s, size_t n) override
       {
         if(!this->m_file)
           noadl::sprintf_and_throw<invalid_argument>(
@@ -323,8 +307,7 @@ class basic_tinyfmt_file
     // unspecified state.
     virtual
     basic_tinyfmt_file&
-    putc(char_type c)
-      override
+    putc(char_type c) override
       {
         if(!this->m_file)
           noadl::sprintf_and_throw<invalid_argument>(
@@ -345,7 +328,7 @@ template<typename charT>
 inline
 void
 swap(basic_tinyfmt_file<charT>& lhs, basic_tinyfmt_file<charT>& rhs)
-  noexcept(noexcept(lhs.swap(rhs)))
+      noexcept(noexcept(lhs.swap(rhs)))
   { lhs.swap(rhs);  }
 
 using tinyfmt_file     = basic_tinyfmt_file<char>;

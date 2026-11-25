@@ -10,8 +10,7 @@ namespace asteria {
 // This is always declared even when assertions are disabled.
 [[noreturn]]
 void
-assert_fail(const char* expr, const char* file, long line, const char* msg_opt)
-  noexcept;
+assert_fail(const char* expr, const char* file, long line, const char* msg_opt) noexcept;
 
 #ifdef ASTERIA_DEBUG
 #  define ASTERIA_ASSERT_FAIL(...)    ::asteria::assert_fail(__VA_ARGS__)

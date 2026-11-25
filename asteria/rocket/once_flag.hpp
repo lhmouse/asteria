@@ -22,17 +22,14 @@ class once_flag
     guard_type m_guard = 0;
 
   public:
-    constexpr
-    once_flag()
-      noexcept = default;
+    constexpr once_flag() noexcept = default;
 
     once_flag(const once_flag&) = delete;
     once_flag& operator=(const once_flag&) = delete;
 
   public:
     bool
-    test()
-      const noexcept
+    test() const noexcept
       {
         return __atomic_load_n(&(this->m_guard), __ATOMIC_RELAXED);
       }

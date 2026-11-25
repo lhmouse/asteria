@@ -119,17 +119,20 @@ struct binder_eq
 
     constexpr binder_eq(const valueT& xval)
           noexcept(is_nothrow_copy_constructible<valueT>::value)
-      : m_val(xval)  { }
+      :
+        m_val(xval)
+      { }
 
     constexpr binder_eq(valueT&& xval)
-         noexcept(is_nothrow_move_constructible<valueT>::value)
-      : m_val(move(xval))  { }
+          noexcept(is_nothrow_move_constructible<valueT>::value)
+      :
+        m_val(move(xval))
+      { }
 
     template<typename xvalueT>
     constexpr
     bool
-    operator()(const xvalueT& other)
-      const
+    operator()(const xvalueT& other) const
       { return this->m_val == other;  }
   };
 
@@ -140,17 +143,20 @@ struct binder_ne
 
     constexpr binder_ne(const valueT& xval)
           noexcept(is_nothrow_copy_constructible<valueT>::value)
-      : m_val(xval)  { }
+      :
+        m_val(xval)
+      { }
 
     constexpr binder_ne(valueT&& xval)
           noexcept(is_nothrow_move_constructible<valueT>::value)
-      : m_val(move(xval))  { }
+      :
+        m_val(move(xval))
+      { }
 
     template<typename xvalueT>
     constexpr
     bool
-    operator()(const xvalueT& other)
-      const
+    operator()(const xvalueT& other) const
       { return this->m_val != other;  }
   };
 

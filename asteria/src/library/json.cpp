@@ -55,19 +55,18 @@ struct Memory_Source
     const char* sptr;
     const char* eptr;
 
-    constexpr
-    Memory_Source()
-      noexcept
-      : bptr(), sptr(), eptr()  { }
+    constexpr Memory_Source() noexcept
+      :
+        bptr(), sptr(), eptr()
+      { }
 
-    constexpr
-    Memory_Source(const char* s, size_t n)
-      noexcept
-      : bptr(s), sptr(s), eptr(s + n)  { }
+    constexpr Memory_Source(const char* s, size_t n) noexcept
+      :
+        bptr(s), sptr(s), eptr(s + n)
+      { }
 
     int
-    getc()
-      noexcept
+    getc() noexcept
       {
         int r = -1;
         if(this->sptr != this->eptr) {
@@ -78,8 +77,7 @@ struct Memory_Source
       }
 
     size_t
-    getn(char* s, size_t n)
-      noexcept
+    getn(char* s, size_t n) noexcept
       {
         size_t r = ::std::min(static_cast<size_t>(this->eptr - this->sptr), n);
         if(r != 0) {
@@ -90,8 +88,7 @@ struct Memory_Source
       }
 
     int64_t
-    tell()
-      const noexcept
+    tell() const noexcept
       {
         return this->sptr - this->bptr;
       }
@@ -103,21 +100,23 @@ struct Unified_Source
     Memory_Source* mem = nullptr;
     ::std::FILE* fp = nullptr;
 
-    Unified_Source(tinyfmt* b)
-      noexcept
-      : fmt(b)  { }
+    Unified_Source(tinyfmt* b) noexcept
+      :
+        fmt(b)
+      { }
 
-    Unified_Source(Memory_Source* m)
-      noexcept
-      : mem(m)  { }
+    Unified_Source(Memory_Source* m) noexcept
+      :
+        mem(m)
+      { }
 
-    Unified_Source(::std::FILE* f)
-      noexcept
-      : fp(f)  { }
+    Unified_Source(::std::FILE* f) noexcept
+      :
+        fp(f)
+      { }
 
     int
-    getc()
-      const
+    getc() const
       {
         if(this->mem)
           return this->mem->getc();
@@ -128,8 +127,7 @@ struct Unified_Source
       }
 
     size_t
-    getn(char* s, size_t n)
-      const
+    getn(char* s, size_t n) const
       {
         if(this->mem)
           return this->mem->getn(s, n);
@@ -140,8 +138,7 @@ struct Unified_Source
       }
 
     int64_t
-    tell()
-      const
+    tell() const
       {
         if(this->mem)
           return this->mem->tell();
@@ -158,21 +155,23 @@ struct Unified_Sink
     cow_string* str = nullptr;
     ::std::FILE* fp = nullptr;
 
-    Unified_Sink(tinyfmt* b)
-      noexcept
-      : fmt(b)  { }
+    Unified_Sink(tinyfmt* b) noexcept
+      :
+        fmt(b)
+      { }
 
-    Unified_Sink(cow_string* s)
-      noexcept
-      : str(s)  { }
+    Unified_Sink(cow_string* s) noexcept
+      :
+        str(s)
+      { }
 
-    Unified_Sink(::std::FILE* f)
-      noexcept
-      : fp(f)  { }
+    Unified_Sink(::std::FILE* f) noexcept
+      :
+        fp(f)
+      { }
 
     void
-    putc(char c)
-      const
+    putc(char c) const
       {
         if(this->str)
           this->str->push_back(c);
@@ -183,8 +182,7 @@ struct Unified_Sink
       }
 
     void
-    putn(const char* s, size_t n)
-      const
+    putn(const char* s, size_t n) const
       {
         if(this->str)
           this->str->append(s, n);

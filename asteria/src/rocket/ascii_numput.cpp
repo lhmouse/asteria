@@ -1357,8 +1357,7 @@ do_write_exponent(char*& wptr, int exp)
 
 void
 ascii_numput::
-put_TB(bool value)
-  noexcept
+put_TB(bool value) noexcept
   {
     this->m_data = "false\0true" + 6U * value;
     this->m_size = 5U - value;
@@ -1366,8 +1365,7 @@ put_TB(bool value)
 
 void
 ascii_numput::
-put_XP(const volatile void* value)
-  noexcept
+put_XP(const volatile void* value) noexcept
   {
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
@@ -1382,8 +1380,7 @@ put_XP(const volatile void* value)
 
 void
 ascii_numput::
-put_BU(uint64_t value, uint32_t precision)
-  noexcept
+put_BU(uint64_t value, uint32_t precision) noexcept
   {
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
@@ -1398,8 +1395,7 @@ put_BU(uint64_t value, uint32_t precision)
 
 void
 ascii_numput::
-put_XU(uint64_t value, uint32_t precision)
-  noexcept
+put_XU(uint64_t value, uint32_t precision) noexcept
   {
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
@@ -1414,8 +1410,7 @@ put_XU(uint64_t value, uint32_t precision)
 
 void
 ascii_numput::
-put_DU(uint64_t value, uint32_t precision)
-  noexcept
+put_DU(uint64_t value, uint32_t precision) noexcept
   {
     if((precision == 1) && (value < ::std::size(s_small_decimals))) {
       // Get the static string.
@@ -1434,8 +1429,7 @@ put_DU(uint64_t value, uint32_t precision)
 
 void
 ascii_numput::
-put_BI(int64_t value, uint32_t precision)
-  noexcept
+put_BI(int64_t value, uint32_t precision) noexcept
   {
     bool sign = value < 0;
     uint64_t abs_value = min(-(uint64_t) value, (uint64_t) value);
@@ -1453,8 +1447,7 @@ put_BI(int64_t value, uint32_t precision)
 
 void
 ascii_numput::
-put_XI(int64_t value, uint32_t precision)
-  noexcept
+put_XI(int64_t value, uint32_t precision) noexcept
   {
     bool sign = value < 0;
     uint64_t abs_value = min(-(uint64_t) value, (uint64_t) value);
@@ -1472,8 +1465,7 @@ put_XI(int64_t value, uint32_t precision)
 
 void
 ascii_numput::
-put_DI(int64_t value, uint32_t precision)
-  noexcept
+put_DI(int64_t value, uint32_t precision) noexcept
   {
     bool sign = value < 0;
     uint64_t abs_value = min(-(uint64_t) value, (uint64_t) value);
@@ -1499,8 +1491,7 @@ put_DI(int64_t value, uint32_t precision)
 
 void
 ascii_numput::
-put_BF(float value)
-  noexcept
+put_BF(float value) noexcept
   {
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1546,8 +1537,7 @@ put_BF(float value)
 
 void
 ascii_numput::
-put_BEF(float value)
-  noexcept
+put_BEF(float value) noexcept
   {
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1575,8 +1565,7 @@ put_BEF(float value)
 
 void
 ascii_numput::
-put_XF(float value)
-  noexcept
+put_XF(float value) noexcept
   {
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1624,8 +1613,7 @@ put_XF(float value)
 
 void
 ascii_numput::
-put_XEF(float value)
-  noexcept
+put_XEF(float value) noexcept
   {
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1655,8 +1643,7 @@ put_XEF(float value)
 
 void
 ascii_numput::
-put_DF(float value)
-  noexcept
+put_DF(float value) noexcept
   {
     frexp frx = do_frexp10_8(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1702,8 +1689,7 @@ put_DF(float value)
 
 void
 ascii_numput::
-put_DEF(float value)
-  noexcept
+put_DEF(float value) noexcept
   {
     frexp frx = do_frexp10_8(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1731,8 +1717,7 @@ put_DEF(float value)
 
 void
 ascii_numput::
-put_BD(double value)
-  noexcept
+put_BD(double value) noexcept
   {
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1778,8 +1763,7 @@ put_BD(double value)
 
 void
 ascii_numput::
-put_BED(double value)
-  noexcept
+put_BED(double value) noexcept
   {
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1807,8 +1791,7 @@ put_BED(double value)
 
 void
 ascii_numput::
-put_XD(double value)
-  noexcept
+put_XD(double value) noexcept
   {
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1856,8 +1839,7 @@ put_XD(double value)
 
 void
 ascii_numput::
-put_XED(double value)
-  noexcept
+put_XED(double value) noexcept
   {
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1887,8 +1869,7 @@ put_XED(double value)
 
 void
 ascii_numput::
-put_DD(double value)
-  noexcept
+put_DD(double value) noexcept
   {
     frexp frx = do_frexp10_17(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
@@ -1934,8 +1915,7 @@ put_DD(double value)
 
 void
 ascii_numput::
-put_DED(double value)
-  noexcept
+put_DED(double value) noexcept
   {
     frexp frx = do_frexp10_17(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))

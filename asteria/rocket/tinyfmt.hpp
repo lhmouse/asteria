@@ -28,8 +28,7 @@ struct basic_formatter;
 template<typename charT, typename valueT>
 constexpr
 basic_formatter<charT>
-make_default_formatter(const basic_tinyfmt<charT>&, const valueT& value)
-  noexcept;
+make_default_formatter(const basic_tinyfmt<charT>&, const valueT& value) noexcept;
 
 #include "details/tinyfmt.ipp"
 
@@ -44,8 +43,7 @@ class basic_tinyfmt
     using open_mode   = tinyfmt_base::open_mode;
 
   protected:
-    basic_tinyfmt()
-      noexcept = default;
+    basic_tinyfmt() noexcept = default;
 
     virtual
     void
@@ -67,8 +65,7 @@ class basic_tinyfmt
     // If the stream is non-seekable, `-1` shall be returned.
     virtual
     int64_t
-    tell()
-      const = 0;
+    tell() const = 0;
 
     // Adjusts the current stream pointer.
     // If an exception is thrown, the stream is left in an unspecified state.
@@ -122,15 +119,13 @@ class basic_tinyfmt
 
 template<typename charT>
 void
-basic_tinyfmt<charT>::
-vtable_key_function_ahpooM5i()
+basic_tinyfmt<charT>::vtable_key_function_ahpooM5i()
   {
   }
 
 template<typename charT>
 basic_tinyfmt<charT>&
-basic_tinyfmt<charT>::
-putn_latin1(const char* s, size_t n)
+basic_tinyfmt<charT>::putn_latin1(const char* s, size_t n)
   {
     constexpr size_t M = 32;
     char_type x[M];
@@ -154,8 +149,7 @@ putn_latin1(const char* s, size_t n)
 template<>
 inline
 basic_tinyfmt<char>&
-basic_tinyfmt<char>::
-putn_latin1(const char* s, size_t n)
+basic_tinyfmt<char>::putn_latin1(const char* s, size_t n)
   {
     return this->putn(s, n);
   }
@@ -661,22 +655,21 @@ struct basic_formatter
     default_callback(tinyfmt_type& fmt, const void* ptr)
       { fmt << *static_cast<const valueT*>(ptr);  }
 
-    constexpr
-    basic_formatter()
-      noexcept
-      : ifunc(nullptr), param(nullptr)  { }
+    constexpr basic_formatter() noexcept
+      :
+        ifunc(nullptr), param(nullptr)
+      { }
 
-    constexpr
-    basic_formatter(callback_type* xifunc, const void* xparam)
-      noexcept
-      : ifunc(xifunc), param(xparam)  { }
+    constexpr basic_formatter(callback_type* xifunc, const void* xparam) noexcept
+      :
+        ifunc(xifunc), param(xparam)
+      { }
   };
 
 template<typename charT, typename valueT>
 constexpr
 basic_formatter<charT>
-make_default_formatter(const basic_tinyfmt<charT>&, const valueT& value)
-  noexcept
+make_default_formatter(const basic_tinyfmt<charT>&, const valueT& value) noexcept
   {
     using formatter = basic_formatter<charT>;
     constexpr auto callback = formatter::template default_callback<valueT>;
@@ -685,7 +678,8 @@ make_default_formatter(const basic_tinyfmt<charT>&, const valueT& value)
 
 template<typename charT>
 basic_tinyfmt<charT>&
-formatv(basic_tinyfmt<charT>& fmt, const charT* stempl, const basic_formatter<charT>* pinsts, size_t ninsts)
+formatv(basic_tinyfmt<charT>& fmt, const charT* stempl,
+      const basic_formatter<charT>* pinsts, size_t ninsts)
   {
     const charT* base = stempl;
     const charT* next = stempl;
@@ -875,8 +869,10 @@ using u32formatter  = basic_formatter<char32_t>;
 
 extern template tinyfmt& formatv(tinyfmt&, const char*, const formatter*, size_t);
 extern template wtinyfmt& formatv(wtinyfmt&, const wchar_t*, const wformatter*, size_t);
-extern template u16tinyfmt& formatv(u16tinyfmt&, const char16_t*, const u16formatter*, size_t);
-extern template u32tinyfmt& formatv(u32tinyfmt&, const char32_t*, const u32formatter*, size_t);
+extern template u16tinyfmt& formatv(u16tinyfmt&, const char16_t*,
+      const u16formatter*, size_t);
+extern template u32tinyfmt& formatv(u32tinyfmt&, const char32_t*,
+      const u32formatter*, size_t);
 
 }  // namespace asteria
 #endif
