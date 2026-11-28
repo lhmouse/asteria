@@ -872,12 +872,12 @@ use the `ASTERIA_BINDING()` macro, which looks like
 
 ```c++
 ASTERIA_BINDING(
+  Value,                     // result; may be `Value`, `Reference` or `void`
   "display-name",            // display name, when converted to a string
   "parameter-list",          // parameter list, when converted to a string
   Global_Context& global,    // (optional) global context from caller
   Reference&& self,          // (optional) `this` argument from caller
   Argument_Reader&& reader)  // positional arguments
-  -> Value                   // result; may be `Value`, `Reference` or `void`
 {
   // function body
 }
@@ -904,9 +904,10 @@ main(void)
 
     // `my.add(x, y)`
     my.try_emplace(&"add",
-      ASTERIA_BINDING("my.add", "x, y",
+      ASTERIA_BINDING(
+        Value,
+        "my.add", "x, y",
         Argument_Reader&& reader)
-        -> Value
       {
         // Try overload `integer, integer`.
         V_integer ix, iy;
@@ -938,9 +939,10 @@ main(void)
 
     // `my.sub(x, y)`
     my.try_emplace(&"sub",
-      ASTERIA_BINDING("my.sub", "x, y",
+      ASTERIA_BINDING(
+        Value,
+        "my.sub", "x, y",
         Argument_Reader&& reader)
-        -> Value
       {
         // Try overload `integer, integer`.
         V_integer ix, iy;
@@ -1024,9 +1026,10 @@ main(void)
     script.mut_global()
       .insert_named_reference(&"set_my_add_and_print")
       .set_temporary(
-        ASTERIA_BINDING("my_add_and_print", "fn",
+        ASTERIA_BINDING(
+          void,
+          "my_add_and_print", "fn",
           Argument_Reader&& reader)
-          -> void
         {
           // Try overload `function`.
           V_function fn;

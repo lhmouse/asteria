@@ -46,17 +46,17 @@ do_format_time_iso(basic_tinyfmt<charT>& fmt, const struct tm& tm, long nsec)
     uint64_t date;
     ascii_numput nump;
 
-    date = (uint32_t) tm.tm_year + 1900;
+    date = static_cast<uint32_t>(tm.tm_year) + 1900;
     date *= 1000;
-    date += (uint32_t) tm.tm_mon + 1;
+    date += static_cast<uint32_t>(tm.tm_mon) + 1;
     date *= 1000;
-    date += (uint32_t) tm.tm_mday;
+    date += static_cast<uint32_t>(tm.tm_mday);
     date *= 1000;
-    date += (uint32_t) tm.tm_hour;
+    date += static_cast<uint32_t>(tm.tm_hour);
     date *= 1000;
-    date += (uint32_t) tm.tm_min;
+    date += static_cast<uint32_t>(tm.tm_min);
     date *= 1000;
-    date += (uint32_t) tm.tm_sec;
+    date += static_cast<uint32_t>(tm.tm_sec);
 
     nump.put_DU(date, 19);
     ::memcpy(stemp, nump.data(), 19);
@@ -67,7 +67,7 @@ do_format_time_iso(basic_tinyfmt<charT>& fmt, const struct tm& tm, long nsec)
     stemp[13] = ':';
     stemp[16] = ':';
 
-    nump.put_DU((uint32_t) nsec, 9);
+    nump.put_DU(static_cast<uint32_t>(nsec), 9);
     ::memcpy(stemp + 20, nump.data(), 9);
 
     if(tm.tm_gmtoff == 0)

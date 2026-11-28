@@ -58,13 +58,14 @@ class variant
     ASTERIA_PURE
     const typename alternative_at<indexT>::type*
     do_cast_storage() const noexcept
-      { return (const typename alternative_at<indexT>::type*) this->m_stor;  }
+      { return reinterpret_cast<const typename alternative_at<indexT>::type*>(
+            this->m_stor);  }
 
     template<size_t indexT>
     ASTERIA_PURE
     typename alternative_at<indexT>::type*
     do_cast_storage() noexcept
-      { return (typename alternative_at<indexT>::type*) this->m_stor;  }
+      { return reinterpret_cast<typename alternative_at<indexT>::type*>(this->m_stor);  }
 
   public:
     // 23.7.3.1, constructors

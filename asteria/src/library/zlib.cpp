@@ -156,6 +156,7 @@ do_construct_Deflator(V_object& result, V_string format, optV_integer level)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.zlib.Deflator::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -175,13 +176,14 @@ do_construct_Deflator(V_object& result, V_string format, optV_integer level)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_zlib_Deflator_update(*defl, output, data);
+          return std_zlib_Deflator_update(*defl, output, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"flush",
       ASTERIA_BINDING(
+        void,
         "std.zlib.Deflator::flush", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -199,13 +201,14 @@ do_construct_Deflator(V_object& result, V_string format, optV_integer level)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_zlib_Deflator_flush(*defl, output);
+          return std_zlib_Deflator_flush(*defl, output);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.Deflator::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -223,13 +226,14 @@ do_construct_Deflator(V_object& result, V_string format, optV_integer level)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_zlib_Deflator_finish(*defl, output);
+          return std_zlib_Deflator_finish(*defl, output);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.zlib.Deflator::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -245,7 +249,7 @@ do_construct_Deflator(V_object& result, V_string format, optV_integer level)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_zlib_Deflator_clear(*defl);
+          return std_zlib_Deflator_clear(*defl);
 
         reader.throw_no_matching_function_call();
       });
@@ -383,6 +387,7 @@ do_construct_Inflator(V_object& result, V_string format)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.zlib.Inflator::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -402,13 +407,14 @@ do_construct_Inflator(V_object& result, V_string format)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_zlib_Inflator_update(*infl, output, data);
+          return std_zlib_Inflator_update(*infl, output, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"flush",
       ASTERIA_BINDING(
+        void,
         "std.zlib.Inflator::flush", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -426,13 +432,14 @@ do_construct_Inflator(V_object& result, V_string format)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_zlib_Inflator_flush(*infl, output);
+          return std_zlib_Inflator_flush(*infl, output);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.Inflator::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -450,13 +457,14 @@ do_construct_Inflator(V_object& result, V_string format)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_zlib_Inflator_finish(*infl, output);
+          return std_zlib_Inflator_finish(*infl, output);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.zlib.Inflator::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -472,7 +480,7 @@ do_construct_Inflator(V_object& result, V_string format)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_zlib_Inflator_clear(*infl);
+          return std_zlib_Inflator_clear(*infl);
 
         reader.throw_no_matching_function_call();
       });
@@ -628,6 +636,7 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"Deflator",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.Deflator", "format, [level]",
         Argument_Reader&& reader)
       {
@@ -638,13 +647,14 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
         reader.required(format);
         reader.optional(level);
         if(reader.end_overload())
-          return (Value) std_zlib_Deflator(format, level);
+          return std_zlib_Deflator(format, level);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"deflate",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.deflate", "data, [level]",
         Argument_Reader&& reader)
       {
@@ -655,13 +665,14 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(level);
         if(reader.end_overload())
-          return (Value) std_zlib_deflate(data, level);
+          return std_zlib_deflate(data, level);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"gzip",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.gzip", "data, [level]",
         Argument_Reader&& reader)
       {
@@ -672,13 +683,14 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(level);
         if(reader.end_overload())
-          return (Value) std_zlib_gzip(data, level);
+          return std_zlib_gzip(data, level);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"Inflator",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.Inflator", "format",
         Argument_Reader&& reader)
       {
@@ -687,13 +699,14 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(format);
         if(reader.end_overload())
-          return (Value) std_zlib_Inflator(format);
+          return std_zlib_Inflator(format);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"inflate",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.inflate", "data",
         Argument_Reader&& reader)
       {
@@ -702,13 +715,14 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_zlib_inflate(data);
+          return std_zlib_inflate(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"gunzip",
       ASTERIA_BINDING(
+        Value,
         "std.zlib.gunzip", "data",
         Argument_Reader&& reader)
       {
@@ -717,7 +731,7 @@ create_bindings_zlib(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_zlib_gunzip(data);
+          return std_zlib_gunzip(data);
 
         reader.throw_no_matching_function_call();
       });

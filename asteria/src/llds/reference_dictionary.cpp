@@ -24,12 +24,12 @@ do_reallocate(uint32_t nbkt)
     // Initialize the circular list head. This node may be read, but it is never
     // written to, and needs no cleanup.
     minfo.count --;
-    auto new_eptr = (Bucket*) minfo.data + minfo.count;
+    auto new_eptr = static_cast<Bucket*>(minfo.data) + minfo.count;
     new_eptr->prev = new_eptr;
     new_eptr->next = new_eptr;
 
     // Initialize the other nodes.
-    for(auto q = (Bucket*) minfo.data;  q != new_eptr;  ++q)
+    for(auto q = static_cast<Bucket*>(minfo.data);  q != new_eptr;  ++q)
       q->next = nullptr;
 
     if(this->m_bptr) {
@@ -38,7 +38,7 @@ do_reallocate(uint32_t nbkt)
       while(eptr->next != eptr) {
         // Look for a new bucket for this element. Uniqueness is implied.
         size_t orel = probe_origin(minfo.count, eptr->next->key.rdhash());
-        auto qrel = linear_probe((Bucket*) minfo.data, orel, orel, minfo.count,
+        auto qrel = linear_probe(static_cast<Bucket*>(minfo.data), orel, orel, minfo.count,
                         [&](const Bucket&) { return false;  });
 
         // Relocate the value into the new bucket.
@@ -56,8 +56,8 @@ do_reallocate(uint32_t nbkt)
       xmemfree(rinfo);
     }
 
-    this->m_bptr = (Bucket*) minfo.data;
-    this->m_nbkt = (uint32_t) minfo.count;
+    this->m_bptr = static_cast<Bucket*>(minfo.data);
+    this->m_nbkt = static_cast<uint32_t>(minfo.count);
   }
 
 ASTERIA_FLATTEN
@@ -169,8 +169,8 @@ erase(const phcow_string& key, Reference* refp_opt) noexcept
     // Relocate elements that are not placed in their immediate locations.
     linear_probe(
       this->m_bptr,
-      (size_t) (qbkt - this->m_bptr),
-      (size_t) (qbkt - this->m_bptr + 1),
+      static_cast<size_t>(qbkt - this->m_bptr),
+      static_cast<size_t>(qbkt - this->m_bptr + 1),
       this->m_nbkt,
       [&](Bucket& r) {
         // Clear this bucket temporarily.

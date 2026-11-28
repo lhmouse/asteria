@@ -44,10 +44,10 @@ class Recursion_Sentry
     void
     do_validate_stack_usage() const
       {
-        ptrdiff_t usage = (char*) this->m_base - (char*) this;
         constexpr int nbits_limit = 20;  // 1 MiB
         constexpr int nbits_pointer = ::std::numeric_limits<ptrdiff_t>::digits;
-
+        ptrdiff_t usage = static_cast<const char*>(this->m_base)
+                          - reinterpret_cast<const char*>(this);
         if(ASTERIA_UNEXPECT(usage >> nbits_limit != usage >> nbits_pointer))
           this->do_throw_overflow(usage, (1 << nbits_limit) - 1);
       }

@@ -12,17 +12,17 @@ test_xstring()
     constexpr charT hello[] = { 'h','e','l','l','o',0,'a',0 };
     constexpr charT meowTTThello[] = { 'm','e','o','w','T','T','T','h','e','l','l','o',0 };
 
-    ASTERIA_TEST_CHECK(xstrlen((volatile const charT*) hello + 5) == 0);
-    ASTERIA_TEST_CHECK(xstrlen((volatile const charT*) hello) == 5);
+    ASTERIA_TEST_CHECK(xstrlen(static_cast<volatile const charT*>(hello) + 5) == 0);
+    ASTERIA_TEST_CHECK(xstrlen(static_cast<volatile const charT*>(hello)) == 5);
 
-    ASTERIA_TEST_CHECK(xstrchr((volatile const charT*) hello, 'l') == hello + 2);
-    ASTERIA_TEST_CHECK(xstrchr((volatile const charT*) hello, 0) == hello + 5);
-    ASTERIA_TEST_CHECK(xstrchr((volatile const charT*) hello, 'a') == nullptr);
+    ASTERIA_TEST_CHECK(xstrchr(static_cast<volatile const charT*>(hello), 'l') == hello + 2);
+    ASTERIA_TEST_CHECK(xstrchr(static_cast<volatile const charT*>(hello), 0) == hello + 5);
+    ASTERIA_TEST_CHECK(xstrchr(static_cast<volatile const charT*>(hello), 'a') == nullptr);
 
-    ASTERIA_TEST_CHECK(xmemchr((volatile const charT*) hello, 'l', 2) == nullptr);
-    ASTERIA_TEST_CHECK(xmemchr((volatile const charT*) hello, 'l', 5) == hello + 2);
-    ASTERIA_TEST_CHECK(xmemchr((volatile const charT*) hello, 0, 5) == nullptr);
-    ASTERIA_TEST_CHECK(xmemchr((volatile const charT*) hello, 'a', 5) == nullptr);
+    ASTERIA_TEST_CHECK(xmemchr(static_cast<volatile const charT*>(hello), 'l', 2) == nullptr);
+    ASTERIA_TEST_CHECK(xmemchr(static_cast<volatile const charT*>(hello), 'l', 5) == hello + 2);
+    ASTERIA_TEST_CHECK(xmemchr(static_cast<volatile const charT*>(hello), 0, 5) == nullptr);
+    ASTERIA_TEST_CHECK(xmemchr(static_cast<volatile const charT*>(hello), 'a', 5) == nullptr);
 
 #if (defined __GNUC__ && (__GNUC__ >= 9))
 #  define ASTERIA_TEST_XSTRING_STATIC_ASSERT_  1

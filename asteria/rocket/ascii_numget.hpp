@@ -157,7 +157,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<uintptr_t>::min();
         constexpr auto max = numeric_limits<uintptr_t>::max();
         this->cast_U(temp, min, max);
-        value = (void*)(uintptr_t) temp;
+        value = reinterpret_cast<void*>(static_cast<uintptr_t>(temp));
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -170,7 +170,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<unsigned char>::min();
         constexpr auto max = numeric_limits<unsigned char>::max();
         this->cast_U(temp, min, max);
-        value = (unsigned char) temp;
+        value = static_cast<unsigned char>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -183,7 +183,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<signed char>::min();
         constexpr auto max = numeric_limits<signed char>::max();
         this->cast_I(temp, min, max);
-        value = (signed char) temp;
+        value = static_cast<signed char>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -196,7 +196,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<unsigned short>::min();
         constexpr auto max = numeric_limits<unsigned short>::max();
         this->cast_U(temp, min, max);
-        value = (unsigned short) temp;
+        value = static_cast<unsigned short>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -209,7 +209,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<short>::min();
         constexpr auto max = numeric_limits<short>::max();
         this->cast_I(temp, min, max);
-        value = (short) temp;
+        value = static_cast<short>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -222,7 +222,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<unsigned int>::min();
         constexpr auto max = numeric_limits<unsigned int>::max();
         this->cast_U(temp, min, max);
-        value = (unsigned int) temp;
+        value = static_cast<unsigned int>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -235,7 +235,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<int>::min();
         constexpr auto max = numeric_limits<int>::max();
         this->cast_I(temp, min, max);
-        value = (int) temp;
+        value = static_cast<int>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -248,7 +248,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<unsigned long>::min();
         constexpr auto max = numeric_limits<unsigned long>::max();
         this->cast_U(temp, min, max);
-        value = (unsigned long) temp;
+        value = static_cast<unsigned long>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -261,7 +261,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<long>::min();
         constexpr auto max = numeric_limits<long>::max();
         this->cast_I(temp, min, max);
-        value = (long) temp;
+        value = static_cast<long>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -274,7 +274,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<unsigned long long>::min();
         constexpr auto max = numeric_limits<unsigned long long>::max();
         this->cast_U(temp, min, max);
-        value = (unsigned long long) temp;
+        value = static_cast<unsigned long long>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 
@@ -287,7 +287,7 @@ class ascii_numget
         constexpr auto min = numeric_limits<long long>::min();
         constexpr auto max = numeric_limits<long long>::max();
         this->cast_I(temp, min, max);
-        value = (long long) temp;
+        value = static_cast<long long>(temp);
         ASTERIA_SET_IF(accepted_len_opt, ac_len);
       }
 

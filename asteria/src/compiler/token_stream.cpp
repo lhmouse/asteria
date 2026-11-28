@@ -375,12 +375,12 @@ struct Prefix_Comparator
     template<typename xElement>
     bool
     operator()(char lhs, const xElement& rhs) const noexcept
-      { return (uint8_t) lhs < (uint8_t) rhs.str[0];  }
+      { return static_cast<uint8_t>(lhs) < static_cast<uint8_t>(rhs.str[0]);  }
 
     template<typename xElement>
     bool
     operator()(const xElement& lhs, char rhs) const noexcept
-      { return (uint8_t) lhs.str[0] < (uint8_t) rhs;  }
+      { return static_cast<uint8_t>(lhs.str[0]) < static_cast<uint8_t>(rhs);  }
   };
 
 template<typename xElement, size_t N>

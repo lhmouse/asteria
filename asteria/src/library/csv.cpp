@@ -187,6 +187,7 @@ create_bindings_csv(V_object& result, API_Version version)
   {
     result.insert_or_assign(&"format",
       ASTERIA_BINDING(
+        Value,
         "std.csv.format", "array",
         Argument_Reader&& reader)
       {
@@ -195,7 +196,7 @@ create_bindings_csv(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(array);
         if(reader.end_overload())
-          return (Value) std_csv_format(array);
+          return std_csv_format(array);
 
         reader.throw_no_matching_function_call();
       });
@@ -203,6 +204,7 @@ create_bindings_csv(V_object& result, API_Version version)
     if(version >= api_version_0002_0000)
       result.insert_or_assign(&"format_to_file",
         ASTERIA_BINDING(
+          void,
           "std.csv.format_to_file", "array",
           Argument_Reader&& reader)
         {
@@ -213,13 +215,14 @@ create_bindings_csv(V_object& result, API_Version version)
           reader.required(path);
           reader.required(array);
           if(reader.end_overload())
-            return (void) std_csv_format_to_file(path, array);
+            return std_csv_format_to_file(path, array);
 
           reader.throw_no_matching_function_call();
         });
 
     result.insert_or_assign(&"parse",
       ASTERIA_BINDING(
+        Value,
         "std.csv.parse", "text",
         Argument_Reader&& reader)
       {
@@ -228,13 +231,14 @@ create_bindings_csv(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_csv_parse(text);
+          return std_csv_parse(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"parse_file",
       ASTERIA_BINDING(
+        Value,
         "std.csv.parse_file", "path",
         Argument_Reader&& reader)
       {
@@ -243,7 +247,7 @@ create_bindings_csv(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_csv_parse_file(path);
+          return std_csv_parse_file(path);
 
         reader.throw_no_matching_function_call();
       });

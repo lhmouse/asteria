@@ -33,7 +33,7 @@ inline
 size_t
 ystrlen(const unsigned char* str) noexcept
   {
-    return ::strlen((const char*) str);
+    return ::strlen(reinterpret_cast<const char*>(str));
   }
 
 inline
@@ -65,21 +65,22 @@ inline
 char*
 ystrchr(const char* str, char target) noexcept
   {
-    return (char*) ::strchr(str, (unsigned char) target);
+    return const_cast<char*>(::strchr(str, static_cast<unsigned char>(target)));
   }
 
 inline
 unsigned char*
 ystrchr(const unsigned char* str, unsigned char target) noexcept
   {
-    return (unsigned char*) ::strchr((const char*) str, target);
+    return const_cast<unsigned char*>(reinterpret_cast<const unsigned char*>(
+                           ::strchr(reinterpret_cast<const char*>(str), target)));
   }
 
 inline
 wchar_t*
 ystrchr(const wchar_t* str, wchar_t target) noexcept
   {
-    return (wchar_t*) ::std::wcschr(str, target);
+    return const_cast<wchar_t*>(::std::wcschr(str, target));
   }
 
 inline namespace maybe_constexpr
@@ -104,21 +105,23 @@ inline
 char*
 ymemchr(const char* str, char target, size_t len) noexcept
   {
-    return (char*) ::memchr(str, (unsigned char) target, len);
+    return const_cast<char*>(static_cast<const char*>(
+                           ::memchr(str, static_cast<unsigned char>(target), len)));
   }
 
 inline
 unsigned char*
 ymemchr(const unsigned char* str, unsigned char target, size_t len) noexcept
   {
-    return (unsigned char*) ::memchr(str, target, len);
+    return const_cast<unsigned char*>(static_cast<const unsigned char*>(
+                           ::memchr(str, target, len)));
   }
 
 inline
 wchar_t*
 ymemchr(const wchar_t* str, wchar_t target, size_t len) noexcept
   {
-    return (wchar_t*) ::wmemchr(str, target, len);
+    return const_cast<wchar_t*>(::wmemchr(str, target, len));
   }
 
 inline namespace maybe_constexpr
@@ -150,7 +153,7 @@ inline
 int
 ystrcmp(const unsigned char* lhs, const unsigned char* rhs) noexcept
   {
-    return ::strcmp((const char*) lhs, (const char*) rhs);
+    return ::strcmp(reinterpret_cast<const char*>(lhs), reinterpret_cast<const char*>(rhs));
   }
 
 inline
@@ -219,14 +222,14 @@ inline
 char*
 ymempset(char* out, char elem, size_t len) noexcept
   {
-    return (char*) ::memset(out, (unsigned char) elem, len) + len;
+    return static_cast<char*>(::memset(out, static_cast<unsigned char>(elem), len)) + len;
   }
 
 inline
 unsigned char*
 ymempset(unsigned char* out, unsigned char elem, size_t len) noexcept
   {
-    return (unsigned char*) ::memset(out, elem, len) + len;
+    return static_cast<unsigned char*>(::memset(out, elem, len)) + len;
   }
 
 inline
@@ -263,7 +266,8 @@ inline
 unsigned char*
 ystrpcpy(unsigned char* out, const unsigned char* str) noexcept
   {
-    return (unsigned char*) ::stpcpy((char*) out, (const char*) str);
+    return reinterpret_cast<unsigned char*>(
+        ::stpcpy(reinterpret_cast<char*>(out), reinterpret_cast<const char*>(str)));
   }
 
 inline
@@ -293,21 +297,21 @@ inline
 char*
 ymempcpy(char* out, const char* str, size_t len) noexcept
   {
-    return (char*) ::memcpy(out, str, len) + len;
+    return static_cast<char*>(::memcpy(out, str, len)) + len;
   }
 
 inline
 unsigned char*
 ymempcpy(unsigned char* out, const unsigned char* str, size_t len) noexcept
   {
-    return (unsigned char*) ::memcpy(out, str, len) + len;
+    return static_cast<unsigned char*>(::memcpy(out, str, len)) + len;
   }
 
 inline
 wchar_t*
 ymempcpy(wchar_t* out, const wchar_t* str, size_t len) noexcept
   {
-    return (wchar_t*) ::memcpy(out, str, len * sizeof(wchar_t)) + len;
+    return static_cast<wchar_t*>(::memcpy(out, str, len * sizeof(wchar_t))) + len;
   }
 
 }  // namespace details_xstring

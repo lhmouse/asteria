@@ -18,7 +18,7 @@ sprintf_and_throw(const char* fmt, ...)
     va_end(ap);
 
     // Remove trailing line breaks.
-    auto eptr = strbuf + clamp_cast<uint32_t>(ret, 0, (int) sizeof(strbuf) - 1);
+    auto eptr = strbuf + clamp_cast<uint32_t>(ret, 0, static_cast<int>(sizeof(strbuf)) - 1);
     while((eptr != strbuf) && (eptr[-1] == '\n'))
       *--eptr = 0;
 

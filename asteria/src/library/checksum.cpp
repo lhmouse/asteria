@@ -81,6 +81,7 @@ do_construct_CRC32(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.CRC32::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -99,13 +100,14 @@ do_construct_CRC32(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_CRC32_update(*hasher, data);
+          return std_checksum_CRC32_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.CRC32::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -121,13 +123,14 @@ do_construct_CRC32(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_CRC32_finish(*hasher);
+          return std_checksum_CRC32_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.CRC32::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -143,7 +146,7 @@ do_construct_CRC32(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_CRC32_clear(*hasher);
+          return std_checksum_CRC32_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -211,6 +214,7 @@ do_construct_Adler32(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.Adler32::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -229,13 +233,14 @@ do_construct_Adler32(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_Adler32_update(*hasher, data);
+          return std_checksum_Adler32_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.Adler32::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -251,13 +256,14 @@ do_construct_Adler32(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_Adler32_finish(*hasher);
+          return std_checksum_Adler32_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.Adler32::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -273,7 +279,7 @@ do_construct_Adler32(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_Adler32_clear(*hasher);
+          return std_checksum_Adler32_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -344,6 +350,7 @@ do_construct_FNV1a32(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.FNV1a32::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -362,13 +369,14 @@ do_construct_FNV1a32(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_FNV1a32_update(*hasher, data);
+          return std_checksum_FNV1a32_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.FNV1a32::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -384,13 +392,14 @@ do_construct_FNV1a32(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_FNV1a32_finish(*hasher);
+          return std_checksum_FNV1a32_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.FNV1a32::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -406,7 +415,7 @@ do_construct_FNV1a32(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_FNV1a32_clear(*hasher);
+          return std_checksum_FNV1a32_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -491,6 +500,7 @@ do_construct_MD5(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.MD5::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -508,13 +518,14 @@ do_construct_MD5(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_MD5_update(*hasher, data);
+          return std_checksum_MD5_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.MD5::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -530,13 +541,14 @@ do_construct_MD5(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_MD5_finish(*hasher);
+          return std_checksum_MD5_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.MD5::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -552,7 +564,7 @@ do_construct_MD5(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_MD5_clear(*hasher);
+          return std_checksum_MD5_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -621,6 +633,7 @@ do_construct_SHA1(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA1::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -638,13 +651,14 @@ do_construct_SHA1(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_SHA1_update(*hasher, data);
+          return std_checksum_SHA1_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA1::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -660,13 +674,14 @@ do_construct_SHA1(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA1_finish(*hasher);
+          return std_checksum_SHA1_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA1::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -682,7 +697,7 @@ do_construct_SHA1(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_SHA1_clear(*hasher);
+          return std_checksum_SHA1_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -751,6 +766,7 @@ do_construct_SHA224(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA224::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -768,13 +784,14 @@ do_construct_SHA224(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_SHA224_update(*hasher, data);
+          return std_checksum_SHA224_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA224::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -790,13 +807,14 @@ do_construct_SHA224(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA224_finish(*hasher);
+          return std_checksum_SHA224_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA224::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -812,7 +830,7 @@ do_construct_SHA224(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_SHA224_clear(*hasher);
+          return std_checksum_SHA224_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -881,6 +899,7 @@ do_construct_SHA256(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA256::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -898,13 +917,14 @@ do_construct_SHA256(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_SHA256_update(*hasher, data);
+          return std_checksum_SHA256_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA256::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -920,13 +940,14 @@ do_construct_SHA256(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA256_finish(*hasher);
+          return std_checksum_SHA256_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA256::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -942,7 +963,7 @@ do_construct_SHA256(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_SHA256_clear(*hasher);
+          return std_checksum_SHA256_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -1011,6 +1032,7 @@ do_construct_SHA384(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA384::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -1028,13 +1050,14 @@ do_construct_SHA384(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_SHA384_update(*hasher, data);
+          return std_checksum_SHA384_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA384::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -1050,13 +1073,14 @@ do_construct_SHA384(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA384_finish(*hasher);
+          return std_checksum_SHA384_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA384::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -1072,7 +1096,7 @@ do_construct_SHA384(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_SHA384_clear(*hasher);
+          return std_checksum_SHA384_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -1141,6 +1165,7 @@ do_construct_SHA512(V_object& result)
 
     result.insert_or_assign(&"update",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA512::update", "data",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -1158,13 +1183,14 @@ do_construct_SHA512(V_object& result)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_checksum_SHA512_update(*hasher, data);
+          return std_checksum_SHA512_update(*hasher, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"finish",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA512::finish", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -1180,13 +1206,14 @@ do_construct_SHA512(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA512_finish(*hasher);
+          return std_checksum_SHA512_finish(*hasher);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clear",
       ASTERIA_BINDING(
+        void,
         "std.checksum.SHA512::clear", "",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -1202,7 +1229,7 @@ do_construct_SHA512(V_object& result)
 
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_checksum_SHA512_clear(*hasher);
+          return std_checksum_SHA512_clear(*hasher);
 
         reader.throw_no_matching_function_call();
       });
@@ -1663,18 +1690,20 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"CRC32",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.CRC32", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_CRC32();
+          return std_checksum_CRC32();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"crc32",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.crc32", "data",
         Argument_Reader&& reader)
       {
@@ -1683,13 +1712,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_crc32(data);
+          return std_checksum_crc32(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"crc32_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.crc32_file", "path",
         Argument_Reader&& reader)
       {
@@ -1698,25 +1728,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_crc32_file(path);
+          return std_checksum_crc32_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"Adler32",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.Adler32", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_Adler32();
+          return std_checksum_Adler32();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"adler32",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.adler32", "data",
         Argument_Reader&& reader)
       {
@@ -1725,13 +1757,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_adler32(data);
+          return std_checksum_adler32(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"adler32_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.adler32_file", "path",
         Argument_Reader&& reader)
       {
@@ -1740,25 +1773,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_adler32_file(path);
+          return std_checksum_adler32_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"FNV1a32",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.FNV1a32", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_FNV1a32();
+          return std_checksum_FNV1a32();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"fnv1a32",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.fnv1a32", "data",
         Argument_Reader&& reader)
       {
@@ -1767,13 +1802,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_fnv1a32(data);
+          return std_checksum_fnv1a32(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"fnv1a32_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.fnv1a32_file", "path",
         Argument_Reader&& reader)
       {
@@ -1782,25 +1818,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_fnv1a32_file(path);
+          return std_checksum_fnv1a32_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"MD5",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.MD5", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_MD5();
+          return std_checksum_MD5();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"md5",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.md5", "data",
         Argument_Reader&& reader)
       {
@@ -1809,13 +1847,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_md5(data);
+          return std_checksum_md5(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"md5_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.md5_file", "path",
         Argument_Reader&& reader)
       {
@@ -1824,25 +1863,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_md5_file(path);
+          return std_checksum_md5_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"SHA1",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA1", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA1();
+          return std_checksum_SHA1();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha1",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha1", "data",
         Argument_Reader&& reader)
       {
@@ -1851,13 +1892,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_sha1(data);
+          return std_checksum_sha1(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha1_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha1_file", "path",
         Argument_Reader&& reader)
       {
@@ -1866,25 +1908,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_sha1_file(path);
+          return std_checksum_sha1_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"SHA224",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA224", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA224();
+          return std_checksum_SHA224();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha224",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha224", "data",
         Argument_Reader&& reader)
       {
@@ -1893,13 +1937,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_sha224(data);
+          return std_checksum_sha224(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha224_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha224_file", "path",
         Argument_Reader&& reader)
       {
@@ -1908,25 +1953,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_sha224_file(path);
+          return std_checksum_sha224_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"SHA256",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA256", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA256();
+          return std_checksum_SHA256();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha256",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha256", "data",
         Argument_Reader&& reader)
       {
@@ -1935,13 +1982,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_sha256(data);
+          return std_checksum_sha256(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha256_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha256_file", "path",
         Argument_Reader&& reader)
       {
@@ -1950,25 +1998,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_sha256_file(path);
+          return std_checksum_sha256_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"SHA384",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA384", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA384();
+          return std_checksum_SHA384();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha384",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha384", "data",
         Argument_Reader&& reader)
       {
@@ -1977,13 +2027,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_sha384(data);
+          return std_checksum_sha384(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha384_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha384_file", "path",
         Argument_Reader&& reader)
       {
@@ -1992,25 +2043,27 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_sha384_file(path);
+          return std_checksum_sha384_file(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"SHA512",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.SHA512", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_checksum_SHA512();
+          return std_checksum_SHA512();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha512",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha512", "data",
         Argument_Reader&& reader)
       {
@@ -2019,13 +2072,14 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_checksum_sha512(data);
+          return std_checksum_sha512(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sha512_file",
       ASTERIA_BINDING(
+        Value,
         "std.checksum.sha512_file", "path",
         Argument_Reader&& reader)
       {
@@ -2034,7 +2088,7 @@ create_bindings_checksum(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_checksum_sha512_file(path);
+          return std_checksum_sha512_file(path);
 
         reader.throw_no_matching_function_call();
       });

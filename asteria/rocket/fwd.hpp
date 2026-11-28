@@ -746,9 +746,9 @@ construct(elementT* ptr, paramsT&&... params)
       noexcept(is_nothrow_constructible<elementT, paramsT&&...>::value)
   {
 #ifdef ASTERIA_DEBUG
-    ::std::memset((void*)ptr, 0xAA, sizeof(elementT));
+    ::std::memset(static_cast<void*>(ptr), 0xAA, sizeof(elementT));
 #endif
-    return ::new((void*)ptr) elementT(forward<paramsT>(params)...);
+    return ::new(static_cast<void*>(ptr)) elementT(forward<paramsT>(params)...);
   }
 
 template<typename elementT>
@@ -758,9 +758,9 @@ default_construct(elementT* ptr)
       noexcept(is_nothrow_default_constructible<elementT>::value)
   {
 #ifdef ASTERIA_DEBUG
-    ::std::memset((void*)ptr, 0xBE, sizeof(elementT));
+    ::std::memset(static_cast<void*>(ptr), 0xBE, sizeof(elementT));
 #endif
-    return ::new((void*)ptr) elementT;
+    return ::new(static_cast<void*>(ptr)) elementT;
   }
 
 template<typename elementT>
@@ -774,7 +774,7 @@ destroy(elementT* ptr) noexcept(is_nothrow_destructible<elementT>::value)
 
     ptr->~elementT();
 #ifdef ASTERIA_DEBUG
-    ::std::memset((void*)ptr, 0xD9, sizeof(elementT));
+    ::std::memset(static_cast<void*>(ptr), 0xD9, sizeof(elementT));
 #endif
   }
 
@@ -788,9 +788,9 @@ reconstruct(elementT* ptr, paramsT&&... params) noexcept
     static_assert(is_nothrow_constructible<elementT, paramsT&&...>::value);
     ptr->~elementT();
 #ifdef ASTERIA_DEBUG
-    ::std::memset((void*)ptr, 0xAA, sizeof(elementT));
+    ::std::memset(static_cast<void*>(ptr), 0xAA, sizeof(elementT));
 #endif
-    return ::new((void*)ptr) elementT(forward<paramsT>(params)...);
+    return ::new(static_cast<void*>(ptr)) elementT(forward<paramsT>(params)...);
   }
 
 struct equal
@@ -994,7 +994,7 @@ bool
 all_of(containerT&& cont, predictorT&& pred)
   {
     for(const auto& elem : cont)
-      if(!(bool) pred(elem))
+      if(!static_cast<bool>(pred(elem)))
         return false;
     return true;
   }
@@ -1005,7 +1005,7 @@ bool
 all_of(initializer_list<elementT> init, predictorT&& pred)
   {
     for(const auto& elem : init)
-      if(!(bool) pred(elem))
+      if(!static_cast<bool>(pred(elem)))
         return false;
     return true;
   }
@@ -1241,9 +1241,9 @@ uint64_t
 mulh128(uint64_t x, uint64_t y, uint64_t* lo = nullptr) noexcept
   {
 #ifdef __SIZEOF_INT128__
-    __extension__ unsigned __int128 r = (unsigned __int128) x * y;
-    if(lo) *lo = (uint64_t) r;
-    return (uint64_t) (r >> 64);
+    __extension__ unsigned __int128 r = static_cast<unsigned __int128>(x) * y;
+    if(lo) *lo = static_cast<uint64_t>(r);
+    return static_cast<uint64_t>(r >> 64);
 #else
     // https://github.com/catid/fp61/blob/master/fp61.h
     constexpr uint64_t M = 0x100000000ULL;

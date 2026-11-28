@@ -24,12 +24,12 @@ do_reallocate(uint32_t nbkt)
     // Initialize the circular list head. This node may be read, but it is never
     // written to, and needs no cleanup.
     minfo.count --;
-    auto new_eptr = (Bucket*) minfo.data + minfo.count;
+    auto new_eptr = static_cast<Bucket*>(minfo.data) + minfo.count;
     new_eptr->prev = new_eptr;
     new_eptr->next = new_eptr;
 
     // Initialize the other nodes.
-    for(auto q = (Bucket*) minfo.data;  q != new_eptr;  ++q)
+    for(auto q = static_cast<Bucket*>(minfo.data);  q != new_eptr;  ++q)
       q->next = nullptr;
 
     if(this->m_bptr) {
@@ -37,8 +37,8 @@ do_reallocate(uint32_t nbkt)
       auto eptr = this->m_bptr + this->m_nbkt;
       while(eptr->next != eptr) {
         // Look for a new bucket for this element. Uniqueness is implied.
-        size_t orel = probe_origin(minfo.count, (uintptr_t) eptr->next->key);
-        auto qrel = linear_probe((Bucket*) minfo.data, orel, orel, minfo.count,
+        size_t orel = probe_origin(minfo.count, reinterpret_cast<uintptr_t>(eptr->next->key));
+        auto qrel = linear_probe(static_cast<Bucket*>(minfo.data), orel, orel, minfo.count,
                         [&](const Bucket&) { return false;  });
 
         // Relocate the value into the new bucket.
@@ -56,8 +56,8 @@ do_reallocate(uint32_t nbkt)
       xmemfree(rinfo);
     }
 
-    this->m_bptr = (Bucket*) minfo.data;
-    this->m_nbkt = (uint32_t) minfo.count;
+    this->m_bptr = static_cast<Bucket*>(minfo.data);
+    this->m_nbkt = static_cast<uint32_t>(minfo.count);
   }
 
 ASTERIA_FLATTEN
@@ -98,7 +98,7 @@ insert(const void* key, const refcnt_ptr<Variable>& var_opt)
 #endif
 
     // Find a bucket using linear probing.
-    size_t orig = probe_origin(this->m_nbkt, (uintptr_t) key);
+    size_t orig = probe_origin(this->m_nbkt, reinterpret_cast<uintptr_t>(key));
     auto qbkt = linear_probe(this->m_bptr, orig, orig, this->m_nbkt,
                     [&](const Bucket& r) { return r.key == key;  });
 
@@ -121,7 +121,7 @@ erase(const void* key, refcnt_ptr<Variable>* varp_opt) noexcept
       return false;
 
     // Find a bucket using linear probing.
-    size_t orig = probe_origin(this->m_nbkt, (uintptr_t) key);
+    size_t orig = probe_origin(this->m_nbkt, reinterpret_cast<uintptr_t>(key));
     auto qbkt = linear_probe(this->m_bptr, orig, orig, this->m_nbkt,
                     [&](const Bucket& r) { return r.key == key;  });
 
@@ -139,8 +139,8 @@ erase(const void* key, refcnt_ptr<Variable>* varp_opt) noexcept
     // Relocate elements that are not placed in their immediate locations.
     linear_probe(
       this->m_bptr,
-      (size_t) (qbkt - this->m_bptr),
-      (size_t) (qbkt - this->m_bptr + 1),
+      static_cast<size_t>(qbkt - this->m_bptr),
+      static_cast<size_t>(qbkt - this->m_bptr + 1),
       this->m_nbkt,
       [&](Bucket& r) {
         // Clear this bucket temporarily.
@@ -148,7 +148,7 @@ erase(const void* key, refcnt_ptr<Variable>* varp_opt) noexcept
         r.detach();
 
         // Look for a new bucket for this element. Uniqueness is implied.
-        size_t orel = probe_origin(this->m_nbkt, (uintptr_t) r.key);
+        size_t orel = probe_origin(this->m_nbkt, reinterpret_cast<uintptr_t>(r.key));
         auto qrel = linear_probe(this->m_bptr, orel, orel, this->m_nbkt,
                         [&](const Bucket&) { return false;  });
 
@@ -201,8 +201,8 @@ extract_variable(refcnt_ptr<Variable>& var) noexcept
       // Relocate elements that are not placed in their immediate locations.
       linear_probe(
         this->m_bptr,
-        (size_t) (qbkt - this->m_bptr),
-        (size_t) (qbkt - this->m_bptr + 1),
+        static_cast<size_t>(qbkt - this->m_bptr),
+        static_cast<size_t>(qbkt - this->m_bptr + 1),
         this->m_nbkt,
         [&](Bucket& r) {
           // Clear this bucket temporarily.
@@ -210,7 +210,7 @@ extract_variable(refcnt_ptr<Variable>& var) noexcept
           r.detach();
 
           // Look for a new bucket for this element. Uniqueness is implied.
-          size_t orel = probe_origin(this->m_nbkt, (uintptr_t) r.key);
+          size_t orel = probe_origin(this->m_nbkt, reinterpret_cast<uintptr_t>(r.key));
           auto qrel = linear_probe(this->m_bptr, orel, orel, this->m_nbkt,
                           [&](const Bucket&) { return false;  });
 

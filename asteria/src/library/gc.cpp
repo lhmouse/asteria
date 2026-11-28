@@ -71,6 +71,7 @@ create_bindings_gc(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"count_variables",
       ASTERIA_BINDING(
+        Value,
         "std.gc.count_variables", "generation",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -79,13 +80,14 @@ create_bindings_gc(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(gen);
         if(reader.end_overload())
-          return (Value) std_gc_count_variables(global, gen);
+          return std_gc_count_variables(global, gen);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_threshold",
       ASTERIA_BINDING(
+        Value,
         "std.gc.get_threshold", "generation",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -94,13 +96,14 @@ create_bindings_gc(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(gen);
         if(reader.end_overload())
-          return (Value) std_gc_get_threshold(global, gen);
+          return std_gc_get_threshold(global, gen);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"set_threshold",
       ASTERIA_BINDING(
+        Value,
         "std.gc.set_threshold", "generation, threshold",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -110,13 +113,14 @@ create_bindings_gc(V_object& result, API_Version /*version*/)
         reader.required(gen);
         reader.required(thrs);
         if(reader.end_overload())
-          return (Value) std_gc_set_threshold(global, gen, thrs);
+          return std_gc_set_threshold(global, gen, thrs);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"collect",
       ASTERIA_BINDING(
+        Value,
         "std.gc.collect", "[generation_limit]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -125,7 +129,7 @@ create_bindings_gc(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.optional(glim);
         if(reader.end_overload())
-          return (Value) std_gc_collect(global, glim);
+          return std_gc_collect(global, glim);
 
         reader.throw_no_matching_function_call();
       });

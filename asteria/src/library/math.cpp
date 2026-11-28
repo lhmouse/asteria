@@ -224,6 +224,7 @@ create_bindings_math(V_object& result, API_Version /*version*/)
 
     result.insert_or_assign(&"exp",
       ASTERIA_BINDING(
+        Value,
         "std.math.exp", "[base], y",
         Argument_Reader&& reader)
       {
@@ -232,19 +233,20 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(y);
         if(reader.end_overload())
-          return (Value) std_math_exp(y);
+          return std_math_exp(y);
 
         reader.start_overload();
         reader.required(base);
         reader.required(y);
         if(reader.end_overload())
-          return (Value) std_math_exp(base, y);
+          return std_math_exp(base, y);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"log",
       ASTERIA_BINDING(
+        Value,
         "std.math.log", "[base], x",
         Argument_Reader&& reader)
       {
@@ -253,19 +255,20 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_log(x);
+          return std_math_log(x);
 
         reader.start_overload();
         reader.required(base);
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_log(base, x);
+          return std_math_log(base, x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"expm1",
       ASTERIA_BINDING(
+        Value,
         "std.math.expm1", "",
         Argument_Reader&& reader)
       {
@@ -274,13 +277,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(y);
         if(reader.end_overload())
-          return (Value) std_math_expm1(y);
+          return std_math_expm1(y);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"log1p",
       ASTERIA_BINDING(
+        Value,
         "std.math.log1p", "x",
         Argument_Reader&& reader)
       {
@@ -289,13 +293,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_log1p(x);
+          return std_math_log1p(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sin",
       ASTERIA_BINDING(
+        Value,
         "std.math.sin", "x",
         Argument_Reader&& reader)
       {
@@ -304,13 +309,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_sin(x);
+          return std_math_sin(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"cos",
       ASTERIA_BINDING(
+        Value,
         "std.math.cos", "x",
         Argument_Reader&& reader)
       {
@@ -319,13 +325,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_cos(x);
+          return std_math_cos(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"tan",
       ASTERIA_BINDING(
+        Value,
         "std.math.tan", "x",
         Argument_Reader&& reader)
       {
@@ -334,13 +341,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_tan(x);
+          return std_math_tan(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"asin",
       ASTERIA_BINDING(
+        Value,
         "std.math.asin", "x",
         Argument_Reader&& reader)
       {
@@ -349,13 +357,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_asin(x);
+          return std_math_asin(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"acos",
       ASTERIA_BINDING(
+        Value,
         "std.math.acos", "x",
         Argument_Reader&& reader)
       {
@@ -364,13 +373,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_acos(x);
+          return std_math_acos(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"atan",
       ASTERIA_BINDING(
+        Value,
         "std.math.atan", "x",
         Argument_Reader&& reader)
       {
@@ -379,13 +389,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_atan(x);
+          return std_math_atan(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"atan2",
       ASTERIA_BINDING(
+        Value,
         "std.math.atan2", "y, x",
         Argument_Reader&& reader)
       {
@@ -396,13 +407,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.required(y);
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_atan2(y, x);
+          return std_math_atan2(y, x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"hypot",
       ASTERIA_BINDING(
+        Value,
         "std.math.hypot", "...",
         Argument_Reader&& reader)
       {
@@ -410,13 +422,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
 
         reader.start_overload();
         if(reader.end_overload(vals))
-          return (Value) std_math_hypot(vals);
+          return std_math_hypot(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sinh",
       ASTERIA_BINDING(
+        Value,
         "std.math.sinh", "x",
         Argument_Reader&& reader)
       {
@@ -425,13 +438,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_sinh(x);
+          return std_math_sinh(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"cosh",
       ASTERIA_BINDING(
+        Value,
         "std.math.cosh", "x",
         Argument_Reader&& reader)
       {
@@ -440,13 +454,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_cosh(x);
+          return std_math_cosh(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"tanh",
       ASTERIA_BINDING(
+        Value,
         "std.math.tanh", "x",
         Argument_Reader&& reader)
       {
@@ -455,13 +470,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_tanh(x);
+          return std_math_tanh(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"asinh",
       ASTERIA_BINDING(
+        Value,
         "std.math.asinh", "x",
         Argument_Reader&& reader)
       {
@@ -470,13 +486,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_asinh(x);
+          return std_math_asinh(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"acosh",
       ASTERIA_BINDING(
+        Value,
         "std.math.acosh", "x",
         Argument_Reader&& reader)
       {
@@ -485,13 +502,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_acosh(x);
+          return std_math_acosh(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"atanh",
       ASTERIA_BINDING(
+        Value,
         "std.math.atanh", "x",
         Argument_Reader&& reader)
       {
@@ -500,13 +518,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_atanh(x);
+          return std_math_atanh(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"erf",
       ASTERIA_BINDING(
+        Value,
         "std.math.erf", "x",
         Argument_Reader&& reader)
       {
@@ -515,13 +534,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_erf(x);
+          return std_math_erf(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"cerf",
       ASTERIA_BINDING(
+        Value,
         "std.math.cerf", "x",
         Argument_Reader&& reader)
       {
@@ -530,13 +550,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_cerf(x);
+          return std_math_cerf(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"gamma",
       ASTERIA_BINDING(
+        Value,
         "std.math.gamma", "x",
         Argument_Reader&& reader)
       {
@@ -545,13 +566,14 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_gamma(x);
+          return std_math_gamma(x);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"lgamma",
       ASTERIA_BINDING(
+        Value,
         "std.math.lgamma", "x",
         Argument_Reader&& reader)
       {
@@ -560,7 +582,7 @@ create_bindings_math(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(x);
         if(reader.end_overload())
-          return (Value) std_math_lgamma(x);
+          return std_math_lgamma(x);
 
         reader.throw_no_matching_function_call();
       });

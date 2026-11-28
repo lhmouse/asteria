@@ -49,10 +49,10 @@ do_format_with_ms(V_integer time_point, optV_integer utc_offset, bool with_ms)
 
       if(!utc_offset) {
         // Obtain GMT offset from the system.
-        ::time_t tp = (::time_t) ((uint64_t) time_point / 1000);
+        ::time_t tp = static_cast<::time_t>(static_cast<uint64_t>(time_point) / 1000);
         ::localtime_r(&tp, &tr);
-        gmtoff_sign = (int) (tr.tm_gmtoff >> 31 | 1);
-        gmtoff_abs = (uint32_t) ::std::abs(tr.tm_gmtoff) / 60;
+        gmtoff_sign = static_cast<int>(tr.tm_gmtoff >> 31 | 1);
+        gmtoff_abs = static_cast<uint32_t>(::std::abs(tr.tm_gmtoff)) / 60;
       }
       else {
         // Use the given GMT offset.
@@ -61,19 +61,20 @@ do_format_with_ms(V_integer time_point, optV_integer utc_offset, bool with_ms)
               "UTC time offset out of range (`$1` exceeds 1440 minutes)"),
               utc_offset);
 
-        ::time_t tp = (::time_t) ((uint64_t) time_point / 1000) + (::time_t) *utc_offset * 60;
+        ::time_t tp = static_cast<::time_t>(static_cast<uint64_t>(time_point) / 1000)
+                      + static_cast<::time_t>(*utc_offset) * 60;
         ::gmtime_r(&tp, &tr);
-        gmtoff_sign = (int) (*utc_offset >> 63 | 1);
-        gmtoff_abs = (uint32_t) ::std::abs(*utc_offset);
+        gmtoff_sign = static_cast<int>(*utc_offset >> 63 | 1);
+        gmtoff_abs = static_cast<uint32_t>(::std::abs(*utc_offset));
       }
 
-      year = (uint32_t) tr.tm_year + 1900;
-      mon = (uint32_t) tr.tm_mon + 1;
-      day = (uint32_t) tr.tm_mday;
-      hour = (uint32_t) tr.tm_hour;
-      min = (uint32_t) tr.tm_min;
-      sec = (uint32_t) tr.tm_sec;
-      ms = (uint32_t) ((uint64_t) time_point % 1000);
+      year = static_cast<uint32_t>(tr.tm_year) + 1900;
+      mon = static_cast<uint32_t>(tr.tm_mon) + 1;
+      day = static_cast<uint32_t>(tr.tm_mday);
+      hour = static_cast<uint32_t>(tr.tm_hour);
+      min = static_cast<uint32_t>(tr.tm_min);
+      sec = static_cast<uint32_t>(tr.tm_sec);
+      ms = static_cast<uint32_t>(static_cast<uint64_t>(time_point) % 1000);
     }
 
     // Make the string from decomposed parts.
@@ -145,7 +146,7 @@ do_match(const char*& rptr_out, uint32_t& add_to_value,
       return false;
 
     for(uint32_t k = 0;  k != N;  ++k) {
-      size_t len = (limit >= 0) ? (uint32_t) limit : ::strlen(cstrs[k]);
+      size_t len = (limit >= 0) ? static_cast<uint32_t>(limit) : ::strlen(cstrs[k]);
       if(::memcmp(rptr_out, cstrs[k], len) == 0) {
         // A match has been found, so move the read pointer past it.
         rptr_out += len;
@@ -166,7 +167,7 @@ std_chrono_now()
   {
     struct timespec ts;
     ::clock_gettime(CLOCK_REALTIME, &ts);
-    return (int64_t) ts.tv_sec * 1000 + (uint32_t) ts.tv_nsec / 1000000;
+    return ts.tv_sec * 1000 + static_cast<uint32_t>(ts.tv_nsec) / 1000000;
   }
 
 V_string
@@ -214,7 +215,7 @@ std_chrono_parse(V_string time_str)
 
       uint32_t weight = 100;
       while((*rptr >= '0') && (*rptr <= '9')) {
-        ms += (uint8_t) (*rptr - '0') * weight;
+        ms += static_cast<uint8_t>(*rptr - '0') * weight;
         rptr ++;
         weight /= 10;
       }
@@ -223,14 +224,15 @@ std_chrono_parse(V_string time_str)
     if(rptr && (*rptr == ' ')) {
       rptr ++;
 
-      if((eptr - rptr >= 3) && ((::memcmp(rptr, "GMT", 3) == 0) || (::memcmp(rptr, "UTC", 3) == 0))) {
+      if((eptr - rptr >= 3) && ((::memcmp(rptr, "GMT", 3) == 0)
+                                || (::memcmp(rptr, "UTC", 3) == 0))) {
         // UTC
         rptr += 3;
         gmtoff_sign = 1;
       }
       else if((eptr - rptr >= 1) && ((*rptr == '+') || (*rptr == '-'))) {
         // Use the given GMT offset.
-        gmtoff_sign = -(uint8_t) (*rptr - '+') >> 8 | 1;
+        gmtoff_sign = -static_cast<uint8_t>(*rptr - '+') >> 8 | 1;
         rptr += 1;
 
         do_match(rptr, gmtoff_abs, s_2digit, 2);
@@ -251,23 +253,23 @@ std_chrono_parse(V_string time_str)
     int64_t time_point = ms;
 
     struct tm tr;
-    tr.tm_year = (int) year - 1900;
-    tr.tm_mon = (int) mon - 1;
-    tr.tm_mday = (int) day;
-    tr.tm_hour = (int) hour;
-    tr.tm_min = (int) min;
-    tr.tm_sec = (int) sec;
+    tr.tm_year = static_cast<int>(year) - 1900;
+    tr.tm_mon = static_cast<int>(mon) - 1;
+    tr.tm_mday = static_cast<int>(day);
+    tr.tm_hour = static_cast<int>(hour);
+    tr.tm_min = static_cast<int>(min);
+    tr.tm_sec = static_cast<int>(sec);
 
     if(gmtoff_sign == 0) {
       // Obtain GMT offset from the system.
       tr.tm_isdst = -1;
-      time_point += (int64_t) ::mktime(&tr) * 1000;
+      time_point += static_cast<int64_t>(::mktime(&tr)) * 1000;
     }
     else {
       // Use the given GMT offset.
       tr.tm_isdst = 0;
-      time_point += (int64_t) ::timegm(&tr) * 1000;
-      time_point -= gmtoff_sign * (int32_t) gmtoff_abs * 60000;
+      time_point += static_cast<int64_t>(::timegm(&tr)) * 1000;
+      time_point -= gmtoff_sign * static_cast<int32_t>(gmtoff_abs) * 60000;
     }
 
     if(time_point < 0)
@@ -283,7 +285,8 @@ std_chrono_hires_now()
   {
     struct timespec ts;
     ::clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (double) ts.tv_sec * 1000 + (double) ts.tv_nsec * 0.000001 + 123456789;
+    return static_cast<double>(ts.tv_sec) * 1000
+           + static_cast<double>(ts.tv_nsec) * 0.000001 + 123456789;
   }
 
 V_integer
@@ -295,7 +298,8 @@ std_chrono_steady_now()
 #else
     ::clock_gettime(CLOCK_MONOTONIC, &ts);
 #endif
-    return (int64_t) ts.tv_sec * 1000 + (uint32_t) ts.tv_nsec / 1000000 + 987654321;
+    return static_cast<int64_t>(ts.tv_sec) * 1000
+           + static_cast<uint32_t>(ts.tv_nsec) / 1000000 + 987654321;
   }
 
 void
@@ -303,18 +307,20 @@ create_bindings_chrono(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"now",
       ASTERIA_BINDING(
+        Value,
         "std.chrono.now", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_chrono_now();
+          return std_chrono_now();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"format",
       ASTERIA_BINDING(
+        Value,
         "std.chrono.format", "time_point, [with_ms], [utc_offset]",
         Argument_Reader&& reader)
       {
@@ -325,13 +331,14 @@ create_bindings_chrono(V_object& result, API_Version /*version*/)
         reader.required(time_point);
         reader.optional(utc_offset);
         if(reader.end_overload())
-          return (Value) std_chrono_format(time_point, utc_offset);
+          return std_chrono_format(time_point, utc_offset);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"format_ms",
       ASTERIA_BINDING(
+        Value,
         "std.chrono.format_ms", "time_point, [with_ms], [utc_offset]",
         Argument_Reader&& reader)
       {
@@ -342,13 +349,14 @@ create_bindings_chrono(V_object& result, API_Version /*version*/)
         reader.required(time_point);
         reader.optional(utc_offset);
         if(reader.end_overload())
-          return (Value) std_chrono_format_ms(time_point, utc_offset);
+          return std_chrono_format_ms(time_point, utc_offset);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"parse",
       ASTERIA_BINDING(
+        Value,
         "std.chrono.parse", "time_str",
         Argument_Reader&& reader)
       {
@@ -357,31 +365,33 @@ create_bindings_chrono(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(time_str);
         if(reader.end_overload())
-          return (Value) std_chrono_parse(time_str);
+          return std_chrono_parse(time_str);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"hires_now",
       ASTERIA_BINDING(
+        Value,
         "std.chrono.hires_now", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_chrono_hires_now();
+          return std_chrono_hires_now();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"steady_now",
       ASTERIA_BINDING(
+        Value,
         "std.chrono.steady_now", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_chrono_steady_now();
+          return std_chrono_steady_now();
 
         reader.throw_no_matching_function_call();
       });

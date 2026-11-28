@@ -242,7 +242,7 @@ class basic_tinyfmt_file
           noadl::sprintf_and_throw<invalid_argument>(
               "basic_tinyfmt_file: no file opened");
 
-        ::off_t cur = ::fseeko(this->m_file, off, (int) dir);
+        ::off_t cur = ::fseeko(this->m_file, off, static_cast<int>(dir));
         if(cur == -1)
           noadl::sprintf_and_throw<runtime_error>(
               "basic_tinyfmt_file: `fseeko()` failed (fileno `%d`, errno `%d`)",

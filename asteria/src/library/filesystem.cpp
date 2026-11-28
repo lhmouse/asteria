@@ -118,24 +118,24 @@ std_filesystem_get_properties(V_string path)
 
     stat.try_emplace(&"size_on_disk",
       V_integer(
-        (int64_t) stb.st_blocks * 512  // size of storage on disk in bytes
+        static_cast<int64_t>(stb.st_blocks) * 512  // size of storage on disk in bytes
       ));
 
     stat.try_emplace(&"time_accessed",
       V_integer(
 #ifdef __USE_XOPEN2K8
-        (int64_t) stb.st_atim.tv_sec * 1000 + stb.st_atim.tv_nsec / 1000000  // timestamp of creation
+        stb.st_atim.tv_sec * 1000 + stb.st_atim.tv_nsec / 1000000  // timestamp of creation
 #else
-        (int64_t) stb.st_atime * 1000  // timestamp of creation
+        stb.st_atime * 1000  // timestamp of creation
 #endif
       ));
 
     stat.try_emplace(&"time_modified",
       V_integer(
 #ifdef __USE_XOPEN2K8
-        (int64_t) stb.st_mtim.tv_sec * 1000 + stb.st_mtim.tv_nsec / 1000000  // timestamp of modification
+        stb.st_mtim.tv_sec * 1000 + stb.st_mtim.tv_nsec / 1000000  // timestamp of modification
 #else
-        (int64_t) stb.st_mtime * 1000  // timestamp of modification
+        stb.st_mtime * 1000  // timestamp of modification
 #endif
       ));
 
@@ -693,6 +693,7 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"get_real_path",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.get_real_path", "path",
         Argument_Reader&& reader)
       {
@@ -701,13 +702,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_get_real_path(path);
+          return std_filesystem_get_real_path(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_properties",
       ASTERIA_BINDING(
+        Value,
         "`std.filesystem.get_properties", "path",
         Argument_Reader&& reader)
       {
@@ -716,13 +718,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_get_properties(path);
+          return std_filesystem_get_properties(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"move",
       ASTERIA_BINDING(
+        void,
         "std.filesystem.move", "path_new, path_old",
         Argument_Reader&& reader)
       {
@@ -732,13 +735,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.required(path_new);
         reader.required(path_old);
         if(reader.end_overload())
-          return (void) std_filesystem_move(path_new, path_old);
+          return std_filesystem_move(path_new, path_old);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"remove_recursive",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.remove_recursive", "path",
         Argument_Reader&& reader)
       {
@@ -747,13 +751,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_remove_recursive(path);
+          return std_filesystem_remove_recursive(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"glob",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.glob", "pattern",
         Argument_Reader&& reader)
       {
@@ -762,13 +767,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(pattern);
         if(reader.end_overload())
-          return (Value) std_filesystem_glob(pattern);
+          return std_filesystem_glob(pattern);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"list",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.list", "path",
         Argument_Reader&& reader)
       {
@@ -777,13 +783,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_list(path);
+          return std_filesystem_list(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"create_directory",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.create_directory", "path",
         Argument_Reader&& reader)
       {
@@ -792,13 +799,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_create_directory(path);
+          return std_filesystem_create_directory(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"remove_directory",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.remove_directory", "path",
         Argument_Reader&& reader)
       {
@@ -807,13 +815,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_remove_directory(path);
+          return std_filesystem_remove_directory(path);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"read",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.read", "path, [offset, [limit]]",
         Argument_Reader&& reader)
       {
@@ -825,13 +834,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.optional(off);
         reader.optional(lim);
         if(reader.end_overload())
-          return (Value) std_filesystem_read(path, off, lim);
+          return std_filesystem_read(path, off, lim);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"stream",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.stream", "path, callback, [offset, [limit]]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -845,13 +855,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.optional(off);
         reader.optional(lim);
         if(reader.end_overload())
-          return (Value) std_filesystem_stream(global, path, func, off, lim);
+          return std_filesystem_stream(global, path, func, off, lim);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"write",
       ASTERIA_BINDING(
+        void,
         "std.filesystem.write", "path, data",
         Argument_Reader&& reader)
       {
@@ -863,19 +874,20 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_filesystem_write(path, nullopt, data);
+          return std_filesystem_write(path, nullopt, data);
 
         reader.load_state(0);
         reader.optional(off);
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_filesystem_write(path, off, data);
+          return std_filesystem_write(path, off, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"append",
       ASTERIA_BINDING(
+        void,
         "std.filesystem.append", "path, data, [exclusive]",
         Argument_Reader&& reader)
       {
@@ -887,13 +899,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(excl);
         if(reader.end_overload())
-          return (void) std_filesystem_append(path, data, excl);
+          return std_filesystem_append(path, data, excl);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"copy",
       ASTERIA_BINDING(
+        void,
         "std.filesystem.copy", "path_new, path_old",
         Argument_Reader&& reader)
       {
@@ -903,13 +916,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.required(path_new);
         reader.required(path_old);
         if(reader.end_overload())
-          return (void) std_filesystem_copy(path_new, path_old);
+          return std_filesystem_copy(path_new, path_old);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"symlink",
       ASTERIA_BINDING(
+        void,
         "std.filesystem.symlink", "path_new, target",
         Argument_Reader&& reader)
       {
@@ -919,13 +933,14 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.required(path_new);
         reader.required(target);
         if(reader.end_overload())
-          return (void) std_filesystem_symlink(path_new, target);
+          return std_filesystem_symlink(path_new, target);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"remove",
       ASTERIA_BINDING(
+        Value,
         "std.filesystem.remove", "path",
         Argument_Reader&& reader)
       {
@@ -934,7 +949,7 @@ create_bindings_filesystem(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_filesystem_remove(path);
+          return std_filesystem_remove(path);
 
         reader.throw_no_matching_function_call();
       });

@@ -326,12 +326,12 @@ enum scope_flags : uint32_t
 constexpr
 scope_flags
 operator&(scope_flags x, scope_flags y) noexcept
-  { return (scope_flags) ((uint32_t) x & (uint32_t) y);  }
+  { return static_cast<scope_flags>(static_cast<uint32_t>(x) & static_cast<uint32_t>(y));  }
 
 constexpr
 scope_flags
 operator|(scope_flags x, scope_flags y) noexcept
-  { return (scope_flags) ((uint32_t) x | (uint32_t) y);  }
+  { return static_cast<scope_flags>(static_cast<uint32_t>(x) | static_cast<uint32_t>(y));  }
 
 opt<Statement>
 do_accept_statement_opt(Token_Stream& tstrm, scope_flags scope);

@@ -761,19 +761,19 @@ formatv(basic_tinyfmt<charT>& fmt, const charT* stempl,
             static constexpr charT errno_full[] = { 'e','r','r','n','o',':','f','u','l','l' };
             static constexpr charT time_utc[] = { 't','i','m','e',':','u','t','c' };
 
-            if(noadl::xmemeq(base, (size_t) (next - base), errno_str, 5)) {
+            if(noadl::xmemeq(base, static_cast<size_t>(next - base), errno_str, 5)) {
               // `errno`: value of `errno`
               details_tinyfmt::do_format_errno(fmt);
               break;
             }
 
-            if(noadl::xmemeq(base, (size_t) (next - base), errno_str, 9)) {
+            if(noadl::xmemeq(base, static_cast<size_t>(next - base), errno_str, 9)) {
               // `errno:str`: description of `errno`
               details_tinyfmt::do_format_strerror_errno(fmt);
               break;
             }
 
-            if(noadl::xmemeq(base, (size_t) (next - base), errno_full, 10)) {
+            if(noadl::xmemeq(base, static_cast<size_t>(next - base), errno_full, 10)) {
               // `errno:full`: value of `errno` followed by its description
               details_tinyfmt::do_format_strerror_errno(fmt);
               fmt.putn_latin1(" (errno ", 8);
@@ -782,7 +782,7 @@ formatv(basic_tinyfmt<charT>& fmt, const charT* stempl,
               break;
             }
 
-            if(noadl::xmemeq(base, (size_t) (next - base), time_utc, 4)) {
+            if(noadl::xmemeq(base, static_cast<size_t>(next - base), time_utc, 4)) {
               // `time`: current date and time in local time zone
               struct timespec tv;
               ::clock_gettime(CLOCK_REALTIME, &tv);
@@ -792,7 +792,7 @@ formatv(basic_tinyfmt<charT>& fmt, const charT* stempl,
               break;
             }
 
-            if(noadl::xmemeq(base, (size_t) (next - base), time_utc, 8)) {
+            if(noadl::xmemeq(base, static_cast<size_t>(next - base), time_utc, 8)) {
               // `time:utc`: current date and time in UTC
               struct timespec tv;
               ::clock_gettime(CLOCK_REALTIME, &tv);

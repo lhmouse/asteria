@@ -541,7 +541,7 @@ throw_no_matching_function_call() const
 
     // Get the width of the overload number column.
     ascii_numput nump;
-    uint32_t overload_count = (uint32_t) count(this->m_overloads, '|');
+    uint32_t overload_count = static_cast<uint32_t>(count(this->m_overloads, '|'));
     nump.put_DU(overload_count);
     static_vector<char, 24> sbuf(nump.size(), ' ');
     sbuf.emplace_back();
@@ -560,7 +560,7 @@ throw_no_matching_function_call() const
       overloads.append(this->m_overloads, off, epos - off);
 
       overloads << ")`";
-      off = (uint32_t) epos + 1;
+      off = static_cast<uint32_t>(epos) + 1;
     }
     overloads << "\n  -- end of list of overloads]";
 

@@ -210,7 +210,7 @@ generate_code(cow_vector<AIR_Node>& code, Analytic_Context& ctx,
 
                 // Initialize variables.
                 AIR_Node::S_unpack_array xnode_init = { decl.sloc, altr.immutable,
-                                                        (uint32_t) (decl.names.size() - 2) };
+                                                        static_cast<uint32_t>(decl.names.size() - 2) };
                 code.emplace_back(move(xnode_init));
               }
             }
@@ -571,10 +571,10 @@ generate_code(cow_vector<AIR_Node>& code, Analytic_Context& ctx,
                 return;
               }
 
-              if(qrhs->is_integer() && ((int32_t) qrhs->as_integer() == qrhs->as_integer())) {
+              if(qrhs->is_integer() && (static_cast<int32_t>(qrhs->as_integer()) == qrhs->as_integer())) {
                 // Fold the integer.
                 AIR_Node::S_return_statement_bi32 xnode = { altr.sloc, type_integer,
-                                                            (int32_t) qrhs->as_integer() };
+                                                            static_cast<int32_t>(qrhs->as_integer()) };
                 code.mut_back() = move(xnode);
                 return;
               }

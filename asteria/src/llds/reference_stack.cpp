@@ -33,8 +33,8 @@ do_reallocate(uint32_t estor)
       xmemfree(rinfo);
     }
 
-    this->m_bptr = (Reference*) minfo.data;
-    this->m_estor = (uint32_t) minfo.count;
+    this->m_bptr = static_cast<Reference*>(minfo.data);
+    this->m_estor = static_cast<uint32_t>(minfo.count);
   }
 
 ASTERIA_FLATTEN

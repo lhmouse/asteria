@@ -90,7 +90,7 @@ struct Handler_exit : Handler
           // Get exit status from the argument.
           uint64_t temp;
           numg.cast_U(temp, 0, UINT8_MAX);
-          stat = (Exit_Status) temp;
+          stat = static_cast<Exit_Status>(temp);
         }
         else
           repl_printf("! warning: invalid exit status: %s", s.c_str());
@@ -136,7 +136,7 @@ struct Handler_help : Handler
 
         int max_len = 8;
         for(const auto& ptr : s_handlers)
-          max_len = max(max_len, (int)::strlen(ptr->cmd()));
+          max_len = max(max_len, static_cast<int>(::strlen(ptr->cmd())));
 
         // short
         for(const auto& ptr : s_handlers)
@@ -274,15 +274,15 @@ struct Handler_source : Handler
           }
           else if(ch != '\n') {
             // Ensure we don't mistake a binary file.
-            int cct = (ch == 0xFF) ? (int)cmask_cntrl : get_cmask((char)ch);
-            cct &= cmask_cntrl | cmask_space;
-            if(cct == cmask_cntrl) {
+            if((ch <= 0) || (ch >= 0xF5)
+                || ((get_cmask(static_cast<char>(ch)) & (cmask_cntrl | cmask_space))
+                    == cmask_cntrl)) {
               repl_printf("! this file doesn't seem to contain text; giving up");
               return;
             }
 
             // Accept a single character.
-            textln.push_back((char)ch);
+            textln.push_back(static_cast<char>(ch));
             continue;
           }
 

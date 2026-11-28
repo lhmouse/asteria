@@ -31,12 +31,12 @@ do_get_pool_for_size(size_t& size)
 
     if(size > rsize64) {
       // Round `size` up to the nearest power of two.
-      si = (uint32_t) (64 - lzcnt64(size - 1ULL));
+      si = static_cast<uint32_t>(64 - lzcnt64(size - 1ULL));
       rsize64 = 1ULL << si;
     }
 
     ASTERIA_ASSERT(size <= rsize64);
-    size = (size_t) rsize64;
+    size = static_cast<size_t>(rsize64);
     return s_pools[si];
   }
 
@@ -76,7 +76,7 @@ xmemalloc(xmeminfo& info, xmemopt opt)
 
     // If the cache was empty, allocate a block from the system.
     if(b == nullptr)
-      b = (free_block*) ::operator new(rsize);
+      b = static_cast<free_block*>(::operator new(rsize));
     else
       do_deallocate_list(b->next);
 
@@ -94,7 +94,7 @@ xmemalloc(xmeminfo& info, xmemopt opt)
 void
 xmemfree(xmeminfo& info, xmemopt opt) noexcept
   {
-    free_block* b = (free_block*) info.data;
+    free_block* b = static_cast<free_block*>(info.data);
     if(b == nullptr)
       return;
 

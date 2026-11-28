@@ -78,9 +78,9 @@ class Binding_Generator
   };
 
 // See 'library/string.cpp' for examples about how to use this macro.
-#define ASTERIA_BINDING(name, params, ...)  \
+#define ASTERIA_BINDING(type, name, params, ...)  \
     (::asteria::Binding_Generator(sref("" name ""),  \
-        ("" name "(" params ")"), __FILE__, __LINE__))->**[](__VA_ARGS__)
+        ("" name "(" params ")"), __FILE__, __LINE__))->**[](__VA_ARGS__) -> type
 
 }  // namespace asteria
 #endif

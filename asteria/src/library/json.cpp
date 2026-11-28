@@ -1025,6 +1025,7 @@ create_bindings_json(V_object& result, API_Version version)
   {
     result.insert_or_assign(&"format",
       ASTERIA_BINDING(
+        Value,
         "std.json.format", "[value], [indent]",
         Argument_Reader&& reader)
       {
@@ -1037,12 +1038,12 @@ create_bindings_json(V_object& result, API_Version version)
         reader.save_state(0);
         reader.optional(sind);
         if(reader.end_overload())
-          return (Value) std_json_format(value, sind);
+          return std_json_format(value, sind);
 
         reader.load_state(0);
         reader.required(iind);
         if(reader.end_overload())
-          return (Value) std_json_format(value, iind);
+          return std_json_format(value, iind);
 
         reader.throw_no_matching_function_call();
       });
@@ -1050,6 +1051,7 @@ create_bindings_json(V_object& result, API_Version version)
     if(version >= api_version_0002_0000)
       result.insert_or_assign(&"format_to_file",
         ASTERIA_BINDING(
+          void,
           "std.json.format_to_file", "path, [value], [indent]",
           Argument_Reader&& reader)
         {
@@ -1064,18 +1066,19 @@ create_bindings_json(V_object& result, API_Version version)
           reader.save_state(0);
           reader.optional(sind);
           if(reader.end_overload())
-            return (void) std_json_format_to_file(path, value, sind);
+            return std_json_format_to_file(path, value, sind);
 
           reader.load_state(0);
           reader.required(iind);
           if(reader.end_overload())
-            return (void) std_json_format_to_file(path, value, iind);
+            return std_json_format_to_file(path, value, iind);
 
           reader.throw_no_matching_function_call();
         });
 
     result.insert_or_assign(&"parse",
       ASTERIA_BINDING(
+        Value,
         "std.json.parse", "text",
         Argument_Reader&& reader)
       {
@@ -1084,13 +1087,14 @@ create_bindings_json(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_json_parse(text);
+          return std_json_parse(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"parse_file",
       ASTERIA_BINDING(
+        Value,
         "std.json.parse_file", "path",
         Argument_Reader&& reader)
       {
@@ -1099,7 +1103,7 @@ create_bindings_json(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_json_parse_file(path);
+          return std_json_parse_file(path);
 
         reader.throw_no_matching_function_call();
       });

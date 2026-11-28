@@ -17,7 +17,7 @@ std_debug_logf(V_string templ, cow_vector<Value> values)
     for(const auto& val : values)
       insts.push_back({
         [](tinyfmt& fmt, const void* ptr) {
-          const auto& r = *(const Value*) ptr;
+          const auto& r = *static_cast<const Value*>(ptr);
           if(r.is_string())
             fmt << r.as_string();
           else
@@ -50,6 +50,7 @@ create_bindings_debug(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"logf",
       ASTERIA_BINDING(
+        Value,
         "std.debug.logf", "templ, ...",
         Argument_Reader&& reader)
       {
@@ -59,13 +60,14 @@ create_bindings_debug(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(templ);
         if(reader.end_overload(values))
-          return (Value) std_debug_logf(templ, values);
+          return std_debug_logf(templ, values);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"dump",
       ASTERIA_BINDING(
+        Value,
         "std.debug.dump", "[value], [indent]",
         Argument_Reader&& reader)
       {
@@ -76,7 +78,7 @@ create_bindings_debug(V_object& result, API_Version /*version*/)
         reader.optional(value);
         reader.optional(indent);
         if(reader.end_overload())
-          return (Value) std_debug_dump(value, indent);
+          return std_debug_dump(value, indent);
 
         reader.throw_no_matching_function_call();
       });

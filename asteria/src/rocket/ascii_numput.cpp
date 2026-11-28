@@ -273,11 +273,11 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value, uint32_t bas
     uint64_t reg = value;
     while(reg != 0) {
       // Shift a digit from `reg` and write it.
-      uint32_t digit = (uint32_t) (reg % base);
+      uint32_t digit = static_cast<uint32_t>(reg % base);
       reg /= base;
       wptr --;
       ASTERIA_ASSERT(digit < base);
-      *wptr = (char) ('0' + digit + ((9U - digit) >> 29));
+      *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
     }
 
     if(wptr > start) {
@@ -1042,18 +1042,18 @@ do_frexp2_23(float value)
 
     frexp frx;
     frx.cls = fpclass_normal;
-    frx.sign = (int32_t) bits < 0;
-    frx.exp = (int) (bits >> 23) & 0xFF;
+    frx.sign = static_cast<int32_t>(bits) < 0;
+    frx.exp = static_cast<int>(bits >> 23) & 0xFF;
     frx.mant = bits & 0x7FFFFFULL;
 
     if((frx.exp <= 0) || (frx.exp >= 0xFF)) {
       // The value is not normal.
-      frx.cls = (fpclass) ((frx.exp & 2) | (int) ((frx.mant + INT64_MAX) >> 63));
+      frx.cls = static_cast<fpclass>((frx.exp & 2) | (frx.mant + INT64_MAX) >> 63);
       if(frx.cls != fpclass_subnormal)
         return frx;
 
       // Normalize the subnormal value.
-      int sh = (int) lzcnt64(frx.mant) - 40;
+      int sh = static_cast<int>(lzcnt64(frx.mant)) - 40;
       frx.exp -= sh - 1;
       frx.mant <<= sh;
     }
@@ -1077,18 +1077,18 @@ do_frexp2_52(double value)
 
     frexp frx;
     frx.cls = fpclass_normal;
-    frx.sign = (int64_t) bits < 0;
-    frx.exp = (int) (bits >> 52) & 0x7FF;
+    frx.sign = static_cast<int64_t>(bits) < 0;
+    frx.exp = static_cast<int>((bits >> 52)) & 0x7FF;
     frx.mant = bits & 0xFFFFFFFFFFFFFULL;
 
     if((frx.exp <= 0) || (frx.exp >= 0x7FF)) {
       // The value is not normal.
-      frx.cls = (fpclass) ((frx.exp & 2) | (int) ((frx.mant + INT64_MAX) >> 63));
+      frx.cls = static_cast<fpclass>((frx.exp & 2) | (frx.mant + INT64_MAX) >> 63);
       if(frx.cls != fpclass_subnormal)
         return frx;
 
       // Normalize the subnormal value.
-      int sh = (int) lzcnt64(frx.mant) - 11;
+      int sh = static_cast<int>(lzcnt64(frx.mant)) - 11;
       frx.exp -= sh - 1;
       frx.mant <<= sh;
     }
@@ -1112,18 +1112,18 @@ do_frexp10_8(float value)
 
     frexp frx;
     frx.cls = fpclass_normal;
-    frx.sign = (int32_t) bits < 0;
-    frx.exp = (int) (bits >> 23) & 0xFF;
+    frx.sign = static_cast<int32_t>(bits) < 0;
+    frx.exp = static_cast<int>((bits >> 23)) & 0xFF;
     frx.mant = bits & 0x7FFFFFULL;
 
     if((frx.exp <= 0) || (frx.exp >= 0xFF)) {
       // The value is not normal.
-      frx.cls = (fpclass) ((frx.exp & 2) | (int) ((frx.mant + INT64_MAX) >> 63));
+      frx.cls = static_cast<fpclass>((frx.exp & 2) | (frx.mant + INT64_MAX) >> 63);
       if(frx.cls != fpclass_subnormal)
         return frx;
 
       // Normalize the subnormal value and remove the hidden bit.
-      int sh = (int) lzcnt64(frx.mant) - 40;
+      int sh = static_cast<int>(lzcnt64(frx.mant)) - 40;
       frx.exp -= sh - 1;
       frx.mant <<= sh;
       frx.mant &= 0x7FFFFFULL;
@@ -1131,9 +1131,9 @@ do_frexp10_8(float value)
 
     // Get the multiplier for this value, using binary search. This
     // will not become a subnormal double; no need to check that.
-    uint64_t xbits = (uint64_t) ((uint32_t) frx.exp + 896) << 52 | frx.mant << 29;
-    uint32_t mlo = 1 + (uint32_t) (947 + frx.exp) * 0x134413 / 0x400000;
-    uint32_t mhi = 633 - (uint32_t) (1150 - frx.exp) * 0x134413 / 0x400000;
+    uint64_t xbits = static_cast<uint64_t>(frx.exp + 896) << 52 | frx.mant << 29;
+    uint32_t mlo = 1 + static_cast<uint32_t>(947 + frx.exp) * 0x134413 / 0x400000;
+    uint32_t mhi = 633 - static_cast<uint32_t>(1150 - frx.exp) * 0x134413 / 0x400000;
 
     while(mlo != mhi) {
       // book moves...
@@ -1152,8 +1152,10 @@ do_frexp10_8(float value)
     xbits = (0x800000ULL | frx.mant) << (frx.exp + mult.exp2 - 182);
     uint64_t xmult = (mult.mant + UINT32_MAX) >> 32;
     uint64_t half_ulp = 1ULL << (frx.exp + mult.exp2 - 183);
-    uint32_t mant_min = (uint32_t) ((xbits - half_ulp) * xmult / 1000000000ULL + 1ULL);
-    uint32_t mant_diff = (uint32_t) ((xbits + half_ulp) * (xmult - 1ULL) / 1000000000ULL) - mant_min;
+    uint32_t mant_min = static_cast<uint32_t>(
+          (xbits - half_ulp) * xmult / 1000000000ULL + 1ULL);
+    uint32_t mant_diff = static_cast<uint32_t>(
+          (xbits + half_ulp) * (xmult - 1ULL) / 1000000000ULL) - mant_min;
 
     // Round the mantissa to shortest. This is done by removing trailing
     // digits one by one, until the result would be out of range.
@@ -1182,7 +1184,7 @@ do_frexp10_8(float value)
     // Convert the exponent and mantissa back. The number will be
     // interpreted as `sign mant E exp` in scientific floating-point
     // notation.
-    frx.exp = (int) mlo - 332;
+    frx.exp = static_cast<int>(mlo) - 332;
     frx.mant = bits;
     return frx;
   }
@@ -1198,18 +1200,18 @@ do_frexp10_17(double value)
 
     frexp frx;
     frx.cls = fpclass_normal;
-    frx.sign = (int64_t) bits < 0;
-    frx.exp = (int) (bits >> 52) & 0x7FF;
+    frx.sign = static_cast<int64_t>(bits) < 0;
+    frx.exp = static_cast<int>(bits >> 52) & 0x7FF;
     frx.mant = bits & 0xFFFFFFFFFFFFFULL;
 
     if((frx.exp <= 0) || (frx.exp >= 0x7FF)) {
       // The value is not normal.
-      frx.cls = (fpclass) ((frx.exp & 2) | (int) ((frx.mant + INT64_MAX) >> 63));
+      frx.cls = static_cast<fpclass>((frx.exp & 2) | (frx.mant + INT64_MAX) >> 63);
       if(frx.cls != fpclass_subnormal)
         return frx;
 
       // Normalize the subnormal value and remove the hidden bit.
-      int sh = (int) lzcnt64(frx.mant) - 11;
+      int sh = static_cast<int>(lzcnt64(frx.mant)) - 11;
       frx.exp -= sh - 1;
       frx.mant <<= sh;
       frx.mant &= 0xFFFFFFFFFFFFFULL;
@@ -1217,8 +1219,8 @@ do_frexp10_17(double value)
 
     // Get the multiplier for this value, using binary search.
     bits &= 0x7FFFFFFFFFFFFFFFULL;
-    uint32_t mlo = 1 + (uint32_t) (51 + frx.exp) * 0x134413 / 0x400000;
-    uint32_t mhi = 633 - (uint32_t) (2046 - frx.exp) * 0x134413 / 0x400000;
+    uint32_t mlo = 1 + static_cast<uint32_t>(51 + frx.exp) * 0x134413 / 0x400000;
+    uint32_t mhi = 633 - static_cast<uint32_t>(2046 - frx.exp) * 0x134413 / 0x400000;
 
     while(mlo != mhi) {
       // book moves...
@@ -1266,7 +1268,7 @@ do_frexp10_17(double value)
     // Convert the exponent and mantissa back. The number will be
     // interpreted as `sign mant E exp` in scientific floating-point
     // notation.
-    frx.exp = (int) mlo - 341;
+    frx.exp = static_cast<int>(mlo) - 341;
     frx.mant = bits;
     return frx;
   }
@@ -1308,12 +1310,12 @@ do_write_mantissa(char*& wptr, uint64_t mant, uint64_t divisor, uint32_t base, c
     uint64_t reg = mant;
     while(reg != 0) {
       // Pop a digit from `reg` and write it.
-      uint32_t digit = (uint32_t) (reg / divisor);
+      uint32_t digit = static_cast<uint32_t>(reg / divisor);
       reg %= divisor;
       reg *= base;
       wptr += wptr == rdxpp;
       ASTERIA_ASSERT(digit < base);
-      *wptr = (char) ('0' + digit + ((9U - digit) >> 29));
+      *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
       wptr ++;
     }
 
@@ -1331,7 +1333,7 @@ inline
 void
 do_write_exponent(char*& wptr, int exp)
   {
-    uint32_t abs_exp = (uint32_t) ::std::abs(exp);
+    uint32_t abs_exp = static_cast<uint32_t>(::std::abs(exp));
     const char* digits;
     uint32_t ndigits;
 
@@ -1370,12 +1372,12 @@ put_XP(const volatile void* value) noexcept
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
 
-    do_write_digits_backwards(wptr - 1, wptr, (uintptr_t) value, 16);
+    do_write_digits_backwards(wptr - 1, wptr, reinterpret_cast<uintptr_t>(value), 16);
     ::memcpy(wptr - 4, "..0x", 4);
     wptr -= 2;
 
     this->m_data = wptr;
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1390,7 +1392,7 @@ put_BU(uint64_t value, uint32_t precision) noexcept
     wptr -= 2;
 
     this->m_data = wptr;
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1405,7 +1407,7 @@ put_XU(uint64_t value, uint32_t precision) noexcept
     wptr -= 2;
 
     this->m_data = wptr;
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1414,7 +1416,7 @@ put_DU(uint64_t value, uint32_t precision) noexcept
   {
     if((precision == 1) && (value < ::std::size(s_small_decimals))) {
       // Get the static string.
-      do_get_small_decimal(this->m_data, this->m_size, (uint32_t) value);
+      do_get_small_decimal(this->m_data, this->m_size, static_cast<uint32_t>(value));
       return;
     }
 
@@ -1424,7 +1426,7 @@ put_DU(uint64_t value, uint32_t precision) noexcept
     do_write_digits_backwards(wptr - min(precision, 20U), wptr, value, 10);
 
     this->m_data = wptr;
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1432,7 +1434,7 @@ ascii_numput::
 put_BI(int64_t value, uint32_t precision) noexcept
   {
     bool sign = value < 0;
-    uint64_t abs_value = min(-(uint64_t) value, (uint64_t) value);
+    uint64_t abs_value = min(-static_cast<uint64_t>(value), static_cast<uint64_t>(value));
 
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
@@ -1442,7 +1444,7 @@ put_BI(int64_t value, uint32_t precision) noexcept
     wptr -= 3;
 
     this->m_data = wptr + (1U - sign);
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1450,7 +1452,7 @@ ascii_numput::
 put_XI(int64_t value, uint32_t precision) noexcept
   {
     bool sign = value < 0;
-    uint64_t abs_value = min(-(uint64_t) value, (uint64_t) value);
+    uint64_t abs_value = min(-static_cast<uint64_t>(value), static_cast<uint64_t>(value));
 
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
@@ -1460,7 +1462,7 @@ put_XI(int64_t value, uint32_t precision) noexcept
     wptr -= 3;
 
     this->m_data = wptr + (1U - sign);
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1468,11 +1470,11 @@ ascii_numput::
 put_DI(int64_t value, uint32_t precision) noexcept
   {
     bool sign = value < 0;
-    uint64_t abs_value = min(-(uint64_t) value, (uint64_t) value);
+    uint64_t abs_value = min(-static_cast<uint64_t>(value), static_cast<uint64_t>(value));
 
     if((precision == 1) && (abs_value < ::std::size(s_small_decimals))) {
       // Get the static string.
-      do_get_small_decimal(this->m_data, this->m_size, (uint32_t) abs_value);
+      do_get_small_decimal(this->m_data, this->m_size, static_cast<uint32_t>(abs_value));
       this->m_data -= sign;
       this->m_size += sign;
       return;
@@ -1486,7 +1488,7 @@ put_DI(int64_t value, uint32_t precision) noexcept
     wptr -= 1;
 
     this->m_data = wptr + (1U - sign);
-    this->m_size = (uint32_t) (::std::end(this->m_stor) - 1 - this->m_data);
+    this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
 void
@@ -1532,7 +1534,7 @@ put_BF(float value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1560,7 +1562,7 @@ put_BEF(float value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1608,7 +1610,7 @@ put_XF(float value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1638,7 +1640,7 @@ put_XEF(float value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1684,7 +1686,7 @@ put_DF(float value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (3U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1712,7 +1714,7 @@ put_DEF(float value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (3U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1758,7 +1760,7 @@ put_BD(double value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1786,7 +1788,7 @@ put_BED(double value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1834,7 +1836,7 @@ put_XD(double value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1864,7 +1866,7 @@ put_XED(double value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (1U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1910,7 +1912,7 @@ put_DD(double value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (3U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 void
@@ -1938,7 +1940,7 @@ put_DED(double value) noexcept
     *wptr = 0;
 
     this->m_data = this->m_stor + (3U - frx.sign);
-    this->m_size = (uint32_t) (wptr - this->m_data);
+    this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
 }  // namespace asteria

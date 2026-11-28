@@ -50,14 +50,15 @@ do_rsa_sign(const V_string& private_key_path, int type, const uint8_t* m, unsign
     if(!key_file)
       ASTERIA_THROW(("Could not open private key file '$1'"), private_key_path);
 
-    unique_ptr<::RSA, void (::RSA*)> rsa(::PEM_read_RSAPrivateKey(key_file, nullptr, nullptr, nullptr), ::RSA_free);
+    unique_ptr<::RSA, void (::RSA*)> rsa(::PEM_read_RSAPrivateKey(key_file, nullptr, nullptr, nullptr),
+                                         ::RSA_free);
     if(!rsa)
       ASTERIA_THROW(("Could not read private key file '$1'"), private_key_path);
 
     V_string sig;
-    sig.append((uint32_t) ::RSA_size(rsa), '/');
+    sig.append(static_cast<uint32_t>(::RSA_size(rsa)), '/');
     unsigned siglen;
-    if(!::RSA_sign(type, m, mlen, (uint8_t*) sig.mut_data(), &siglen, rsa))
+    if(!::RSA_sign(type, m, mlen, reinterpret_cast<uint8_t*>(sig.mut_data()), &siglen, rsa))
       ASTERIA_THROW(("Could not sign data with private key file '$1'"), private_key_path);
 
     sig.erase(siglen);
@@ -72,11 +73,13 @@ do_rsa_verify(const V_string& public_key_path, int type, const uint8_t* m,
     if(!key_file)
       ASTERIA_THROW(("Could not open public key file '$1'"), public_key_path);
 
-    unique_ptr<::RSA, void (::RSA*)> rsa(::PEM_read_RSA_PUBKEY(key_file, nullptr, nullptr, nullptr), ::RSA_free);
+    unique_ptr<::RSA, void (::RSA*)> rsa(::PEM_read_RSA_PUBKEY(key_file, nullptr, nullptr, nullptr),
+                                         ::RSA_free);
     if(!rsa)
       ASTERIA_THROW(("Could not read public key file '$1'"), public_key_path);
 
-    int result = ::RSA_verify(type, m, mlen, (const uint8_t*) sig.data(), (unsigned) sig.size(), rsa);
+    int result = ::RSA_verify(type, m, mlen, reinterpret_cast<const uint8_t*>(sig.data()),
+                              static_cast<unsigned>(sig.size()), rsa);
     return result == 1;
   }
 
@@ -135,6 +138,7 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"sign_md5",
       ASTERIA_BINDING(
+        Value,
         "std.rsa.sign_md5", "",
         Argument_Reader&& reader)
       {
@@ -144,13 +148,14 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
         reader.required(private_key_path);
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_rsa_sign_md5(private_key_path, data);
+          return std_rsa_sign_md5(private_key_path, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"verify_md5",
       ASTERIA_BINDING(
+        Value,
         "std.rsa.verify_md5", "",
         Argument_Reader&& reader)
       {
@@ -161,13 +166,14 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.required(sig);
         if(reader.end_overload())
-          return (Value) std_rsa_verify_md5(public_key_path, data, sig);
+          return std_rsa_verify_md5(public_key_path, data, sig);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sign_sha1",
       ASTERIA_BINDING(
+        Value,
         "std.rsa.sign_sha1", "",
         Argument_Reader&& reader)
       {
@@ -177,13 +183,14 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
         reader.required(private_key_path);
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_rsa_sign_sha1(private_key_path, data);
+          return std_rsa_sign_sha1(private_key_path, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"verify_sha1",
       ASTERIA_BINDING(
+        Value,
         "std.rsa.verify_sha1", "",
         Argument_Reader&& reader)
       {
@@ -194,13 +201,14 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.required(sig);
         if(reader.end_overload())
-          return (Value) std_rsa_verify_sha1(public_key_path, data, sig);
+          return std_rsa_verify_sha1(public_key_path, data, sig);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sign_sha256",
       ASTERIA_BINDING(
+        Value,
         "std.rsa.sign_sha256", "",
         Argument_Reader&& reader)
       {
@@ -210,13 +218,14 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
         reader.required(private_key_path);
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_rsa_sign_sha256(private_key_path, data);
+          return std_rsa_sign_sha256(private_key_path, data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"verify_sha256",
       ASTERIA_BINDING(
+        Value,
         "std.rsa.verify_sha256", "",
         Argument_Reader&& reader)
       {
@@ -227,7 +236,7 @@ create_bindings_rsa(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.required(sig);
         if(reader.end_overload())
-          return (Value) std_rsa_verify_sha256(public_key_path, data, sig);
+          return std_rsa_verify_sha256(public_key_path, data, sig);
 
         reader.throw_no_matching_function_call();
       });

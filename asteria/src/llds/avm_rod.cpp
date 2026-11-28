@@ -36,8 +36,8 @@ do_reallocate(uint32_t estor)
       xmemfree(rinfo);
     }
 
-    this->m_bptr = (Header*) minfo.data;
-    this->m_estor = (uint32_t) minfo.count;
+    this->m_bptr = static_cast<Header*>(minfo.data);
+    this->m_estor = static_cast<uint32_t>(minfo.count);
   }
 
 ASTERIA_FLATTEN
@@ -104,7 +104,8 @@ push_function(Executor* exec, Uparam uparam, size_t sparam_size, Constructor* ct
 
     // Round the size up to the nearest number of headers. This shall not result
     // in overflows.
-    uint32_t nheaders_p1 = (uint32_t) (1 + (sparam_size + sizeof(Header) - 1) / sizeof(Header));
+    uint32_t nheaders_p1 = 1 +
+          static_cast<uint32_t>((sparam_size + sizeof(Header) - 1) / sizeof(Header));
 #ifdef ASTERIA_DEBUG
     this->do_reallocate(this->m_einit + nheaders_p1);
 #else
@@ -116,7 +117,7 @@ push_function(Executor* exec, Uparam uparam, size_t sparam_size, Constructor* ct
     // assigned first. The others can occur in any order.
     auto head = this->m_bptr + this->m_einit;
     head->uparam = uparam;
-    head->nheaders = (uint8_t) (nheaders_p1 - 1);
+    head->nheaders = static_cast<uint8_t>(nheaders_p1 - 1);
     head->uparam._xb1[1] = 0;
 
     if(ctor_opt)

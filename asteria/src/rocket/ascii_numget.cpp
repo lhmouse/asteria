@@ -11,14 +11,14 @@ bool
 do_subseq(const char*& rptr, const char* eptr, const char* cstr)
   {
     size_t n = ::strlen(cstr);
-    if((size_t) (eptr - rptr) < n)
+    if(static_cast<size_t>(eptr - rptr) < n)
       return false;
 
     if(::memcmp(rptr, cstr, n) != 0)
       return false;
 
     // `n` should always be a constant but can this be enhanced?
-    rptr += (ptrdiff_t) n;
+    rptr += static_cast<ptrdiff_t>(n);
     return true;
   }
 
@@ -114,14 +114,14 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
 
     while(rptr != eptr) {
       // The significand part allows digits with at most one radix point.
-      if(!xu.has_point && ((uint8_t) *rptr == rdxp)) {
+      if(!xu.has_point && (static_cast<uint8_t>(*rptr) == rdxp)) {
         rptr ++;
         xu.has_point = true;
         continue;
       }
 
       // Check whether it is a digit.
-      uint32_t digit = (uint32_t) s_digit_values[(uint8_t) *rptr];
+      uint32_t digit = static_cast<uint32_t>(s_digit_values[static_cast<uint8_t>(*rptr)]);
       if(digit >= base)
         break;
 
@@ -168,7 +168,7 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
 
     while(rptr != eptr) {
       // The exponent part only allows decimal digits.
-      uint32_t digit = (uint32_t) s_digit_values[(uint8_t) *rptr];
+      uint32_t digit = static_cast<uint32_t>(s_digit_values[static_cast<uint8_t>(*rptr)]);
       if(digit >= 10)
         break;
 
@@ -952,7 +952,7 @@ parse_TB(const char* str, size_t len) noexcept
     else
       return 0;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -979,7 +979,7 @@ parse_BU(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1006,7 +1006,7 @@ parse_XU(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1031,7 +1031,7 @@ parse_DU(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1058,7 +1058,7 @@ parse_BI(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1085,7 +1085,7 @@ parse_XI(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1110,7 +1110,7 @@ parse_DI(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1124,7 +1124,7 @@ parse_BD(const char* str, size_t len) noexcept
     this->m_cls = do_get_special_value(rptr, eptr) & 0b111;
 
     if(this->m_cls != value_class_normal)
-      return (size_t) (rptr - str);
+      return static_cast<size_t>(rptr - str);
 
     do_skip_base_prefix(rptr, eptr, 'b');
 
@@ -1140,7 +1140,7 @@ parse_BD(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1154,7 +1154,7 @@ parse_XD(const char* str, size_t len) noexcept
     this->m_cls = do_get_special_value(rptr, eptr) & 0b111;
 
     if(this->m_cls != value_class_normal)
-      return (size_t) (rptr - str);
+      return static_cast<size_t>(rptr - str);
 
     do_skip_base_prefix(rptr, eptr, 'x');
 
@@ -1170,7 +1170,7 @@ parse_XD(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1184,7 +1184,7 @@ parse_DD(const char* str, size_t len) noexcept
     this->m_cls = do_get_special_value(rptr, eptr) & 0b111;
 
     if(this->m_cls != value_class_normal)
-      return (size_t) (rptr - str);
+      return static_cast<size_t>(rptr - str);
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
@@ -1198,7 +1198,7 @@ parse_DD(const char* str, size_t len) noexcept
     this->m_mant = xu.mant;
     this->m_more = xu.more;
 
-    return (size_t) (rptr - str);
+    return static_cast<size_t>(rptr - str);
   }
 
 size_t
@@ -1310,7 +1310,7 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
         this->m_ovfl = true;
         this->m_udfl = false;
         this->m_inxct = false;
-        value = -(uint64_t) INT64_MIN;
+        value = -static_cast<uint64_t>(INT64_MIN);
         break;
 
       default:
@@ -1341,7 +1341,7 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
           break;
         }
 
-        int exp = (int) this->m_exp;
+        int exp = static_cast<int>(this->m_exp);
         value = this->m_mant;
 
         if(exp > 0) {
@@ -1439,9 +1439,9 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
           break;
         }
 
-        int exp = (int) this->m_exp;
+        int exp = static_cast<int>(this->m_exp);
         uint64_t bits = this->m_mant;
-        uint64_t umax = this->m_sign ? -(uint64_t) INT64_MIN : INT64_MAX;
+        uint64_t umax = this->m_sign ? -static_cast<uint64_t>(INT64_MIN) : INT64_MAX;
 
         if(exp > 0) {
           // Raise the mantissa.
@@ -1453,7 +1453,7 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
           } while((exp != 0) && !ovfl);
 
           if(ovfl) {
-            value = (int64_t) umax;
+            value = static_cast<int64_t>(umax);
             break;
           }
         }
@@ -1474,11 +1474,11 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
 
         if(bits > umax) {
           this->m_ovfl = true;
-          value = (int64_t) umax;
+          value = static_cast<int64_t>(umax);
           break;
         }
 
-        value = (int64_t) ((bits - umax + INT64_MAX) ^ INT64_MAX ^ umax);
+        value = static_cast<int64_t>((bits - umax + INT64_MAX) ^ INT64_MAX ^ umax);
         ASTERIA_ASSERT(value != 0);
         break;
       }
@@ -1547,11 +1547,11 @@ cast_F(float& value, float min, float max) noexcept
         }
 
         // Align the mantissa to the left, so its MSB is non-zero.
-        int exp = (int) this->m_exp;
-        int sh = (int) lzcnt64(this->m_mant);
-        uint32_t bits = (uint32_t) (this->m_mant << sh);  // lower
+        int exp = static_cast<int>(this->m_exp);
+        int sh = static_cast<int>(lzcnt64(this->m_mant));
+        uint32_t bits = static_cast<uint32_t>(this->m_mant << sh);  // lower
         this->m_inxct |= bits != 0;
-        bits = (uint32_t) ((this->m_mant << sh) >> 32) | (bits >> 31);  // upper
+        bits = static_cast<uint32_t>((this->m_mant << sh) >> 32) | (bits >> 31);  // upper
 
         if(this->m_base == 10) {
           // Convert the base-10 exponent to a base-2 exponent.
@@ -1567,17 +1567,17 @@ cast_F(float& value, float min, float max) noexcept
             break;
           }
 
-          uint32_t lo = (uint32_t) (343 + exp);
+          uint32_t lo = static_cast<uint32_t>(343 + exp);
           ASTERIA_ASSERT(lo < ::std::size(s_decimal_multipliers));
 
           const auto& mult = s_decimal_multipliers[lo];
           exp = mult.exp2;
           uint64_t xmult = (mult.mant + UINT32_MAX) >> 32;
-          bits = (uint32_t) (bits * xmult >> 32);
+          bits = static_cast<uint32_t>(bits * xmult >> 32);
           ASTERIA_ASSERT(bits != 0);
 
           // Re-align the mantissa, so its MSB is non-zero.
-          int rsh = (int) lzcnt32(bits);
+          int rsh = static_cast<int>(lzcnt32(bits));
           bits <<= rsh;
           sh += rsh;
         }
@@ -1597,7 +1597,7 @@ cast_F(float& value, float min, float max) noexcept
           // the exponent shall be incremented.
           bits >>= 8;
           bits += ((ulp - 1 - bits_out) >> 31) & ((ulp - bits_out) >> 31 | bits) & 1;
-          sh = (int) (bits >> 24) & 1;
+          sh = static_cast<int>(bits >> 24) & 1;
           exp += sh;
 
           if(exp > 254) {
@@ -1623,7 +1623,7 @@ cast_F(float& value, float min, float max) noexcept
           // the exponent shall be incremented.
           bits >>= sh;
           bits += ((ulp - 1 - bits_out) >> 31) & ((ulp - bits_out) >> 31 | bits) & 1;
-          sh = (int) (bits >> 23) & 1;
+          sh = static_cast<int>(bits >> 23) & 1;
           exp += sh;
 
           // If the exponent has been incremented and the result is still
@@ -1661,8 +1661,8 @@ cast_F(float& value, float min, float max) noexcept
         }
 
         // Compose the value.
-        bits |= (uint32_t) this->m_sign << 31;
-        bits |= (uint32_t) (exp & -exp >> 15) << 23;
+        bits |= static_cast<uint32_t>(this->m_sign) << 31;
+        bits |= static_cast<uint32_t>(exp & -exp >> 15) << 23;
         ::memcpy(&value, &bits, sizeof(float));
         ASTERIA_ASSERT(value != 0);
         break;
@@ -1732,8 +1732,8 @@ cast_D(double& value, double min, double max) noexcept
         }
 
         // Align the mantissa to the left, so its MSB is non-zero.
-        int exp = (int) this->m_exp;
-        int sh = (int) lzcnt64(this->m_mant);
+        int exp = static_cast<int>(this->m_exp);
+        int sh = static_cast<int>(lzcnt64(this->m_mant));
         uint64_t bits = this->m_mant << sh;
 
         if(this->m_base == 10) {
@@ -1751,7 +1751,7 @@ cast_D(double& value, double min, double max) noexcept
             break;
           }
 
-          uint32_t lo = (uint32_t) (343 + exp);
+          uint32_t lo = static_cast<uint32_t>(343 + exp);
           ASTERIA_ASSERT(lo < ::std::size(s_decimal_multipliers));
 
           const auto& mult = s_decimal_multipliers[lo];
@@ -1760,7 +1760,7 @@ cast_D(double& value, double min, double max) noexcept
           ASTERIA_ASSERT(bits != 0);
 
           // Re-align the mantissa, so its MSB is non-zero.
-          int rsh = (int) lzcnt64(bits);
+          int rsh = static_cast<int>(lzcnt64(bits));
           bits <<= rsh;
           sh += rsh;
         }
@@ -1780,7 +1780,7 @@ cast_D(double& value, double min, double max) noexcept
           // the exponent shall be incremented.
           bits >>= 11;
           bits += ((ulp - 1 - bits_out) >> 63) & ((ulp - bits_out) >> 63 | bits) & 1;
-          sh = (int) (bits >> 53) & 1;
+          sh = static_cast<int>(bits >> 53) & 1;
           exp += sh;
 
           if(exp > 2046) {
@@ -1806,7 +1806,7 @@ cast_D(double& value, double min, double max) noexcept
           // the exponent shall be incremented.
           bits >>= sh;
           bits += ((ulp - 1 - bits_out) >> 63) & ((ulp - bits_out) >> 63 | bits) & 1;
-          sh = (int) (bits >> 52) & 1;
+          sh = static_cast<int>(bits >> 52) & 1;
           exp += sh;
 
           // If the exponent has been incremented and the result is still
@@ -1844,8 +1844,8 @@ cast_D(double& value, double min, double max) noexcept
         }
 
         // Compose the value.
-        bits |= (uint64_t) this->m_sign << 63;
-        bits |= (uint64_t)(uint32_t) (exp & -exp >> 15) << 52;
+        bits |= static_cast<uint64_t>(this->m_sign) << 63;
+        bits |= static_cast<uint64_t>(static_cast<uint32_t>(exp & -exp >> 15)) << 52;
         ::memcpy(&value, &bits, sizeof(double));
         ASTERIA_ASSERT(value != 0);
         break;

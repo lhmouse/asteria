@@ -46,7 +46,7 @@ class condition_variable
         // Convert the duration to a time point.
         struct timespec ts;
         ::clock_gettime(CLOCK_REALTIME, &ts);
-        double secs = (double) ts.tv_sec + (double) ts.tv_nsec * 0.000000001;
+        double secs = static_cast<double>(ts.tv_sec) + static_cast<double>(ts.tv_nsec) * 1.0e-9;
 
         using ::std::chrono::duration_cast;
         secs += duration_cast<duration<double>>(timeout).count();
@@ -59,9 +59,9 @@ class condition_variable
           ts.tv_nsec = 0;
         }
         else {
-          secs += 0.000000000999;
-          ts.tv_sec = (::time_t) secs;
-          ts.tv_nsec = (long) ((secs - (double) ts.tv_sec) * 1000000000);
+          secs += 0.999e-9;
+          ts.tv_sec = static_cast<::time_t>(secs);
+          ts.tv_nsec = static_cast<long>((secs - static_cast<double>(ts.tv_sec)) * 1.0e9);
         }
 
         // Release `lock.m_mtx` before the wait operation, as it might get

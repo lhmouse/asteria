@@ -118,7 +118,7 @@ class BMH_Searcher
         // This has to be fast, but need not be very accurate.
         constexpr uintptr_t bmask = UINTPTR_MAX / 0xFF;
         constexpr ptrdiff_t bsize = sizeof(bmask);
-        const uintptr_t bcomp = bmask * (uint8_t) this->m_pbegin[0];
+        const uintptr_t bcomp = bmask * static_cast<uint8_t>(this->m_pbegin[0]);
 
         auto tcur = tbegin;
         const auto tfinalcand = tend - plen;
@@ -184,10 +184,10 @@ do_find_of_opt(xIter begin, xIter end, const V_string& set, bool match)
     bool table[256] = { };
 
     for(char c : set)
-      table[(uint8_t)c] = true;
+      table[static_cast<uint8_t>(c)] = true;
 
     for(auto it = begin;  it != end;  ++it)
-      if(table[(uint8_t)*it] == match)
+      if(table[static_cast<uint8_t>(*it)] == match)
         return move(it);
 
     return nullopt;
@@ -275,7 +275,7 @@ class PCRE2_Error
   public:
     explicit PCRE2_Error(int err) noexcept
       {
-        ::pcre2_get_error_message(err, (uint8_t*) this->m_buf, sizeof(m_buf));
+        ::pcre2_get_error_message(err, reinterpret_cast<uint8_t*>(this->m_buf), sizeof(m_buf));
       }
 
   public:
@@ -547,6 +547,7 @@ do_construct_PCRE(V_object& result, V_string pattern, optV_array options)
 
     result.insert_or_assign(&"find",
       ASTERIA_BINDING(
+        Value,
         "std.string.PCRE::find", "text, [from, [length]]",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -568,24 +569,25 @@ do_construct_PCRE(V_object& result, V_string pattern, optV_array options)
         reader.required(text);
         reader.save_state(0);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_find(*matcher, text, 0, nullopt);
+          return std_string_PCRE_find(*matcher, text, 0, nullopt);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_find(*matcher, text, from, nullopt);
+          return std_string_PCRE_find(*matcher, text, from, nullopt);
 
         reader.load_state(1);
         reader.optional(len);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_find(*matcher, text, from, len);
+          return std_string_PCRE_find(*matcher, text, from, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"match",
       ASTERIA_BINDING(
+        Value,
         "std.string.PCRE::match", "text, [from, [length]]",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -607,24 +609,25 @@ do_construct_PCRE(V_object& result, V_string pattern, optV_array options)
         reader.required(text);
         reader.save_state(0);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_match(*matcher, text, 0, nullopt);
+          return std_string_PCRE_match(*matcher, text, 0, nullopt);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_match(*matcher, text, from, nullopt);
+          return std_string_PCRE_match(*matcher, text, from, nullopt);
 
         reader.load_state(1);
         reader.optional(len);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_match(*matcher, text, from, len);
+          return std_string_PCRE_match(*matcher, text, from, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"named_match",
       ASTERIA_BINDING(
+        Value,
         "std.string.PCRE::named_match", "text, [from, [length]]",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -646,24 +649,25 @@ do_construct_PCRE(V_object& result, V_string pattern, optV_array options)
         reader.required(text);
         reader.save_state(0);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_named_match(*matcher, text, 0, nullopt);
+          return std_string_PCRE_named_match(*matcher, text, 0, nullopt);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_named_match(*matcher, text, from, nullopt);
+          return std_string_PCRE_named_match(*matcher, text, from, nullopt);
 
         reader.load_state(1);
         reader.optional(len);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_named_match(*matcher, text, from, len);
+          return std_string_PCRE_named_match(*matcher, text, from, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"replace",
       ASTERIA_BINDING(
+        Value,
         "std.string.PCRE::replace", "text, [from, [length]], replacement",
         Reference&& self, Argument_Reader&& reader)
       {
@@ -686,20 +690,20 @@ do_construct_PCRE(V_object& result, V_string pattern, optV_array options)
         reader.save_state(0);
         reader.required(rep);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_replace(*matcher, text, 0, nullopt, rep);
+          return std_string_PCRE_replace(*matcher, text, 0, nullopt, rep);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.required(rep);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_replace(*matcher, text, from, nullopt, rep);
+          return std_string_PCRE_replace(*matcher, text, from, nullopt, rep);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(rep);
         if(reader.end_overload())
-          return (Value) std_string_PCRE_replace(*matcher, text, from, len, rep);
+          return std_string_PCRE_replace(*matcher, text, from, len, rep);
 
         reader.throw_no_matching_function_call();
       });
@@ -712,11 +716,11 @@ struct iconv_closer
 
     handle_type
     null() const noexcept
-      { return (::iconv_t)-1;  }
+      { return reinterpret_cast<::iconv_t>(-1);  }
 
     bool
     is_null(handle_type cd) const noexcept
-      { return cd == (::iconv_t)-1;  }
+      { return cd == reinterpret_cast<::iconv_t>(-1);  }
 
     int
     close(handle_type cd) const noexcept
@@ -1449,7 +1453,7 @@ std_string_url_decode(V_string text)
 
       // Check for control characters and spaces.
       if(((c >= 0) && (c <= ' ')) || (c == '\x7F') || (c == '\xFF'))
-        ASTERIA_THROW(("Invalid character in URL (character `$1`)"), (int) c);
+        ASTERIA_THROW(("Invalid character in URL (character `$1`)"), static_cast<int>(c));
 
       // Check for a percent sign followed by two hexadecimal characters.
       // Everything else is left intact.
@@ -1525,7 +1529,7 @@ std_string_url_query_decode(V_string text)
 
       // Check for control characters and spaces.
       if(((c >= 0) && (c <= ' ')) || (c == '\x7F') || (c == '\xFF'))
-        ASTERIA_THROW(("Invalid character in URL (character `$1`)"), (int) c);
+        ASTERIA_THROW(("Invalid character in URL (character `$1`)"), static_cast<int>(c));
 
       // Decode spaces specially.
       if(c == '+') {
@@ -1640,7 +1644,7 @@ std_string_format(V_string templ, cow_vector<Value> values)
     for(const auto& val : values)
       insts.push_back({
         [](tinyfmt& fmt, const void* ptr) {
-          const auto& r = *(const Value*) ptr;
+          const auto& r = *static_cast<const Value*>(ptr);
           if(r.is_string())
             fmt << r.as_string();
           else
@@ -1752,7 +1756,7 @@ std_string_iconv(V_string to_encoding, V_string text, optV_string from_encoding)
         size_t outc = sizeof(temp);
 
         size_t r = ::iconv(qcd, const_cast<char**>(pinp), pinc, &outp, &outc);
-        if((r == (size_t) -1) && (errno != E2BIG))
+        if((r == static_cast<size_t>(-1)) && (errno != E2BIG))
           ASTERIA_THROW((
               "Invalid input byte to encoding `$1` from `$2` at offset `$3`",
               "[`iconv()` failed: ${errno:full}]"),
@@ -1797,6 +1801,7 @@ create_bindings_string(V_object& result, API_Version version)
   {
     result.insert_or_assign(&"slice",
       ASTERIA_BINDING(
+        Value,
         "std.string.slice", "text, from, [length]",
         Argument_Reader&& reader)
       {
@@ -1809,13 +1814,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(from);
         reader.optional(len);
         if(reader.end_overload())
-          return (Value) std_string_slice(text, from, len);
+          return std_string_slice(text, from, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"replace_slice",
       ASTERIA_BINDING(
+        Value,
         "std.string.replace_slice", "text, from, [length], replacement, [rfrom, [rlength]]",
         Argument_Reader&& reader)
       {
@@ -1832,7 +1838,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.optional(rfrom);
         reader.optional(rlen);
         if(reader.end_overload())
-          return (Value) std_string_replace_slice(text, from, nullopt, rep, rfrom, rlen);
+          return std_string_replace_slice(text, from, nullopt, rep, rfrom, rlen);
 
         reader.load_state(0);
         reader.optional(len);
@@ -1840,13 +1846,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.optional(rfrom);
         reader.optional(rlen);
         if(reader.end_overload())
-          return (Value) std_string_replace_slice(text, from, len, rep, rfrom, rlen);
+          return std_string_replace_slice(text, from, len, rep, rfrom, rlen);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"compare",
       ASTERIA_BINDING(
+        Value,
         "std.string.compare", "text1, text2, [length]",
         Argument_Reader&& reader)
       {
@@ -1859,13 +1866,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text2);
         reader.optional(len);
         if(reader.end_overload())
-          return (Value) std_string_compare(text1, text2, len);
+          return std_string_compare(text1, text2, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"starts_with",
       ASTERIA_BINDING(
+        Value,
         "std.string.starts_with", "text, prefix",
         Argument_Reader&& reader)
       {
@@ -1876,13 +1884,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.required(prfx);
         if(reader.end_overload())
-          return (Value) std_string_starts_with(text, prfx);
+          return std_string_starts_with(text, prfx);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"ends_with",
       ASTERIA_BINDING(
+        Value,
         "std.string.ends_with", "text, suffix",
         Argument_Reader&& reader)
       {
@@ -1893,13 +1902,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.required(sufx);
         if(reader.end_overload())
-          return (Value) std_string_ends_with(text, sufx);
+          return std_string_ends_with(text, sufx);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"find",
       ASTERIA_BINDING(
+        Value,
         "std.string.find", "text, [from, [length]], pattern",
         Argument_Reader&& reader)
       {
@@ -1911,26 +1921,27 @@ create_bindings_string(V_object& result, API_Version version)
         reader.save_state(0);
         reader.required(patt);
         if(reader.end_overload())
-          return (Value) std_string_find(text, 0, nullopt, patt);
+          return std_string_find(text, 0, nullopt, patt);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.required(patt);
         if(reader.end_overload())
-          return (Value) std_string_find(text, from, nullopt, patt);
+          return std_string_find(text, from, nullopt, patt);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(patt);
         if(reader.end_overload())
-          return (Value) std_string_find(text, from, len, patt);
+          return std_string_find(text, from, len, patt);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rfind",
       ASTERIA_BINDING(
+        Value,
         "std.string.rfind", "text, [from, [length]], pattern",
         Argument_Reader&& reader)
       {
@@ -1942,26 +1953,27 @@ create_bindings_string(V_object& result, API_Version version)
         reader.save_state(0);
         reader.required(patt);
         if(reader.end_overload())
-          return (Value) std_string_rfind(text, 0, nullopt, patt);
+          return std_string_rfind(text, 0, nullopt, patt);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(0);
         reader.required(patt);
         if(reader.end_overload())
-          return (Value) std_string_rfind(text, from, nullopt, patt);
+          return std_string_rfind(text, from, nullopt, patt);
 
         reader.load_state(0);
         reader.optional(len);
         reader.required(patt);
         if(reader.end_overload())
-          return (Value) std_string_rfind(text, from, len, patt);
+          return std_string_rfind(text, from, len, patt);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"replace",
       ASTERIA_BINDING(
+        Value,
         "std.string.replace", "text, [from, [length]], pattern, replacement",
         Argument_Reader&& reader)
       {
@@ -1974,7 +1986,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.required(rep);
         if(reader.end_overload())
-          return (Value) std_string_replace(text, 0, nullopt, patt, rep);
+          return std_string_replace(text, 0, nullopt, patt, rep);
 
         reader.load_state(0);
         reader.optional(from);
@@ -1982,20 +1994,21 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.required(rep);
         if(reader.end_overload())
-          return (Value) std_string_replace(text, from, nullopt, patt, rep);
+          return std_string_replace(text, from, nullopt, patt, rep);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(patt);
         reader.required(rep);
         if(reader.end_overload())
-          return (Value) std_string_replace(text, from, len, patt, rep);
+          return std_string_replace(text, from, len, patt, rep);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"find_any_of",
       ASTERIA_BINDING(
+        Value,
         "std.string.find_any_of", "text, [from, [length]], accept",
         Argument_Reader&& reader)
       {
@@ -2008,26 +2021,27 @@ create_bindings_string(V_object& result, API_Version version)
         reader.save_state(0);
         reader.required(acc);
         if(reader.end_overload())
-          return (Value) std_string_find_any_of(text, 0, nullopt, acc);
+          return std_string_find_any_of(text, 0, nullopt, acc);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.required(acc);
         if(reader.end_overload())
-          return (Value) std_string_find_any_of(text, from, nullopt, acc);
+          return std_string_find_any_of(text, from, nullopt, acc);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(acc);
         if(reader.end_overload())
-          return (Value) std_string_find_any_of(text, from, len, acc);
+          return std_string_find_any_of(text, from, len, acc);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rfind_any_of",
       ASTERIA_BINDING(
+        Value,
         "std.string.rfind_any_of", "text, [from, [length]], accept",
         Argument_Reader&& reader)
       {
@@ -2040,26 +2054,27 @@ create_bindings_string(V_object& result, API_Version version)
         reader.save_state(0);
         reader.required(acc);
         if(reader.end_overload())
-          return (Value) std_string_rfind_any_of(text, 0, nullopt, acc);
+          return std_string_rfind_any_of(text, 0, nullopt, acc);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.required(acc);
         if(reader.end_overload())
-          return (Value) std_string_rfind_any_of(text, from, nullopt, acc);
+          return std_string_rfind_any_of(text, from, nullopt, acc);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(acc);
         if(reader.end_overload())
-          return (Value) std_string_rfind_any_of(text, from, len, acc);
+          return std_string_rfind_any_of(text, from, len, acc);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"find_not_of",
       ASTERIA_BINDING(
+        Value,
         "std.string.find_not_of", "text, [from, [length]], reject",
         Argument_Reader&& reader)
       {
@@ -2072,26 +2087,27 @@ create_bindings_string(V_object& result, API_Version version)
         reader.save_state(0);
         reader.required(rej);
         if(reader.end_overload())
-          return (Value) std_string_find_not_of(text, 0, nullopt, rej);
+          return std_string_find_not_of(text, 0, nullopt, rej);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.required(rej);
         if(reader.end_overload())
-          return (Value) std_string_find_not_of(text, from, nullopt, rej);
+          return std_string_find_not_of(text, from, nullopt, rej);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(rej);
         if(reader.end_overload())
-          return (Value) std_string_find_not_of(text, from, len, rej);
+          return std_string_find_not_of(text, from, len, rej);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rfind_not_of",
       ASTERIA_BINDING(
+        Value,
         "std.string.rfind_not_of", "text, [from, [length]], reject",
         Argument_Reader&& reader)
       {
@@ -2104,26 +2120,27 @@ create_bindings_string(V_object& result, API_Version version)
         reader.save_state(0);
         reader.required(rej);
         if(reader.end_overload())
-          return (Value) std_string_rfind_not_of(text, 0, nullopt, rej);
+          return std_string_rfind_not_of(text, 0, nullopt, rej);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.required(rej);
         if(reader.end_overload())
-          return (Value) std_string_rfind_not_of(text, from, nullopt, rej);
+          return std_string_rfind_not_of(text, from, nullopt, rej);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(rej);
         if(reader.end_overload())
-          return (Value) std_string_rfind_not_of(text, from, len, rej);
+          return std_string_rfind_not_of(text, from, len, rej);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"reverse",
       ASTERIA_BINDING(
+        Value,
         "std.string.reverse", "text",
         Argument_Reader&& reader)
       {
@@ -2132,13 +2149,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_reverse(text);
+          return std_string_reverse(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"trim",
       ASTERIA_BINDING(
+        Value,
         "std.string.trim", "text, [reject]",
         Argument_Reader&& reader)
       {
@@ -2149,13 +2167,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.optional(rej);
         if(reader.end_overload())
-          return (Value) std_string_trim(text, rej);
+          return std_string_trim(text, rej);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"triml",
       ASTERIA_BINDING(
+        Value,
         "std.string.triml", "text, [reject]",
         Argument_Reader&& reader)
       {
@@ -2166,13 +2185,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.optional(rej);
         if(reader.end_overload())
-          return (Value) std_string_triml(text, rej);
+          return std_string_triml(text, rej);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"trimr",
       ASTERIA_BINDING(
+        Value,
         "std.string.trimr", "text, [reject]",
         Argument_Reader&& reader)
       {
@@ -2183,13 +2203,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.optional(rej);
         if(reader.end_overload())
-          return (Value) std_string_trimr(text, rej);
+          return std_string_trimr(text, rej);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"padl",
       ASTERIA_BINDING(
+        Value,
         "std.string.padl", "text, length, [padding]",
         Argument_Reader&& reader)
       {
@@ -2202,13 +2223,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(len);
         reader.optional(pad);
         if(reader.end_overload())
-          return (Value) std_string_padl(text, len, pad);
+          return std_string_padl(text, len, pad);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"padr",
       ASTERIA_BINDING(
+        Value,
         "std.string.padr", "text, length, [padding]",
         Argument_Reader&& reader)
       {
@@ -2221,13 +2243,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(len);
         reader.optional(pad);
         if(reader.end_overload())
-          return (Value) std_string_padr(text, len, pad);
+          return std_string_padr(text, len, pad);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"to_upper",
       ASTERIA_BINDING(
+        Value,
         "std.string.to_upper", "text",
         Argument_Reader&& reader)
       {
@@ -2236,13 +2259,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_to_upper(text);
+          return std_string_to_upper(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"to_lower",
       ASTERIA_BINDING(
+        Value,
         "std.string.to_lower", "text",
         Argument_Reader&& reader)
       {
@@ -2251,13 +2275,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_to_lower(text);
+          return std_string_to_lower(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"translate",
       ASTERIA_BINDING(
+        Value,
         "std.string.translate", "text, inputs, [outputs]",
         Argument_Reader&& reader)
       {
@@ -2270,13 +2295,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(in);
         reader.optional(out);
         if(reader.end_overload())
-          return (Value) std_string_translate(text, in, out);
+          return std_string_translate(text, in, out);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"explode",
       ASTERIA_BINDING(
+        Value,
         "std.string.explode", "text, [delim, [limit]]",
         Argument_Reader&& reader)
       {
@@ -2289,13 +2315,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.optional(delim);
         reader.optional(limit);
         if(reader.end_overload())
-          return (Value) std_string_explode(text, delim, limit);
+          return std_string_explode(text, delim, limit);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"implode",
       ASTERIA_BINDING(
+        Value,
         "std.string.implode", "segments, [delim]",
         Argument_Reader&& reader)
       {
@@ -2306,13 +2333,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(segs);
         reader.optional(delim);
         if(reader.end_overload())
-          return (Value) std_string_implode(segs, delim);
+          return std_string_implode(segs, delim);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"hex_encode",
       ASTERIA_BINDING(
+        Value,
         "std.string.hex_encode", "data, [delim]",
         Argument_Reader&& reader)
       {
@@ -2324,13 +2352,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(data);
         reader.optional(delim);
         if(reader.end_overload())
-          return (Value) std_string_hex_encode(data, delim);
+          return std_string_hex_encode(data, delim);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"hex_decode",
       ASTERIA_BINDING(
+        Value,
         "std.string.hex_decode", "text",
         Argument_Reader&& reader)
       {
@@ -2339,13 +2368,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_hex_decode(text);
+          return std_string_hex_decode(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"base32_encode",
       ASTERIA_BINDING(
+        Value,
         "std.string.base32_encode", "data",
         Argument_Reader&& reader)
       {
@@ -2355,13 +2385,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_string_base32_encode(data);
+          return std_string_base32_encode(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"base32_decode",
       ASTERIA_BINDING(
+        Value,
         "std.string.base32_decode", "text",
         Argument_Reader&& reader)
       {
@@ -2370,13 +2401,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_base32_decode(text);
+          return std_string_base32_decode(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"base64_encode",
       ASTERIA_BINDING(
+        Value,
         "std.string.base64_encode", "data",
         Argument_Reader&& reader)
       {
@@ -2385,13 +2417,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_string_base64_encode(data);
+          return std_string_base64_encode(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"base64_decode",
       ASTERIA_BINDING(
+        Value,
         "std.string.base64_decode", "text",
         Argument_Reader&& reader)
       {
@@ -2400,13 +2433,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_base64_decode(text);
+          return std_string_base64_decode(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"url_encode",
       ASTERIA_BINDING(
+        Value,
         "std.string.url_encode", "data",
         Argument_Reader&& reader)
       {
@@ -2416,13 +2450,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_string_url_encode(data);
+          return std_string_url_encode(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"url_decode",
       ASTERIA_BINDING(
+        Value,
         "std.string.url_decode", "text",
         Argument_Reader&& reader)
       {
@@ -2431,13 +2466,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_url_decode(text);
+          return std_string_url_decode(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"url_query_encode",
       ASTERIA_BINDING(
+        Value,
         "std.string.url_query_encode", "data",
         Argument_Reader&& reader)
       {
@@ -2447,13 +2483,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_string_url_query_encode(data);
+          return std_string_url_query_encode(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"url_query_decode",
       ASTERIA_BINDING(
+        Value,
         "std.string.url_query_decode", "text",
         Argument_Reader&& reader)
       {
@@ -2462,13 +2499,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_url_query_decode(text);
+          return std_string_url_query_decode(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"utf8_validate",
      ASTERIA_BINDING(
+       Value,
        "std.string.utf8_validate", "text",
        Argument_Reader&& reader)
      {
@@ -2477,13 +2515,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_string_utf8_validate(text);
+          return std_string_utf8_validate(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"utf8_encode",
       ASTERIA_BINDING(
+        Value,
         "std.string.utf8_encode", "code_points, [permissive]",
         Argument_Reader&& reader)
       {
@@ -2495,19 +2534,20 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(cp);
         reader.optional(perm);
         if(reader.end_overload())
-          return (Value) std_string_utf8_encode(cp, perm);
+          return std_string_utf8_encode(cp, perm);
 
         reader.start_overload();
         reader.required(cps);
         reader.optional(perm);
         if(reader.end_overload())
-          return (Value) std_string_utf8_encode(cps, perm);
+          return std_string_utf8_encode(cps, perm);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"utf8_decode",
       ASTERIA_BINDING(
+        Value,
         "std.string.utf8_decode", "text, [permissive]",
         Argument_Reader&& reader)
       {
@@ -2518,13 +2558,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.optional(perm);
         if(reader.end_overload())
-          return (Value) std_string_utf8_decode(text, perm);
+          return std_string_utf8_decode(text, perm);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"format",
       ASTERIA_BINDING(
+        Value,
         "std.string.format", "templ, ...",
         Argument_Reader&& reader)
       {
@@ -2534,13 +2575,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(templ);
         if(reader.end_overload(args))
-          return (Value) std_string_format(templ, args);
+          return std_string_format(templ, args);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"PCRE",
       ASTERIA_BINDING(
+        Value,
         "std.string.PCRE", "pattern, [options]",
         Argument_Reader&& reader)
       {
@@ -2551,13 +2593,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_PCRE(patt, opts);
+          return std_string_PCRE(patt, opts);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pcre_find",
       ASTERIA_BINDING(
+        Value,
         "std.string.pcre_find", "text, [from, [length]], pattern, [options]",
         Argument_Reader&& reader)
       {
@@ -2571,7 +2614,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_find(text, 0, nullopt, patt, opts);
+          return std_string_pcre_find(text, 0, nullopt, patt, opts);
 
         reader.load_state(0);
         reader.optional(from);
@@ -2579,20 +2622,21 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_find(text, from, nullopt, patt, opts);
+          return std_string_pcre_find(text, from, nullopt, patt, opts);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_find(text, from, len, patt, opts);
+          return std_string_pcre_find(text, from, len, patt, opts);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pcre_match",
       ASTERIA_BINDING(
+        Value,
         "std.string.pcre_match", "text, [from, [length]], pattern, [options]",
         Argument_Reader&& reader)
       {
@@ -2606,7 +2650,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_match(text, 0, nullopt, patt, opts);
+          return std_string_pcre_match(text, 0, nullopt, patt, opts);
 
         reader.load_state(0);
         reader.optional(from);
@@ -2614,20 +2658,21 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_match(text, from, nullopt, patt, opts);
+          return std_string_pcre_match(text, from, nullopt, patt, opts);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_match(text, from, len, patt, opts);
+          return std_string_pcre_match(text, from, len, patt, opts);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pcre_named_match",
       ASTERIA_BINDING(
+        Value,
         "std.string.pcre_named_match", "text, [from, [length]], pattern, [options]",
         Argument_Reader&& reader)
       {
@@ -2641,7 +2686,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_named_match(text, 0, nullopt, patt, opts);
+          return std_string_pcre_named_match(text, 0, nullopt, patt, opts);
 
         reader.load_state(0);
         reader.optional(from);
@@ -2649,20 +2694,21 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_named_match(text, from, nullopt, patt, opts);
+          return std_string_pcre_named_match(text, from, nullopt, patt, opts);
 
         reader.load_state(1);
         reader.optional(len);
         reader.required(patt);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_named_match(text, from, len, patt, opts);
+          return std_string_pcre_named_match(text, from, len, patt, opts);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pcre_replace",
       ASTERIA_BINDING(
+        Value,
         "std.string.pcre_replace", "text, [from, [length]], pattern, replacement, [options]",
         Argument_Reader&& reader)
       {
@@ -2677,7 +2723,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(rep);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_replace(text, 0, nullopt, patt, rep, opts);
+          return std_string_pcre_replace(text, 0, nullopt, patt, rep, opts);
 
         reader.load_state(0);
         reader.optional(from);
@@ -2686,7 +2732,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(rep);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_replace(text, from, nullopt, patt, rep, opts);
+          return std_string_pcre_replace(text, from, nullopt, patt, rep, opts);
 
         reader.load_state(1);
         reader.optional(len);
@@ -2694,13 +2740,14 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(rep);
         reader.optional(opts);
         if(reader.end_overload())
-          return (Value) std_string_pcre_replace(text, from, len, patt, rep, opts);
+          return std_string_pcre_replace(text, from, len, patt, rep, opts);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"iconv",
       ASTERIA_BINDING(
+        Value,
         "std.string.iconv", "to_encoding, text, [from_encoding]",
         Argument_Reader&& reader)
       {
@@ -2712,7 +2759,7 @@ create_bindings_string(V_object& result, API_Version version)
         reader.required(text);
         reader.optional(from_encoding);
         if(reader.end_overload())
-          return (Value) std_string_iconv(to_encoding, text, from_encoding);
+          return std_string_iconv(to_encoding, text, from_encoding);
 
         reader.throw_no_matching_function_call();
       });
@@ -2720,6 +2767,7 @@ create_bindings_string(V_object& result, API_Version version)
     if(version >= api_version_0002_0000)
       result.insert_or_assign(&"visual_length",
         ASTERIA_BINDING(
+          Value,
           "visual_length", "text",
           Argument_Reader&& reader)
         {
@@ -2728,7 +2776,7 @@ create_bindings_string(V_object& result, API_Version version)
           reader.start_overload();
           reader.required(text);
           if(reader.end_overload())
-            return (Value) std_string_visual_length(text);
+            return std_string_visual_length(text);
 
           reader.throw_no_matching_function_call();
         });

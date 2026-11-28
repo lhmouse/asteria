@@ -61,17 +61,17 @@ write_log_to_stderr(const char* file, long line, const char* func, cow_string&& 
     ::localtime_r(&(ts.tv_sec), &tr);
 
     ascii_numput nump;
-    uint64_t datetime = (uint32_t) tr.tm_year + 1900;
+    uint64_t datetime = static_cast<uint32_t>(tr.tm_year) + 1900;
     datetime *= 100;
-    datetime += (uint32_t) tr.tm_mon + 1;
+    datetime += static_cast<uint32_t>(tr.tm_mon) + 1;
     datetime *= 100;
-    datetime += (uint32_t) tr.tm_mday;
+    datetime += static_cast<uint32_t>(tr.tm_mday);
     datetime *= 100;
-    datetime += (uint32_t) tr.tm_hour;
+    datetime += static_cast<uint32_t>(tr.tm_hour);
     datetime *= 100;
-    datetime += (uint32_t) tr.tm_min;
+    datetime += static_cast<uint32_t>(tr.tm_min);
     datetime *= 100;
-    datetime += (uint32_t) tr.tm_sec;
+    datetime += static_cast<uint32_t>(tr.tm_sec);
     nump.put_DU(datetime);
 
     data.append(nump.data() +  0, 4);
@@ -86,7 +86,7 @@ write_log_to_stderr(const char* file, long line, const char* func, cow_string&& 
     data.push_back(':');
     data.append(nump.data() + 12, 2);
 
-    nump.put_DU((uint32_t) ts.tv_nsec, 9);
+    nump.put_DU(static_cast<uint32_t>(ts.tv_nsec), 9);
     data.push_back('.');
     data.append(nump.data(), 9);
     data.push_back(' ');
@@ -97,7 +97,7 @@ write_log_to_stderr(const char* file, long line, const char* func, cow_string&& 
     data += ") @ ";
     data += file;
     data += ':';
-    nump.put_DU((unsigned long) line);
+    nump.put_DU(static_cast<unsigned long>(line));
     data.append(nump.data(), nump.size());
     data += "\x1B\x45\t";
 
@@ -171,7 +171,7 @@ throw_runtime_error(const char* file, long line, const char* func, cow_string&& 
     data += file;
     data += ':';
     ascii_numput nump;
-    nump.put_DU((unsigned long) line);
+    nump.put_DU(static_cast<unsigned long>(line));
     data.append(nump.data(), nump.size());
     data += "']";
 
@@ -202,7 +202,7 @@ utf8_encode(char*& pos, char32_t cp) noexcept
   {
     if(ASTERIA_EXPECT(cp < 0x80U)) {
       // This character takes only one byte.
-      *(pos++) = (char) cp;
+      *(pos++) = static_cast<char>(cp);
       return true;
     }
 
@@ -210,7 +210,7 @@ utf8_encode(char*& pos, char32_t cp) noexcept
       return false;
 
 #define do_utf8_encode_one_(sh, m)  \
-      (*(pos++) = (char) ((~m << 1) | (cp >> sh & m)))  // no semicolon
+      (*(pos++) = static_cast<char>((~m << 1) | (cp >> sh & m)))  // no semicolon
 
     // Encode the code point now. The result may be 2, 3 or 4 bytes.
     if(cp < 0x800U) {
@@ -252,7 +252,7 @@ utf8_decode(char32_t& cp, const char*& pos, size_t avail) noexcept
       return false;
 
     // Read the first byte.
-    cp = (uint8_t) *(pos++);
+    cp = static_cast<uint8_t>(*(pos++));
     if(cp < 0x80U)
       return true;
     else if((cp < 0xC0U) || (cp >= 0xF8U))
@@ -268,8 +268,8 @@ utf8_decode(char32_t& cp, const char*& pos, size_t avail) noexcept
 
     // Accumulate trailing code units.
     for(size_t i = 1;  i < u8len;  ++i)
-      if(((uint8_t) *pos >= 0x80U) || ((uint8_t) *pos < 0xC0U))
-        cp = (cp << 6) | ((uint8_t) *(pos++) & 0x3FU);
+      if((static_cast<uint8_t>(*pos) >= 0x80U) || (static_cast<uint8_t>(*pos) < 0xC0U))
+        cp = (cp << 6) | (static_cast<uint8_t>(*(pos++)) & 0x3FU);
       else
         return false;
 
@@ -294,7 +294,7 @@ utf8_decode(char32_t& cp, const cow_string& text, size_t& offset)
       return false;
 
     // Update the offset.
-    offset = (size_t) (pos - text.data());
+    offset = static_cast<size_t>(pos - text.data());
     return true;
   }
 
@@ -304,7 +304,7 @@ utf8_validate(const char* str, size_t len) noexcept
     const char* bptr = str;
     while(bptr != str + len) {
       char32_t cp;
-      if(!utf8_decode(cp, bptr, (size_t) (str + len - bptr)))
+      if(!utf8_decode(cp, bptr, static_cast<size_t>(str + len - bptr)))
         return false;
     }
     return true;
@@ -323,13 +323,13 @@ utf16_encode(char16_t*& pos, char32_t cp) noexcept
       return false;
 
     if(cp < 0x10000U) {
-      *(pos++) = (char16_t) cp;
+      *(pos++) = static_cast<char16_t>(cp);
       return true;
     }
 
     // Write surrogates.
-    *(pos++) = (char16_t) (0xD800U + ((cp - 0x10000U) >> 10));
-    *(pos++) = (char16_t) (0xDC00U + (cp & 0x3FFU));
+    *(pos++) = static_cast<char16_t>(0xD800U + ((cp - 0x10000U) >> 10));
+    *(pos++) = static_cast<char16_t>(0xDC00U + (cp & 0x3FFU));
     return true;
   }
 
@@ -385,7 +385,7 @@ utf16_decode(char32_t& cp, const cow_u16string& text, size_t& offset)
       return false;
 
     // Update the offset.
-    offset = (size_t) (pos - text.data());
+    offset = static_cast<size_t>(pos - text.data());
     return true;
   }
 
@@ -395,7 +395,7 @@ utf16_validate(const char16_t* str, size_t len) noexcept
     const char16_t* bptr = str;
     while(bptr != str + len) {
       char32_t cp;
-      if(!utf16_decode(cp, bptr, (size_t) (str + len - bptr)))
+      if(!utf16_decode(cp, bptr, static_cast<size_t>(str + len - bptr)))
         return false;
     }
     return true;
@@ -411,7 +411,7 @@ tinyfmt&
 c_quote(tinyfmt& fmt, const char* data, size_t size)
   {
     for(size_t k = 0;  k != size;  ++k) {
-      uint32_t ch = (uint8_t) data[k];
+      uint32_t ch = static_cast<uint8_t>(data[k]);
       const char* seq = s_char_escapes[ch];
 
       // Optimize the operation if it comprises only one character.
@@ -433,7 +433,7 @@ cow_string&
 c_quote(cow_string& str, const char* data, size_t size)
   {
     for(size_t k = 0;  k != size;  ++k) {
-      uint32_t ch = (uint8_t) data[k];
+      uint32_t ch = static_cast<uint8_t>(data[k]);
       const char* seq = s_char_escapes[ch];
 
       // Optimize the operation if it comprises only one character.

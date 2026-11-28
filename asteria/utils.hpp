@@ -130,7 +130,7 @@ constexpr
 uint8_t
 get_cmask(char ch) noexcept
   {
-    return ((ch & 0x7F) == ch) ? cmask_table[(uint8_t) ch] : 0;
+    return ((ch & 0x7F) == ch) ? cmask_table[static_cast<uint8_t>(ch)] : 0;
   }
 
 constexpr
@@ -158,13 +158,13 @@ struct Wrapped_Index
 
         if(sindex >= 0) {
           ptrdiff_t last_sindex = ssize - 1;
-          this->nappend = (uint64_t) (max(last_sindex, sindex) - last_sindex);
-          this->rindex = (size_t) sindex;
+          this->nappend = static_cast<uint64_t>(max(last_sindex, sindex) - last_sindex);
+          this->rindex = static_cast<size_t>(sindex);
         }
         else {
           ptrdiff_t first_sindex = 0 - ssize;
-          this->nprepend = (uint64_t) (first_sindex - min(sindex, first_sindex));
-          this->rindex = (size_t) (sindex + ssize) + (size_t) this->nprepend;
+          this->nprepend = static_cast<uint64_t>(first_sindex - min(sindex, first_sindex));
+          this->rindex = static_cast<size_t>(sindex + ssize) + static_cast<size_t>(this->nprepend);
         }
       }
   };

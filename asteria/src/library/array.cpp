@@ -159,7 +159,7 @@ do_merge_blocks(V_array& output, bool unique, V_array& input,
   {
     ASTERIA_ASSERT(output.size() >= input.size());
     ASTERIA_ASSERT(bsize > 0);
-    ASTERIA_ASSERT(input.size() >= (size_t) bsize);
+    ASTERIA_ASSERT(input.size() >= static_cast<size_t>(bsize));
 
     // Merge adjacent blocks of `bsize` elements.
     auto bout = output.mut_begin();
@@ -655,6 +655,7 @@ create_bindings_array(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"slice",
       ASTERIA_BINDING(
+        Value,
         "std.array.slice", "data, from, [length]",
         Argument_Reader&& reader)
       {
@@ -667,13 +668,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(from);
         reader.optional(len);
         if(reader.end_overload())
-          return (Value) std_array_slice(data, from, len);
+          return std_array_slice(data, from, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"replace_slice",
       ASTERIA_BINDING(
+        Value,
         "std.array.replace_slice", "data, from, [length], replacement, [rfrom, [rlength]]",
         Argument_Reader&& reader)
       {
@@ -690,7 +692,7 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.optional(rfrom);
         reader.optional(rlen);
         if(reader.end_overload())
-          return (Value) std_array_replace_slice(text, from, nullopt, rep, rfrom, rlen);
+          return std_array_replace_slice(text, from, nullopt, rep, rfrom, rlen);
 
         reader.load_state(0);
         reader.optional(len);
@@ -698,13 +700,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.optional(rfrom);
         reader.optional(rlen);
         if(reader.end_overload())
-          return (Value) std_array_replace_slice(text, from, len, rep, rfrom, rlen);
+          return std_array_replace_slice(text, from, len, rep, rfrom, rlen);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"find",
       ASTERIA_BINDING(
+        Value,
         "std.array.find", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -717,26 +720,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_find(global, data, 0, nullopt, targ);
+          return std_array_find(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_find(global, data, from, nullopt, targ);
+          return std_array_find(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_find(global, data, from, len, targ);
+          return std_array_find(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"find_not",
       ASTERIA_BINDING(
+        Value,
         "std.array.find_not", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -749,26 +753,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_find_not(global, data, 0, nullopt, targ);
+          return std_array_find_not(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_find_not(global, data, from, nullopt, targ);
+          return std_array_find_not(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_find_not(global, data, from, len, targ);
+          return std_array_find_not(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rfind",
       ASTERIA_BINDING(
+        Value,
         "std.array.rfind", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -781,26 +786,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_rfind(global, data, 0, nullopt, targ);
+          return std_array_rfind(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_rfind(global, data, from, nullopt, targ);
+          return std_array_rfind(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_rfind(global, data, from, len, targ);
+          return std_array_rfind(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rfind_not",
       ASTERIA_BINDING(
+        Value,
         "std.array.rfind_not", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -813,26 +819,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_rfind_not(global, data, 0, nullopt, targ);
+          return std_array_rfind_not(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_rfind_not(global, data, from, nullopt, targ);
+          return std_array_rfind_not(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_rfind_not(global, data, from, len, targ);
+          return std_array_rfind_not(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"count",
       ASTERIA_BINDING(
+        Value,
         "std.array.count", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -845,26 +852,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_count(global, data, 0, nullopt, targ);
+          return std_array_count(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_count(global, data, from, nullopt, targ);
+          return std_array_count(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_count(global, data, from, len, targ);
+          return std_array_count(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"count_not",
       ASTERIA_BINDING(
+        Value,
         "std.array.count_not", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -877,26 +885,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_count_not(global, data, 0, nullopt, targ);
+          return std_array_count_not(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_count_not(global, data, from, nullopt, targ);
+          return std_array_count_not(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_count_not(global, data, from, len, targ);
+          return std_array_count_not(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"exclude",
       ASTERIA_BINDING(
+        Value,
         "std.array.exclude", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -909,26 +918,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_exclude(global, data, 0, nullopt, targ);
+          return std_array_exclude(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_exclude(global, data, from, nullopt, targ);
+          return std_array_exclude(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_exclude(global, data, from, len, targ);
+          return std_array_exclude(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"exclude_not",
       ASTERIA_BINDING(
+        Value,
         "std.array.exclude_not", "data, [from, [length]], [target]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -941,26 +951,27 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_exclude_not(global, data, 0, nullopt, targ);
+          return std_array_exclude_not(global, data, 0, nullopt, targ);
 
         reader.load_state(0);
         reader.optional(from);
         reader.save_state(1);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_exclude_not(global, data, from, nullopt, targ);
+          return std_array_exclude_not(global, data, from, nullopt, targ);
 
         reader.load_state(1);
         reader.optional(len);
         reader.optional(targ);
         if(reader.end_overload())
-          return (Value) std_array_exclude_not(global, data, from, len, targ);
+          return std_array_exclude_not(global, data, from, len, targ);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"is_sorted",
       ASTERIA_BINDING(
+        Value,
         "std.array.is_sorted", "data, [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -971,13 +982,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_is_sorted(global, data, comp);
+          return std_array_is_sorted(global, data, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"binary_search",
       ASTERIA_BINDING(
+        Value,
         "std.array.binary_search", "data, [target], [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -990,13 +1002,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.optional(targ);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_binary_search(global, data, targ, comp);
+          return std_array_binary_search(global, data, targ, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"lower_bound",
       ASTERIA_BINDING(
+        Value,
         "std.array.lower_bound", "data, [target], [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1009,13 +1022,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.optional(targ);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_lower_bound(global, data, targ, comp);
+          return std_array_lower_bound(global, data, targ, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"upper_bound",
       ASTERIA_BINDING(
+        Value,
         "std.array.upper_bound", "data, [target], [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1028,13 +1042,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.optional(targ);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_upper_bound(global, data, targ, comp);
+          return std_array_upper_bound(global, data, targ, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"equal_range",
       ASTERIA_BINDING(
+        Value,
         "std.array.equal_range", "data, [target], [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1047,13 +1062,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.optional(targ);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_equal_range(global, data, targ, comp);
+          return std_array_equal_range(global, data, targ, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sort",
       ASTERIA_BINDING(
+        Value,
         "std.array.sort", "data, [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1064,13 +1080,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_sort(global, data, comp);
+          return std_array_sort(global, data, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"usort",
       ASTERIA_BINDING(
+        Value,
         "std.array.usort", "data, [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1081,13 +1098,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_usort(global, data, comp);
+          return std_array_usort(global, data, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"ksort",
       ASTERIA_BINDING(
+        Value,
         "std.array.ksort", "object, [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1098,13 +1116,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(object);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_ksort(global, object, comp);
+          return std_array_ksort(global, object, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"max_of",
       ASTERIA_BINDING(
+        Value,
         "std.array.max_of", "data, [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1115,13 +1134,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_max_of(global, data, comp);
+          return std_array_max_of(global, data, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"min_of",
       ASTERIA_BINDING(
+        Value,
         "std.array.min_of", "data, [comparator]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1132,13 +1152,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(comp);
         if(reader.end_overload())
-          return (Value) std_array_min_of(global, data, comp);
+          return std_array_min_of(global, data, comp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"reverse",
       ASTERIA_BINDING(
+        Value,
         "std.array.reverse", "data",
         Argument_Reader&& reader)
       {
@@ -1147,13 +1168,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (Value) std_array_reverse(data);
+          return std_array_reverse(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"generate",
       ASTERIA_BINDING(
+        Value,
         "std.array.generate", "generator, length",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1164,13 +1186,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(gen);
         reader.required(len);
         if(reader.end_overload())
-          return (Value) std_array_generate(global, gen, len);
+          return std_array_generate(global, gen, len);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"shuffle",
       ASTERIA_BINDING(
+        Value,
         "std.array.shuffle", "data, [seed]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1181,13 +1204,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.optional(seed);
         if(reader.end_overload())
-          return (Value) std_array_shuffle(global, data, seed);
+          return std_array_shuffle(global, data, seed);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rotate",
       ASTERIA_BINDING(
+        Value,
         "std.array.rotate", "data, shift",
         Argument_Reader&& reader)
       {
@@ -1198,13 +1222,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.required(data);
         reader.required(shift);
         if(reader.end_overload())
-          return (Value) std_array_rotate(data, shift);
+          return std_array_rotate(data, shift);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"copy_keys",
       ASTERIA_BINDING(
+        Value,
         "std.array.copy_keys", "source",
         Argument_Reader&& reader)
       {
@@ -1213,13 +1238,14 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(obj);
         if(reader.end_overload())
-          return (Value) std_array_copy_keys(obj);
+          return std_array_copy_keys(obj);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"copy_values",
       ASTERIA_BINDING(
+        Value,
         "std.array.copy_values", "source",
         Argument_Reader&& reader)
       {
@@ -1228,7 +1254,7 @@ create_bindings_array(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(obj);
         if(reader.end_overload())
-          return (Value) std_array_copy_values(obj);
+          return std_array_copy_values(obj);
 
         reader.throw_no_matching_function_call();
       });

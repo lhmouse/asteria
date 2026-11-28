@@ -949,6 +949,7 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
 
     result.insert_or_assign(&"abs",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.abs", "value",
         Argument_Reader&& reader)
       {
@@ -958,18 +959,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_abs(ival);
+          return std_numeric_abs(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_abs(fval);
+          return std_numeric_abs(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sign",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.sign", "value",
         Argument_Reader&& reader)
       {
@@ -979,18 +981,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_sign(ival);
+          return std_numeric_sign(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_sign(fval);
+          return std_numeric_sign(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"is_finite",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.is_finite", "value",
         Argument_Reader&& reader)
       {
@@ -1000,18 +1003,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_is_finite(ival);
+          return std_numeric_is_finite(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_is_finite(fval);
+          return std_numeric_is_finite(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"is_infinity",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.is_finite", "value",
         Argument_Reader&& reader)
       {
@@ -1021,18 +1025,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_is_infinity(ival);
+          return std_numeric_is_infinity(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_is_infinity(fval);
+          return std_numeric_is_infinity(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"is_nan",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.is_nan", "value",
         Argument_Reader&& reader)
       {
@@ -1042,18 +1047,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_is_nan(ival);
+          return std_numeric_is_nan(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_is_nan(fval);
+          return std_numeric_is_nan(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"max",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.max", "...",
         Argument_Reader&& reader)
       {
@@ -1061,13 +1067,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
 
         reader.start_overload();
         if(reader.end_overload(vals))
-          return (Value) std_numeric_max(vals);
+          return std_numeric_max(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"min",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.min", "...",
         Argument_Reader&& reader)
       {
@@ -1075,13 +1082,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
 
         reader.start_overload();
         if(reader.end_overload(vals))
-          return (Value) std_numeric_min(vals);
+          return std_numeric_min(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"clamp",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.clamp", "value, lower, upper",
         Argument_Reader&& reader)
       {
@@ -1092,13 +1100,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.optional(lower);
         reader.optional(upper);
         if(reader.end_overload())
-          return (Value) std_numeric_clamp(value, lower, upper);
+          return std_numeric_clamp(value, lower, upper);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"round",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.round", "value",
         Argument_Reader&& reader)
       {
@@ -1108,18 +1117,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_round(ival);
+          return std_numeric_round(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_round(fval);
+          return std_numeric_round(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"iround",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.iround", "value",
         Argument_Reader&& reader)
       {
@@ -1129,18 +1139,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_iround(ival);
+          return std_numeric_iround(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_iround(fval);
+          return std_numeric_iround(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"floor",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.floor", "value",
         Argument_Reader&& reader)
       {
@@ -1150,18 +1161,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_floor(ival);
+          return std_numeric_floor(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_floor(fval);
+          return std_numeric_floor(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"ifloor",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.floor", "value",
         Argument_Reader&& reader)
       {
@@ -1171,18 +1183,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_ifloor(ival);
+          return std_numeric_ifloor(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_ifloor(fval);
+          return std_numeric_ifloor(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"ceil",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.ceil", "value",
         Argument_Reader&& reader)
       {
@@ -1192,18 +1205,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_ceil(ival);
+          return std_numeric_ceil(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_ceil(fval);
+          return std_numeric_ceil(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"iceil",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.iceil", "value",
         Argument_Reader&& reader)
       {
@@ -1213,18 +1227,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_iceil(ival);
+          return std_numeric_iceil(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_iceil(fval);
+          return std_numeric_iceil(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"trunc",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.trunc", "value",
         Argument_Reader&& reader)
       {
@@ -1234,18 +1249,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_trunc(ival);
+          return std_numeric_trunc(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_trunc(fval);
+          return std_numeric_trunc(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"itrunc",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.itrunc", "value",
         Argument_Reader&& reader)
       {
@@ -1255,18 +1271,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ival);
         if(reader.end_overload())
-          return (Value) std_numeric_itrunc(ival);
+          return std_numeric_itrunc(ival);
 
         reader.start_overload();
         reader.required(fval);
         if(reader.end_overload())
-          return (Value) std_numeric_itrunc(fval);
+          return std_numeric_itrunc(fval);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"random",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.random", "[limit]",
         Global_Context& global, Argument_Reader&& reader)
       {
@@ -1275,13 +1292,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.optional(lim);
         if(reader.end_overload())
-          return (Value) std_numeric_random(global, lim);
+          return std_numeric_random(global, lim);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"remainder",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.remainder", "x, y",
         Argument_Reader&& reader)
       {
@@ -1291,13 +1309,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.required(x);
         reader.required(y);
         if(reader.end_overload())
-          return (Value) std_numeric_remainder(x, y);
+          return std_numeric_remainder(x, y);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"frexp",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.frexp", "x",
         Argument_Reader&& reader)
       {
@@ -1306,13 +1325,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_frexp(val);
+          return std_numeric_frexp(val);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"ldexp",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.ldexp", "frac, exp",
         Argument_Reader&& reader)
       {
@@ -1323,13 +1343,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.required(frac);
         reader.required(exp);
         if(reader.end_overload())
-          return (Value) std_numeric_ldexp(frac, exp);
+          return std_numeric_ldexp(frac, exp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rotl",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.rotl", "m, x, n",
         Argument_Reader&& reader)
       {
@@ -1342,13 +1363,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.required(x);
         reader.required(sh);
         if(reader.end_overload())
-          return (Value) std_numeric_rotl(m, x, sh);
+          return std_numeric_rotl(m, x, sh);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"rotr",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.rotr", "m, x, n",
         Argument_Reader&& reader)
       {
@@ -1361,13 +1383,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.required(x);
         reader.required(sh);
         if(reader.end_overload())
-          return (Value) std_numeric_rotr(m, x, sh);
+          return std_numeric_rotr(m, x, sh);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"format",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.format", "value, [base, [ebase]]",
         Argument_Reader&& reader)
       {
@@ -1381,20 +1404,21 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.optional(base);
         reader.optional(ebase);
         if(reader.end_overload())
-          return (Value) std_numeric_format(ival, base, ebase);
+          return std_numeric_format(ival, base, ebase);
 
         reader.start_overload();
         reader.required(fval);
         reader.optional(base);
         reader.optional(ebase);
         if(reader.end_overload())
-          return (Value) std_numeric_format(fval, base, ebase);
+          return std_numeric_format(fval, base, ebase);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"parse",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.parse", "text",
         Argument_Reader&& reader)
       {
@@ -1403,13 +1427,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_parse(text);
+          return std_numeric_parse(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i8",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i8", "values",
         Argument_Reader&& reader)
       {
@@ -1419,18 +1444,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i8(val);
+          return std_numeric_pack_i8(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i8(vals);
+          return std_numeric_pack_i8(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i8",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i8", "text",
         Argument_Reader&& reader)
       {
@@ -1439,13 +1465,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i8(text);
+          return std_numeric_unpack_i8(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i16be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i16be", "values",
         Argument_Reader&& reader)
       {
@@ -1455,18 +1482,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i16be(val);
+          return std_numeric_pack_i16be(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i16be(vals);
+          return std_numeric_pack_i16be(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i16be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i16be", "text",
         Argument_Reader&& reader)
       {
@@ -1475,13 +1503,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i16be(text);
+          return std_numeric_unpack_i16be(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i16le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i16le", "values",
         Argument_Reader&& reader)
       {
@@ -1491,18 +1520,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i16le(val);
+          return std_numeric_pack_i16le(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i16le(vals);
+          return std_numeric_pack_i16le(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i16le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i16le", "text",
         Argument_Reader&& reader)
       {
@@ -1511,13 +1541,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i16le(text);
+          return std_numeric_unpack_i16le(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i32be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i32be", "values",
         Argument_Reader&& reader)
       {
@@ -1527,18 +1558,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i32be(val);
+          return std_numeric_pack_i32be(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i32be(vals);
+          return std_numeric_pack_i32be(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i32be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i32be", "text",
         Argument_Reader&& reader)
       {
@@ -1547,13 +1579,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i32be(text);
+          return std_numeric_unpack_i32be(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i32le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i32le", "values",
         Argument_Reader&& reader)
       {
@@ -1563,18 +1596,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i32le(val);
+          return std_numeric_pack_i32le(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i32le(vals);
+          return std_numeric_pack_i32le(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i32le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i32le", "text",
         Argument_Reader&& reader)
       {
@@ -1583,13 +1617,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i32le(text);
+          return std_numeric_unpack_i32le(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i64be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i64be", "values",
         Argument_Reader&& reader)
       {
@@ -1599,18 +1634,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i64be(val);
+          return std_numeric_pack_i64be(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i64be(vals);
+          return std_numeric_pack_i64be(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i64be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i64be", "text",
         Argument_Reader&& reader)
       {
@@ -1619,13 +1655,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i64be(text);
+          return std_numeric_unpack_i64be(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_i64le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_i64le", "values",
         Argument_Reader&& reader)
       {
@@ -1635,18 +1672,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i64le(val);
+          return std_numeric_pack_i64le(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_i64le(vals);
+          return std_numeric_pack_i64le(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_i64le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_i64le", "text",
         Argument_Reader&& reader)
       {
@@ -1655,13 +1693,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_i64le(text);
+          return std_numeric_unpack_i64le(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_f32be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_f32be", "values",
         Argument_Reader&& reader)
       {
@@ -1671,18 +1710,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f32be(val);
+          return std_numeric_pack_f32be(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f32be(vals);
+          return std_numeric_pack_f32be(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_f32be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_f32be", "text",
         Argument_Reader&& reader)
       {
@@ -1691,13 +1731,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_f32be(text);
+          return std_numeric_unpack_f32be(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_f32le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_f32le", "values",
         Argument_Reader&& reader)
       {
@@ -1707,18 +1748,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f32le(val);
+          return std_numeric_pack_f32le(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f32le(vals);
+          return std_numeric_pack_f32le(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_f32le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_f32le", "text",
         Argument_Reader&& reader)
       {
@@ -1727,13 +1769,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_f32le(text);
+          return std_numeric_unpack_f32le(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_f64be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_f64be", "values",
         Argument_Reader&& reader)
       {
@@ -1743,18 +1786,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f64be(val);
+          return std_numeric_pack_f64be(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f64be(vals);
+          return std_numeric_pack_f64be(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_f64be",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_f64be", "text",
         Argument_Reader&& reader)
       {
@@ -1763,13 +1807,14 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_f64be(text);
+          return std_numeric_unpack_f64be(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pack_f64le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.pack_f64le", "values",
         Argument_Reader&& reader)
       {
@@ -1779,18 +1824,19 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(val);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f64le(val);
+          return std_numeric_pack_f64le(val);
 
         reader.start_overload();
         reader.required(vals);
         if(reader.end_overload())
-          return (Value) std_numeric_pack_f64le(vals);
+          return std_numeric_pack_f64le(vals);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"unpack_f64le",
       ASTERIA_BINDING(
+        Value,
         "std.numeric.unpack_f64le", "text",
         Argument_Reader&& reader)
       {
@@ -1799,7 +1845,7 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_numeric_unpack_f64le(text);
+          return std_numeric_unpack_f64le(text);
 
         reader.throw_no_matching_function_call();
       });

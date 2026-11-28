@@ -70,7 +70,7 @@ int main()
       numg.cast_D(val, -HUGE_VAL, +HUGE_VAL);
       uint64_t bits;
       ::std::memcpy(&bits, &val, sizeof(double));
-      int err = (int) (bits - r.expected);
+      int err = static_cast<int>(bits - r.expected);
 
       ::printf("--------------->   got: %.17g (%+d ULP)\n\n", val, err);
       ASTERIA_TEST_CHECK(::std::abs(err) <= 1);

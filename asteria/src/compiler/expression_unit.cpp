@@ -117,7 +117,7 @@ generate_code(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
             if(qref) {
               // A reference declared later has been found.
               // Record the context depth for later lookups.
-              AIR_Node::S_push_local_reference xnode = { altr.sloc, (uint16_t) depth, altr.name };
+              AIR_Node::S_push_local_reference xnode = { altr.sloc, static_cast<uint16_t>(depth), altr.name };
               code.emplace_back(move(xnode));
               return;
             }
@@ -234,7 +234,7 @@ generate_code(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
             for(const auto& unit : arg.units)
               unit.generate_code(code, opts, global, ctx, ptc_aware_none);
 
-          AIR_Node::S_function_call xnode = { altr.sloc, (uint32_t) altr.args.size(), rptc };
+          AIR_Node::S_function_call xnode = { altr.sloc, static_cast<uint32_t>(altr.args.size()), rptc };
           code.emplace_back(move(xnode));
           return;
         }
@@ -274,7 +274,7 @@ generate_code(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
                 return;
               }
 
-              if(qrhs->is_integer() && ((int32_t) qrhs->as_integer() == qrhs->as_integer())
+              if(qrhs->is_integer() && (static_cast<int32_t>(qrhs->as_integer()) == qrhs->as_integer())
                  && is_any_of(altr.xop,
                        { xop_assign, xop_index, xop_cmp_eq, xop_cmp_ne, xop_cmp_un, xop_cmp_lt,
                          xop_cmp_gt, xop_cmp_lte, xop_cmp_gte, xop_cmp_3way, xop_add, xop_sub,
@@ -283,7 +283,7 @@ generate_code(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
                          xop_sla, xop_sra })) {
                 // Fold this constant.
                 AIR_Node::S_apply_operator_bi32 xnode = { altr.sloc, altr.xop, altr.assign,
-                                                          (int32_t) qrhs->as_integer() };
+                                                          static_cast<int32_t>(qrhs->as_integer()) };
                 code.mut_back() = move(xnode);
                 return;
               }
@@ -361,7 +361,7 @@ generate_code(cow_vector<AIR_Node>& code, const Compiler_Options& opts,
             for(const auto& unit : arg.units)
               unit.generate_code(code, opts, global, ctx, ptc_aware_none);
 
-          AIR_Node::S_import_call xnode = { opts, altr.sloc, (uint32_t) altr.args.size() };
+          AIR_Node::S_import_call xnode = { opts, altr.sloc, static_cast<uint32_t>(altr.args.size()) };
           code.emplace_back(move(xnode));
           return;
         }

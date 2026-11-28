@@ -417,7 +417,10 @@ class cow_hashmap
     // N.B. The return type differs from `std::unordered_map`.
     double
     load_factor() const noexcept
-      { return (double) this->ssize() / (double)(difference_type) this->bucket_count();  }
+      {
+        return static_cast<double>(this->ssize())
+               / static_cast<double>(static_cast<difference_type>(this->bucket_count()));
+      }
 
     // N.B. The return type differs from `std::unordered_map`.
     double

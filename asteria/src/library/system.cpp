@@ -109,9 +109,9 @@ std_system_random_uuid(Global_Context& global)
 
     auto y = [](uint32_t word, unsigned index)
       {
-        int value = (int) (word >> index * 4) & 0x0F;
+        int value = static_cast<int>(word >> index * 4) & 0x0F;
         int shift_to_digit = 0x30 - (((9 - value) & -0x2700) >> 8);
-        return (char) (value + shift_to_digit);
+        return static_cast<char>(value + shift_to_digit);
       };
 
     // `xxxxxxxx-xxxx-4xxx-Vxxx-xxxxxxxxxxxx`
@@ -459,9 +459,9 @@ std_system_sleep(V_real duration)
       ts.tv_nsec = 0;
     }
     else if(secs > 0) {
-      secs += 0.000000000999;
-      ts.tv_sec = (time_t) secs;
-      ts.tv_nsec = (long) ((secs - (double) ts.tv_sec) * 1000000000);
+      secs += 0.999e-9;
+      ts.tv_sec = static_cast<time_t>(secs);
+      ts.tv_nsec = static_cast<long>((secs - static_cast<double>(ts.tv_sec)) * 1.0e9);
     }
     else {
       ts.tv_sec = 0;
@@ -472,7 +472,8 @@ std_system_sleep(V_real duration)
       return 0;
 
     // Return the remaining time.
-    return (double) rem.tv_sec * 1000 + (double) rem.tv_nsec * 0.000001;
+    return static_cast<double>(rem.tv_sec) * 1.0e3
+           + static_cast<double>(rem.tv_nsec) * 1.0e-6;
   }
 
 V_object
@@ -1094,18 +1095,20 @@ create_bindings_system(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"get_working_directory",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_working_directory", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_working_directory();
+          return std_system_get_working_directory();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_environment_variable",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_environment_variable", "name",
         Argument_Reader&& reader)
       {
@@ -1114,97 +1117,105 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(name);
         if(reader.end_overload())
-          return (Value) std_system_get_environment_variable(name);
+          return std_system_get_environment_variable(name);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_environment_variables",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_environment_variables", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_environment_variables();
+          return std_system_get_environment_variables();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_properties",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_properties", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_properties();
+          return std_system_get_properties();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"random_uuid",
       ASTERIA_BINDING(
+        Value,
         "std.system.random_uuid", "",
         Global_Context& global, Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_random_uuid(global);
+          return std_system_random_uuid(global);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_pid",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_pid", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_pid();
+          return std_system_get_pid();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_ppid",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_ppid", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_ppid();
+          return std_system_get_ppid();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_uid",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_uid", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_uid();
+          return std_system_get_uid();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"get_euid",
       ASTERIA_BINDING(
+        Value,
         "std.system.get_euid", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_system_get_euid();
+          return std_system_get_euid();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"call",
       ASTERIA_BINDING(
+        Value,
         "std.system.call", "cmd, [argv, [envp]]",
         Argument_Reader&& reader)
       {
@@ -1216,13 +1227,14 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.optional(argv);
         reader.optional(envp);
         if(reader.end_overload())
-          return (Value) std_system_call(cmd, argv, envp);
+          return std_system_call(cmd, argv, envp);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"pipe",
       ASTERIA_BINDING(
+        Value,
         "std.system.pipe", "cmd, [argv, [envp]], [input]",
         Argument_Reader&& reader)
       {
@@ -1235,38 +1247,40 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.save_state(0);
         reader.optional(input);
         if(reader.end_overload())
-          return (Value) std_system_pipe(cmd, nullopt, nullopt, input);
+          return std_system_pipe(cmd, nullopt, nullopt, input);
 
         reader.load_state(0);
         reader.optional(argv);
         reader.save_state(1);
         reader.optional(input);
         if(reader.end_overload())
-          return (Value) std_system_pipe(cmd, argv, nullopt, input);
+          return std_system_pipe(cmd, argv, nullopt, input);
 
         reader.load_state(1);
         reader.optional(envp);
         reader.optional(input);
         if(reader.end_overload())
-          return (Value) std_system_pipe(cmd, argv, envp, input);
+          return std_system_pipe(cmd, argv, envp, input);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"daemonize",
       ASTERIA_BINDING(
+        void,
         "std.system.daemonize", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_system_daemonize();
+          return std_system_daemonize();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"sleep",
       ASTERIA_BINDING(
+        Value,
         "std.system.sleep", "duration",
         Argument_Reader&& reader)
       {
@@ -1275,13 +1289,14 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(duration);
         if(reader.end_overload())
-          return (Value) std_system_sleep(duration);
+          return std_system_sleep(duration);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"load_conf",
       ASTERIA_BINDING(
+        Value,
         "std.system.load_conf", "path",
         Argument_Reader&& reader)
       {
@@ -1290,7 +1305,7 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_system_load_conf(path);
+          return std_system_load_conf(path);
 
         reader.throw_no_matching_function_call();
       });

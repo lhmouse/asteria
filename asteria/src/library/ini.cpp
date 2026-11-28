@@ -249,6 +249,7 @@ create_bindings_ini(V_object& result, API_Version version)
   {
     result.insert_or_assign(&"format",
       ASTERIA_BINDING(
+        Value,
         "std.ini.format", "object",
         Argument_Reader&& reader)
       {
@@ -257,7 +258,7 @@ create_bindings_ini(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(object);
         if(reader.end_overload())
-          return (Value) std_ini_format(object);
+          return std_ini_format(object);
 
         reader.throw_no_matching_function_call();
       });
@@ -265,6 +266,7 @@ create_bindings_ini(V_object& result, API_Version version)
     if(version >= api_version_0002_0000)
       result.insert_or_assign(&"format_to_file",
         ASTERIA_BINDING(
+          void,
           "std.ini.format_to_file", "path, object",
           Argument_Reader&& reader)
         {
@@ -275,13 +277,14 @@ create_bindings_ini(V_object& result, API_Version version)
           reader.required(path);
           reader.required(object);
           if(reader.end_overload())
-            return (void) std_ini_format_to_file(path, object);
+            return std_ini_format_to_file(path, object);
 
           reader.throw_no_matching_function_call();
         });
 
     result.insert_or_assign(&"parse",
       ASTERIA_BINDING(
+        Value,
         "std.ini.parse", "text",
         Argument_Reader&& reader)
       {
@@ -290,13 +293,14 @@ create_bindings_ini(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_ini_parse(text);
+          return std_ini_parse(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"parse_file",
       ASTERIA_BINDING(
+        Value,
         "std.ini.parse_file", "path",
         Argument_Reader&& reader)
       {
@@ -305,7 +309,7 @@ create_bindings_ini(V_object& result, API_Version version)
         reader.start_overload();
         reader.required(path);
         if(reader.end_overload())
-          return (Value) std_ini_parse_file(path);
+          return std_ini_parse_file(path);
 
         reader.throw_no_matching_function_call();
       });

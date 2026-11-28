@@ -50,10 +50,10 @@ int main()
       numg.cast_F(result, -HUGE_VALF, HUGE_VALF);
 
       ::printf("  value  = %a, ovfl = %d, udfl = %d, inxct = %d\n",
-                  (double) r.value, r.overflowed, r.underflowed, r.inexact);
+                  static_cast<double>(r.value), r.overflowed, r.underflowed, r.inexact);
 
       ::printf("  result = %a, ovfl = %d, udfl = %d, inxct = %d\n",
-                  (double) result, numg.overflowed(), numg.underflowed(), numg.inexact());
+                  static_cast<double>(result), numg.overflowed(), numg.underflowed(), numg.inexact());
 
       ASTERIA_TEST_CHECK(::memcmp(&result, &r.value, sizeof(float)) == 0);
       ASTERIA_TEST_CHECK(numg.overflowed() == r.overflowed);

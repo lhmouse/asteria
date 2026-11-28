@@ -84,7 +84,7 @@ do_write_utf8_common(const IOF_Sentry& sentry, const cow_string& text)
             text, off);
 
       // Insert it into the output stream.
-      if(::fputwc((wchar_t)cp, sentry) == WEOF)
+      if(::fputwc(static_cast<wchar_t>(cp), sentry) == WEOF)
         ASTERIA_THROW((
             "Error writing standard output",
             "[`fputwc()` failed: ${errno:full}]"));
@@ -106,7 +106,7 @@ do_format_write_utf8_common(const IOF_Sentry& sentry, const V_string& templ,
     for(const auto& val : values)
       insts.push_back({
         [](tinyfmt& fmt, const void* ptr) {
-          const Value& arg = *(const Value*) ptr;
+          const Value& arg = *static_cast<const Value*>(ptr);
           if(arg.is_string())
             fmt << arg.as_string();
           else
@@ -137,7 +137,7 @@ std_io_getc()
     if(wch == WEOF)
       return nullopt;
 
-    return (int64_t)(uint32_t) wch;
+    return static_cast<int64_t>(static_cast<uint32_t>(wch));
   }
 
 optV_string
@@ -157,7 +157,7 @@ std_io_getln()
       if((wch == L'\n') || (wch == WEOF))
         break;
 
-      if(!utf8_encode(u8str, (char32_t) wch))
+      if(!utf8_encode(u8str, static_cast<char32_t>(wch)))
         ASTERIA_THROW((
             "Invalid Unicode character from standard input (value `$1`)"),
             wch);
@@ -181,12 +181,12 @@ std_io_putc(V_integer value)
           "Invalid Unicode character (value `$1`)"),
           value);
 
-    if(!utf8_encode(u8ptr, (char32_t) value))
+    if(!utf8_encode(u8ptr, static_cast<char32_t>(value)))
       ASTERIA_THROW((
           "Invalid Unicode character (value `$1`)"),
           value);
 
-    if(::fputwc((wchar_t) value, sentry) == WEOF)
+    if(::fputwc(static_cast<wchar_t>(value), sentry) == WEOF)
       ASTERIA_THROW((
           "Error writing standard output",
           "[`fputwc()` failed: ${errno:full}]"));
@@ -201,7 +201,7 @@ std_io_putc(V_string value)
     const IOF_Sentry sentry(stdout, iof_mode_output_wide);
 
     ncps = do_write_utf8_common(sentry, value);
-    return (int64_t) ncps;
+    return static_cast<int64_t>(ncps);
   }
 
 V_integer
@@ -217,7 +217,7 @@ std_io_putln(V_string value)
           "Error writing standard output",
           "[`fputwc()` failed: ${errno:full}]"));
 
-    return (int64_t) ncps + 1;
+    return static_cast<int64_t>(ncps) + 1;
   }
 
 V_integer
@@ -227,7 +227,7 @@ std_io_putf(V_string templ, cow_vector<Value> values)
     const IOF_Sentry sentry(stdout, iof_mode_output_wide);
 
     ncps = do_format_write_utf8_common(sentry, templ, values);
-    return (int64_t) ncps;
+    return static_cast<int64_t>(ncps);
   }
 
 V_integer
@@ -243,7 +243,7 @@ std_io_putfln(V_string templ, cow_vector<Value> values)
           "Error writing standard output",
           "[`fputwc()` failed: ${errno:full}]"));
 
-    return (int64_t) ncps + 1;
+    return static_cast<int64_t>(ncps) + 1;
   }
 
 optV_string
@@ -268,7 +268,7 @@ std_io_read(optV_integer limit)
             "[`fread()` failed: ${errno:full}]"));
 
       if(nread != nbatch) {
-        data.erase(batch_pos + (ptrdiff_t) nread, data.end());
+        data.erase(batch_pos + static_cast<ptrdiff_t>(nread), data.end());
         break;
       }
     }
@@ -304,30 +304,33 @@ create_bindings_io(V_object& result, API_Version /*version*/)
   {
     result.insert_or_assign(&"getc",
       ASTERIA_BINDING(
+        Value,
         "std.io.getc", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_io_getc();
+          return std_io_getc();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"getln",
       ASTERIA_BINDING(
+        Value,
         "std.io.getln", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (Value) std_io_getln();
+          return std_io_getln();
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"putc",
       ASTERIA_BINDING(
+        Value,
         "std.io.putc", "value",
         Argument_Reader&& reader)
       {
@@ -337,18 +340,19 @@ create_bindings_io(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(ch);
         if(reader.end_overload())
-          return (Value) std_io_putc(ch);
+          return std_io_putc(ch);
 
         reader.start_overload();
         reader.required(str);
         if(reader.end_overload())
-          return (Value) std_io_putc(str);
+          return std_io_putc(str);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"putln",
       ASTERIA_BINDING(
+        Value,
         "std.io.putln", "text",
         Argument_Reader&& reader)
       {
@@ -357,13 +361,14 @@ create_bindings_io(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(text);
         if(reader.end_overload())
-          return (Value) std_io_putln(text);
+          return std_io_putln(text);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"putf",
       ASTERIA_BINDING(
+        Value,
         "std.io.putf", "templ, ...",
         Argument_Reader&& reader)
       {
@@ -373,13 +378,14 @@ create_bindings_io(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(templ);
         if(reader.end_overload(values))
-          return (Value) std_io_putf(templ, values);
+          return std_io_putf(templ, values);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"putfln",
       ASTERIA_BINDING(
+        Value,
         "std.io.putfln", "templ, ...",
         Argument_Reader&& reader)
       {
@@ -389,13 +395,14 @@ create_bindings_io(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(templ);
         if(reader.end_overload(values))
-          return (Value) std_io_putfln(templ, values);
+          return std_io_putfln(templ, values);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"read",
       ASTERIA_BINDING(
+        Value,
         "std.io.read", "[limit]",
         Argument_Reader&& reader)
       {
@@ -404,13 +411,14 @@ create_bindings_io(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.optional(limit);
         if(reader.end_overload())
-          return (Value) std_io_read(limit);
+          return std_io_read(limit);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"write",
       ASTERIA_BINDING(
+        void,
         "std.io.write", "data",
         Argument_Reader&& reader)
       {
@@ -419,19 +427,20 @@ create_bindings_io(V_object& result, API_Version /*version*/)
         reader.start_overload();
         reader.required(data);
         if(reader.end_overload())
-          return (void) std_io_write(data);
+          return std_io_write(data);
 
         reader.throw_no_matching_function_call();
       });
 
     result.insert_or_assign(&"flush",
       ASTERIA_BINDING(
+        void,
         "std.io.flush", "",
         Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return (void) std_io_flush();
+          return std_io_flush();
 
         reader.throw_no_matching_function_call();
       });
