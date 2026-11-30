@@ -58,8 +58,7 @@ class basic_tinyfmt
     // Flushes a stream, like `fflush()`.
     virtual
     basic_tinyfmt&
-    flush()
-      = 0;
+    flush() = 0;
 
     // Gets the current stream pointer.
     // If the stream is non-seekable, `-1` shall be returned.
@@ -71,8 +70,7 @@ class basic_tinyfmt
     // If an exception is thrown, the stream is left in an unspecified state.
     virtual
     basic_tinyfmt&
-    seek(int64_t off, seek_dir dir)
-      = 0;
+    seek(int64_t off, seek_dir dir) = 0;
 
     // Reads some characters from the stream.
     // Upon success, the number of characters that have been read successfully
@@ -81,8 +79,7 @@ class basic_tinyfmt
     // state.
     virtual
     size_t
-    getn(char_type* s, size_t n)
-      = 0;
+    getn(char_type* s, size_t n) = 0;
 
     // Reads a single character from the stream.
     // Upon success, the character that has been read shall be zero-extended to
@@ -91,8 +88,7 @@ class basic_tinyfmt
     // state.
     virtual
     int
-    getc()
-      = 0;
+    getc() = 0;
 
     // Puts some characters into the stream.
     // This function shall return only after all characters have been written
@@ -100,8 +96,7 @@ class basic_tinyfmt
     // unspecified state.
     virtual
     basic_tinyfmt&
-    putn(const char_type* s, size_t n)
-      = 0;
+    putn(const char_type* s, size_t n) = 0;
 
     // Puts a single character into the stream.
     // This function shall return only after the character has been written
@@ -109,8 +104,7 @@ class basic_tinyfmt
     // unspecified state.
     virtual
     basic_tinyfmt&
-    putc(char_type c)
-      = 0;
+    putc(char_type c) = 0;
 
     // Puts an ASCII string.
     basic_tinyfmt&
