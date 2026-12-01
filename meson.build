@@ -17,7 +17,7 @@ project('asteria',
         version: '2.0.alpha',
         license: 'BSD-3-Clause',
         default_options: [ 'cpp_std=c++17', 'warning_level=2' ],
-        meson_version: '>= 1.3.0')
+        meson_version: '>= 1.10.0')
 
 #===========================================================
 # List of files
@@ -216,6 +216,9 @@ install_headers(asteria_include, preserve_path: true)
 #===========================================================
 
 libasteria = library('asteria',
+      build_subdir: 'lib',
+      implicit_include_directories: false,
+      include_directories: include_directories('.'),
       cpp_pch: 'asteria/src/xprecompiled.hpp',
       sources: [ version_h, asteria_src ],
       dependencies: [ dep_zlib, dep_pcre2, dep_openssl, dep_iconv ],
@@ -233,18 +236,25 @@ import('pkgconfig').generate(libasteria,
 #===========================================================
 
 executable('asteria',
-           cpp_pch: 'asteria/src/xprecompiled.hpp',
-           sources: [ repl_src ],
-           dependencies: [ dep_libedit ],
-           link_with: libasteria,
-           install: true)
+      build_subdir: 'bin',
+      implicit_include_directories: false,
+      include_directories: include_directories('.'),
+      cpp_pch: 'asteria/src/xprecompiled.hpp',
+      sources: [ repl_src ],
+      dependencies: [ dep_libedit ],
+      link_with: libasteria,
+      install: true)
 
 #===========================================================
 # Rules for tests
 #===========================================================
 
 foreach src : test_src
-  test_exe = executable(src.underscorify(), src,
+  test_exe = executable(src.underscorify(),
+                        build_subdir: 'bin',
+                        implicit_include_directories: false,
+                        include_directories: include_directories('.'),
+                        sources: [ src ],
                         link_with: libasteria,
                         build_by_default: false,
                         install: false)
