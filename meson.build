@@ -236,14 +236,14 @@ import('pkgconfig').generate(libasteria,
 #===========================================================
 
 executable('asteria',
-      build_subdir: 'bin',
-      implicit_include_directories: false,
-      include_directories: include_directories('.'),
-      cpp_pch: 'asteria/src/xprecompiled.hpp',
-      sources: [ repl_src ],
-      dependencies: [ dep_libedit ],
-      link_with: libasteria,
-      install: true)
+           build_subdir: 'bin',
+           implicit_include_directories: false,
+           include_directories: include_directories('.'),
+           cpp_pch: 'asteria/src/xprecompiled.hpp',
+           sources: [ repl_src ],
+           dependencies: [ dep_libedit ],
+           link_with: libasteria,
+           install: true)
 
 #===========================================================
 # Rules for tests
