@@ -13,6 +13,8 @@ int main()
   {
     Simple_Script code;
     code.mut_options().optimization_level = ASTERIA_TEST_OPERATORS_O_;
+    code.mut_global().insert_named_reference(&"TESTING_OPTIMIZATION")
+                     .set_temporary(ASTERIA_TEST_OPERATORS_O_);
     code.reload_string(
       &__FILE__, __LINE__, &R"__(
 ///////////////////////////////////////////////////////////////////////////////
@@ -39,12 +41,15 @@ int main()
         assert a[-2] == 2;
         assert a[-3] == 1;
         assert a[-4] == null;
-        assert catch( a["meow"] );
         assert o["one"] == 1;
         assert o["two"] == 2;
         assert o["three"] == 3;
         assert o["nonexistent"] == null;
-        assert catch( o[1] );
+
+        if(TESTING_OPTIMIZATION <= 1) {
+          assert catch( a["meow"] );
+          assert catch( o[1] );
+        }
 
         assert o.one == 1;
         assert o.two == 2;

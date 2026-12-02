@@ -66,14 +66,6 @@ do_solidify_nodes(AVM_Rod& rod, const cow_vector<AIR_Node>& code)
     rod.finalize();
   }
 
-template<typename xSubscript>
-void
-do_push_subscript_and_check(Reference& ref, xSubscript&& xsub)
-  {
-    ref.push_subscript(forward<xSubscript>(xsub));
-    ref.dereference_readonly();
-  }
-
 template<typename xSparam>
 void
 do_sparam_ctor(AVM_Rod::Header* head, void* arg)
@@ -1309,7 +1301,7 @@ solidify(AVM_Rod& rod) const
                       // Set the mapped reference.
                       mapped_ref->pop_subscript();
                       Subscript::S_array_index xsub = { index };
-                      do_push_subscript_and_check(*mapped_ref, move(xsub));
+                      mapped_ref->push_subscript(move(xsub));
                       ++ index;
 
                       // Execute the loop body.
@@ -1348,7 +1340,7 @@ solidify(AVM_Rod& rod) const
                       // Set the mapped reference.
                       mapped_ref->pop_subscript();
                       Subscript::S_object_key xsub = { cur_it->first };
-                      do_push_subscript_and_check(*mapped_ref, move(xsub));
+                      mapped_ref->push_subscript(move(xsub));
                       ++ cur_it;
 
                       // Execute the loop body.
@@ -2214,7 +2206,7 @@ solidify(AVM_Rod& rod) const
 
                     // array [^] ; `assign` ignored
                     Subscript::S_array_head xsub = { };
-                    do_push_subscript_and_check(top, move(xsub));
+                    top.push_subscript(move(xsub));
                   }
 
                 // Uparam
@@ -2236,7 +2228,7 @@ solidify(AVM_Rod& rod) const
 
                     // array [$] ; `assign` ignored
                     Subscript::S_array_tail xsub = { };
-                    do_push_subscript_and_check(top, move(xsub));
+                    top.push_subscript(move(xsub));
                   }
 
                 // Uparam
@@ -2259,7 +2251,7 @@ solidify(AVM_Rod& rod) const
 
                     // array [?] ; `assign` ignored
                     Subscript::S_array_random xsub = { prng->bump() };
-                    do_push_subscript_and_check(top, move(xsub));
+                    top.push_subscript(move(xsub));
                   }
 
                 // Uparam
@@ -2326,11 +2318,11 @@ solidify(AVM_Rod& rod) const
 
                     if(rhs.is_integer()) {
                       Subscript::S_array_index xsub = { rhs.as_integer() };
-                      do_push_subscript_and_check(top, move(xsub));
+                      top.push_subscript(move(xsub));
                     }
                     else if(rhs.is_string()) {
                       Subscript::S_object_key xsub = { move(rhs.open_string()) };
-                      do_push_subscript_and_check(top, move(xsub));
+                      top.push_subscript(move(xsub));
                     }
                     else
                       throw Runtime_Error(xtc_format,
@@ -4883,7 +4875,7 @@ solidify(AVM_Rod& rod) const
 
                 // Push a subscript.
                 Subscript::S_object_key xsub = { sp.key };
-                do_push_subscript_and_check(ctx.stack().mut_top(), move(xsub));
+                ctx.stack().mut_top().push_subscript(move(xsub));
               }
 
             // Uparam
@@ -4974,7 +4966,7 @@ solidify(AVM_Rod& rod) const
                     Reference& top = ctx.stack().mut_top();
 
                     Subscript::S_array_index xsub = { irhs };
-                    do_push_subscript_and_check(top, move(xsub));
+                    top.push_subscript(move(xsub));
                   }
 
                 // Uparam

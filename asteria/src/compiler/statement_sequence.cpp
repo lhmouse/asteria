@@ -2333,6 +2333,12 @@ do_accept_postfix_operator(cow_vector<Expression_Unit>& units, Token_Stream& tst
       tstrm.shift();
       Expression_Unit::S_operator_rpn xunit = { sloc, qconf->xop, true };
       units.emplace_back(move(xunit));
+
+      if(is_any_of(qconf->xop, { xop_head, xop_tail, xop_random })) {
+        // Ensure these are dereferenceable.
+        Expression_Unit::S_check_argument xchk = { sloc, true };
+        units.emplace_back(move(xchk));
+      }
       return true;
     }
     return false;
@@ -2406,6 +2412,9 @@ do_accept_postfix_subscript(cow_vector<Expression_Unit>& units, Token_Stream& ts
 
     Expression_Unit::S_operator_rpn xunit = { sloc, xop_index, false };
     units.emplace_back(move(xunit));
+
+    Expression_Unit::S_check_argument xchk = { sloc, true };
+    units.emplace_back(move(xchk));
     return true;
   }
 
@@ -2429,6 +2438,9 @@ do_accept_postfix_member_access(cow_vector<Expression_Unit>& units, Token_Stream
 
     Expression_Unit::S_operator_rpn xunit = { sloc, xop_index, false };
     units.emplace_back(move(xunit));
+
+    Expression_Unit::S_check_argument xchk = { sloc, true };
+    units.emplace_back(move(xchk));
     return true;
   }
 
