@@ -18,7 +18,8 @@ class AIR_Optimizer
     explicit constexpr AIR_Optimizer(const Compiler_Options& opts) noexcept
       :
         m_opts(opts)
-      { }
+      {
+      }
 
   public:
     AIR_Optimizer(const AIR_Optimizer&) = delete;

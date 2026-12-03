@@ -42,12 +42,14 @@ class Reference
     Reference() noexcept
       :
         m_stor(St_bad())
-      { }
+      {
+      }
 
     Reference(const Reference& other) noexcept
       :
         m_stor(other.m_stor)
-      { }
+      {
+      }
 
     Reference&
     operator=(const Reference& other) & noexcept
@@ -59,7 +61,8 @@ class Reference
     Reference(Reference&& other) noexcept
       :
         m_bytes(exchange(other.m_bytes))  // HACK
-      { }
+      {
+      }
 
     Reference&
     operator=(Reference&& other) & noexcept

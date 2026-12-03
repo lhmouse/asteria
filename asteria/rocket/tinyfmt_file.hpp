@@ -40,12 +40,14 @@ class basic_tinyfmt_file
     explicit basic_tinyfmt_file(file_type&& file) noexcept
       :
         m_file(move(file))
-      { }
+      {
+      }
 
     explicit basic_tinyfmt_file(handle_type fp) noexcept
       :
         m_file(fp)
-      { }
+      {
+      }
 
     basic_tinyfmt_file(const char* path, open_mode mode)
       {
@@ -60,7 +62,8 @@ class basic_tinyfmt_file
         m_file(move(other.m_file)),
         m_mbst_g(noadl::exchange(other.m_mbst_g)),
         m_mbst_p(noadl::exchange(other.m_mbst_p))
-      { }
+      {
+      }
 
     basic_tinyfmt_file&
     operator=(basic_tinyfmt_file&& other) &

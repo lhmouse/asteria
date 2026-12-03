@@ -25,7 +25,8 @@ class Variadic_Arguer
           const cow_vector<Reference>& xvargs)
       :
         m_sloc(xfunc.sloc()), m_func(xfunc.func()), m_vargs(xvargs)
-      { }
+      {
+      }
 
   public:
     const Source_Location&

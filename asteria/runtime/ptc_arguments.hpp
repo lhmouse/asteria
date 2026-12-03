@@ -34,7 +34,8 @@ class PTC_Arguments
       :
         m_sloc(sloc), m_ptc(ptc), m_target(target),
         m_self(move(self)), m_stack(move(stack))
-      { }
+      {
+      }
 
   public:
     PTC_Arguments(const PTC_Arguments&) = delete;

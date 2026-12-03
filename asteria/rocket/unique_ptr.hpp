@@ -39,23 +39,27 @@ class unique_ptr
           noexcept(is_nothrow_constructible<deleter_type>::value)
       :
         m_sth()
-      { }
+      {
+      }
 
     explicit constexpr unique_ptr(const deleter_type& del) noexcept
       :
         m_sth(nullptr, del)
-      { }
+      {
+      }
 
     explicit constexpr unique_ptr(pointer ptr)
           noexcept(is_nothrow_constructible<deleter_type>::value)
       :
         m_sth(ptr)
-      { }
+      {
+      }
 
     constexpr unique_ptr(pointer ptr, const deleter_type& del) noexcept
       :
         m_sth(ptr, del)
-      { }
+      {
+      }
 
     template<typename yelementT, typename ydeleterT,
     ASTERIA_ENABLE_IF(is_convertible<typename unique_ptr<yelementT,
@@ -65,17 +69,20 @@ class unique_ptr
     unique_ptr(unique_ptr<yelementT, ydeleterT>&& other) noexcept
       :
         m_sth(other.m_sth.release(), move(other.m_sth.as_deleter()))
-      { }
+      {
+      }
 
     unique_ptr(unique_ptr&& other) noexcept
       :
         m_sth(other.m_sth.release(), move(other.m_sth.as_deleter()))
-      { }
+      {
+      }
 
     unique_ptr(unique_ptr&& other, const deleter_type& del) noexcept
       :
         m_sth(other.m_sth.release(), del)
-      { }
+      {
+      }
 
     // 23.11.1.2.3, assignment
     unique_ptr&

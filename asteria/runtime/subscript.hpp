@@ -60,7 +60,8 @@ class Subscript
           noexcept(::std::is_nothrow_constructible<decltype(m_stor), xSubscript&&>::value)
       :
         m_stor(forward<xSubscript>(xsub))
-      { }
+      {
+      }
 
     template<typename xSubscript,
     ASTERIA_ENABLE_IF(::std::is_assignable<decltype(m_stor)&, xSubscript&&>::value)>

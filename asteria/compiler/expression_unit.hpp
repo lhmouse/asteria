@@ -153,7 +153,8 @@ class Expression_Unit
           noexcept(::std::is_nothrow_constructible<decltype(m_stor), xUnit&&>::value)
       :
         m_stor(forward<xUnit>(xunit))
-      { }
+      {
+      }
 
     template<typename xUnit,
     ASTERIA_ENABLE_IF(::std::is_assignable<decltype(m_stor)&, xUnit&&>::value)>

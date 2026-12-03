@@ -654,12 +654,14 @@ struct basic_formatter
     constexpr basic_formatter() noexcept
       :
         ifunc(nullptr), param(nullptr)
-      { }
+      {
+      }
 
     constexpr basic_formatter(callback_type* xifunc, const void* xparam) noexcept
       :
         ifunc(xifunc), param(xparam)
-      { }
+      {
+      }
   };
 
 template<typename charT, typename valueT>

@@ -214,7 +214,8 @@ class Statement
           noexcept(::std::is_nothrow_constructible<decltype(m_stor), xStatement&&>::value)
       :
         m_stor(forward<xStatement>(xstmt))
-      { }
+      {
+      }
 
     template<typename xStatement,
     ASTERIA_ENABLE_IF(::std::is_assignable<decltype(m_stor)&, xStatement&&>::value)>

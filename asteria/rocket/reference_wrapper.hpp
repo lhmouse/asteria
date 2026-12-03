@@ -30,14 +30,16 @@ class reference_wrapper
     explicit constexpr reference_wrapper(otherT& other) noexcept
       :
         m_ptr(::std::addressof(other))
-      { }
+      {
+      }
 
     template<typename otherT,
     ASTERIA_ENABLE_IF(is_convertible<otherT*, valueT*>::value)>
     constexpr reference_wrapper(const reference_wrapper<otherT>& other) noexcept
       :
         m_ptr(other.m_ptr)
-      { }
+      {
+      }
 
     constexpr operator
     reference() const noexcept

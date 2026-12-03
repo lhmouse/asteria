@@ -82,7 +82,8 @@ class Infix_Element
           noexcept(::std::is_nothrow_constructible<decltype(m_stor), xElement&&>::value)
       :
         m_stor(forward<xElement>(xelem))
-      { }
+      {
+      }
 
     template<typename xElement,
     ASTERIA_ENABLE_IF(::std::is_assignable<decltype(m_stor)&, xElement&&>::value)>

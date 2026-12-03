@@ -38,7 +38,8 @@ class shared_function<xreturnT (xparamsT...)>
     constexpr shared_function(function_type* pfn) noexcept
       :
         m_pfn(pfn)
-      { }
+      {
+      }
 
     shared_function&
     operator=(function_type* pfn) & noexcept
@@ -69,7 +70,8 @@ class shared_function<xreturnT (xparamsT...)>
       :
         m_pobj(other.m_pobj),
         m_pfn(other.m_pfn)
-      { }
+      {
+      }
 
     shared_function&
     operator=(const shared_function& other) & noexcept
@@ -83,7 +85,8 @@ class shared_function<xreturnT (xparamsT...)>
       :
         m_pobj(noadl::exchange(other.m_pobj)),
         m_pfn(noadl::exchange(other.m_pfn))
-      { }
+      {
+      }
 
     shared_function&
     operator=(shared_function&& other) & noexcept
@@ -140,7 +143,8 @@ class shared_function<xreturnT (xparamsT...)>
             container_xfunc(xfuncT&& xf)
               :
                 func(forward<xfuncT>(xf))
-              { }
+              {
+              }
 
             virtual
             xreturnT

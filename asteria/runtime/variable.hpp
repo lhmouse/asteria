@@ -24,7 +24,8 @@ class Variable
 
   public:
     Variable() noexcept
-      { }
+      {
+      }
 
   public:
     Variable(const Variable&) = delete;

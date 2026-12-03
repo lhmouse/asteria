@@ -18,12 +18,14 @@ class Source_Location
     Source_Location() noexcept
       :
         m_file(&"[unknown]"), m_line(-1), m_column(-1)
-      { }
+      {
+      }
 
     Source_Location(const cow_string& xfile, int xline, int xcolumn) noexcept
       :
         m_file(xfile), m_line(xline), m_column(xcolumn)
-      { }
+      {
+      }
 
     Source_Location&
     swap(Source_Location& other) noexcept

@@ -58,12 +58,14 @@ struct Memory_Source
     constexpr Memory_Source() noexcept
       :
         bptr(), sptr(), eptr()
-      { }
+      {
+      }
 
     constexpr Memory_Source(const char* s, size_t n) noexcept
       :
         bptr(s), sptr(s), eptr(s + n)
-      { }
+      {
+      }
 
     int
     getc() noexcept
@@ -103,17 +105,20 @@ struct Unified_Source
     Unified_Source(tinyfmt* b) noexcept
       :
         fmt(b)
-      { }
+      {
+      }
 
     Unified_Source(Memory_Source* m) noexcept
       :
         mem(m)
-      { }
+      {
+      }
 
     Unified_Source(::std::FILE* f) noexcept
       :
         fp(f)
-      { }
+      {
+      }
 
     int
     getc() const
@@ -158,17 +163,20 @@ struct Unified_Sink
     Unified_Sink(tinyfmt* b) noexcept
       :
         fmt(b)
-      { }
+      {
+      }
 
     Unified_Sink(cow_string* s) noexcept
       :
         str(s)
-      { }
+      {
+      }
 
     Unified_Sink(::std::FILE* f) noexcept
       :
         fp(f)
-      { }
+      {
+      }
 
     void
     putc(char c) const

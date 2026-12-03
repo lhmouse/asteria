@@ -387,21 +387,24 @@ class storage_handle
         allocator_base(),
         ebo_select<hashT, allocT>(),
         ebo_select<eqT, allocT, hashT>()
-      { }
+      {
+      }
 
     constexpr storage_handle(const allocator_type& alloc, const hasher& hf, const key_equal& eq)
       :
         allocator_base(alloc),
         ebo_select<hashT, allocT>(hf),
         ebo_select<eqT, allocT, hashT>(eq)
-      { }
+      {
+      }
 
     constexpr storage_handle(allocator_type&& alloc, const hasher& hf, const key_equal& eq)
       :
         allocator_base(move(alloc)),
         ebo_select<hashT, allocT>(hf),
         ebo_select<eqT, allocT, hashT>(eq)
-      { }
+      {
+      }
 
 #ifdef __cpp_constexpr_dynamic_alloc
     constexpr
@@ -886,14 +889,16 @@ class iterator
     constexpr iterator() noexcept
       :
         m_begin(), m_cur(), m_end()
-      { }
+      {
+      }
 
     template<typename yvalueT, typename ybucketT,
     ASTERIA_ENABLE_IF(is_convertible<ybucketT*, bucketT*>::value)>
     constexpr iterator(const iterator<hashmapT, yvalueT, ybucketT>& other) noexcept
       :
         m_begin(other.m_begin), m_cur(other.m_cur), m_end(other.m_end)
-      { }
+      {
+      }
 
     template<typename yvalueT, typename ybucketT,
     ASTERIA_ENABLE_IF(is_convertible<ybucketT*, bucketT*>::value)>

@@ -72,7 +72,8 @@ class Token
           noexcept(::std::is_nothrow_constructible<decltype(m_stor), xToken&&>::value)
       :
         m_sloc(xsloc), m_length(xlen), m_stor(forward<xToken>(xtok))
-      { }
+      {
+      }
 
     Token&
     swap(Token& other) noexcept

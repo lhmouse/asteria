@@ -31,7 +31,8 @@ class Argument_Reader
     Argument_Reader(const cow_string& name, Reference_Stack&& stack) noexcept
       :
         m_name(name), m_stack(move(stack))
-      { }
+      {
+      }
 
   private:
     inline

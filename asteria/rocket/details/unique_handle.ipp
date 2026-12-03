@@ -26,14 +26,16 @@ class stored_handle
           noexcept(is_nothrow_constructible<closer_type>::value)
       :
         closer_base(), m_hv(this->as_closer().null())
-      { }
+      {
+      }
 
     template<typename... clparamsT>
     explicit constexpr stored_handle(handle_type hv, clparamsT&&... clparams)
           noexcept(is_nothrow_constructible<closer_type, clparamsT&&...>::value)
       :
         closer_base(forward<clparamsT>(clparams)...), m_hv(move(hv))
-      { }
+      {
+      }
 
     ~stored_handle()
       {
@@ -101,7 +103,8 @@ class closer_wrapper
     constexpr closer_wrapper(closerT&& xcl)
       :
         m_cl(forward<closerT>(xcl))
-      { }
+      {
+      }
 
   public:
     constexpr

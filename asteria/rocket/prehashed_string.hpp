@@ -54,7 +54,8 @@ class basic_prehashed_string
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(hasher(), key_equal())
-      { }
+      {
+      }
 
     template<typename... paramsT>
     constexpr basic_prehashed_string(const hasher& hf, const key_equal& eq,
@@ -64,7 +65,8 @@ class basic_prehashed_string
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(hf, eq, forward<paramsT>(params)...)
-      { }
+      {
+      }
 
     template<typename xstringT,
     ASTERIA_ENABLE_IF(is_convertible<xstringT&&, string_type>::value)>
@@ -75,13 +77,15 @@ class basic_prehashed_string
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(hf, eq, forward<xstringT>(xstr))
-      { }
+      {
+      }
 
     constexpr basic_prehashed_string(initializer_list<value_type> init,
           const hasher& hf = hasher(), const key_equal& eq = key_equal())
       :
         m_sth(hf, eq, init)
-      { }
+      {
+      }
 
     basic_prehashed_string(const basic_prehashed_string& other)
       noexcept(conjunction<is_nothrow_constructible<string_type>,

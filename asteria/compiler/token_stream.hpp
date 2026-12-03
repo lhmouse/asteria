@@ -21,7 +21,8 @@ class Token_Stream
     explicit Token_Stream(const Compiler_Options& opts) noexcept
       :
         m_opts(opts)
-      { }
+      {
+      }
 
   public:
     Token_Stream(const Token_Stream&) = delete;

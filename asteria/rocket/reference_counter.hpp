@@ -24,12 +24,14 @@ class reference_counter
     constexpr reference_counter() noexcept
       :
         m_nref(1)
-      { }
+      {
+      }
 
     constexpr reference_counter(const reference_counter&) noexcept
       :
         m_nref(1)
-      { }
+      {
+      }
 
     constexpr
     reference_counter&

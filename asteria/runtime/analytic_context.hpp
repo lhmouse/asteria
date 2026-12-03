@@ -21,7 +21,8 @@ class Analytic_Context
     Analytic_Context(Uxtc_plain, const Abstract_Context& parent)
       :
         m_parent_opt(&parent)
-      { }
+      {
+      }
 
     // A function context may have a parent.
     // Names found in ancestor contexts will be bound into the

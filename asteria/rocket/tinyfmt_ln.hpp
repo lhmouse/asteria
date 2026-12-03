@@ -30,18 +30,21 @@ class basic_tinyfmt_ln
     basic_tinyfmt_ln() noexcept(is_nothrow_default_constructible<buffer_type>::value)
       :
         m_ln()
-      { }
+      {
+      }
 
     explicit basic_tinyfmt_ln(const allocator_type& alloc) noexcept
       :
         m_ln(alloc)
-      { }
+      {
+      }
 
     explicit basic_tinyfmt_ln(open_mode mode,
           const allocator_type& alloc = allocator_type()) noexcept
       :
         m_ln(alloc), m_mode(mode)
-      { }
+      {
+      }
 
     template<typename xlnT,
     ASTERIA_ENABLE_IF(is_constructible<buffer_type, xlnT&&, const allocator_type&>::value)>
@@ -50,7 +53,8 @@ class basic_tinyfmt_ln
           noexcept(is_nothrow_constructible<buffer_type, xlnT&&, const allocator_type>::value)
       :
         m_ln(forward<xlnT>(xln), alloc), m_mode(mode)
-      { }
+      {
+      }
 
     // The copy and move constructors are necessary because `basic_tinyfmt`
     // is not move-constructible.
@@ -58,12 +62,14 @@ class basic_tinyfmt_ln
           noexcept(is_nothrow_copy_constructible<buffer_type>::value)
       :
         tinyfmt_type(), m_ln(other.m_ln), m_mode(other.m_mode)
-      { }
+      {
+      }
 
     basic_tinyfmt_ln(const basic_tinyfmt_ln& other, const allocator_type& alloc) noexcept
       :
         m_ln(other.m_ln, alloc), m_mode(other.m_mode)
-      { }
+      {
+      }
 
     basic_tinyfmt_ln&
     operator=(const basic_tinyfmt_ln& other) &
@@ -78,12 +84,14 @@ class basic_tinyfmt_ln
           noexcept(is_nothrow_move_constructible<buffer_type>::value)
       :
         tinyfmt_type(), m_ln(move(other.m_ln)), m_mode(noadl::exchange(other.m_mode))
-      { }
+      {
+      }
 
     basic_tinyfmt_ln(basic_tinyfmt_ln&& other, const allocator_type& alloc) noexcept
       :
         m_ln(move(other.m_ln), alloc), m_mode(noadl::exchange(other.m_mode))
-      { }
+      {
+      }
 
     basic_tinyfmt_ln&
     operator=(basic_tinyfmt_ln& other) &&

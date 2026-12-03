@@ -67,12 +67,14 @@ class stored_pointer
     constexpr stored_pointer() noexcept
       :
         m_ptr()
-      { }
+      {
+      }
 
     explicit constexpr stored_pointer(pointer ptr) noexcept
       :
         m_ptr(move(ptr))
-      { }
+      {
+      }
 
     ~stored_pointer()
       {

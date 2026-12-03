@@ -255,19 +255,22 @@ class cow_opaque
 
   public:
     constexpr cow_opaque(nullptr_t = nullptr) noexcept
-      { }
+      {
+      }
 
     template<typename xOpaq>
     cow_opaque(const refcnt_ptr<xOpaq>& sptr) noexcept
       :
         m_sptr(sptr)
-      { }
+      {
+      }
 
     template<typename xOpaq>
     cow_opaque(refcnt_ptr<xOpaq>&& sptr) noexcept
       :
         m_sptr(move(sptr))
-      { }
+      {
+      }
 
     cow_opaque&
     operator=(nullptr_t) & noexcept
@@ -428,24 +431,28 @@ class cow_function
 
   public:
     constexpr cow_function(nullptr_t = nullptr) noexcept
-      { }
+      {
+      }
 
     constexpr cow_function(const char* desc, simple_function* fptr) noexcept
       :
         m_desc(desc), m_fptr(fptr)
-      { }
+      {
+      }
 
     template<typename xFunc>
     cow_function(const refcnt_ptr<xFunc>& sptr) noexcept
       :
         m_sptr(sptr)
-      { }
+      {
+      }
 
     template<typename xFunc>
     cow_function(refcnt_ptr<xFunc>&& sptr) noexcept
       :
         m_sptr(move(sptr))
-      { }
+      {
+      }
 
     cow_function&
     operator=(nullptr_t) & noexcept

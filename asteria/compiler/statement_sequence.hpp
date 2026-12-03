@@ -17,7 +17,8 @@ class Statement_Sequence
     explicit constexpr Statement_Sequence(const Compiler_Options& opts) noexcept
       :
         m_opts(opts)
-      { }
+      {
+      }
 
   public:
     Statement_Sequence(const Statement_Sequence&) = default;

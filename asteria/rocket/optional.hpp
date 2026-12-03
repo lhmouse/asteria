@@ -37,7 +37,8 @@ class optional
     constexpr optional(nullopt_t = nullopt) noexcept
       :
         m_stor()
-      { }
+      {
+      }
 
     optional(const value_type& value)
           noexcept(is_nothrow_copy_constructible<value_type>::value)

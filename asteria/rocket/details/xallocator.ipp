@@ -18,7 +18,8 @@ class final_wrapper
           noexcept(is_nothrow_constructible<allocT, paramsT&&...>::value)
       :
         m_alloc(forward<paramsT>(params)...)
-      { }
+      {
+      }
 
     constexpr operator
     const allocT&() const noexcept

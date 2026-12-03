@@ -74,7 +74,8 @@ class variant
     ASTERIA_CONSTEXPR_INLINE variant() noexcept(is_nothrow_constructible<typename alternative_at<0>::type>::value)
       :
         m_init_stor(), m_init_index()
-      { }
+      {
+      }
 
     template<typename paramT,
     ASTERIA_ENABLE_IF_HAS_VALUE(index_of<typename decay<paramT>::type>::value)>

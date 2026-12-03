@@ -31,7 +31,8 @@ class Value
     constexpr Value(nullopt_t = nullopt) noexcept
       :
         m_bytes()
-      { }
+      {
+      }
 
     template<typename xValue,
     ASTERIA_ENABLE_IF(my_Valuable<xValue>::is_enabled)>
@@ -55,7 +56,8 @@ class Value
     Value(const Value& other) noexcept
       :
         m_stor(other.m_stor)
-      { }
+      {
+      }
 
     Value&
     operator=(const Value& other) & noexcept
@@ -67,7 +69,8 @@ class Value
     Value(Value&& other) noexcept
       :
         m_bytes(exchange(other.m_bytes))  // HACK
-      { }
+      {
+      }
 
     Value&
     operator=(Value&& other) & noexcept
