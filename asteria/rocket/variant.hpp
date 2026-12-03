@@ -65,7 +65,9 @@ class variant
     ASTERIA_PURE
     typename alternative_at<indexT>::type*
     do_cast_storage() noexcept
-      { return reinterpret_cast<typename alternative_at<indexT>::type*>(this->m_stor);  }
+      {
+        return reinterpret_cast<typename alternative_at<indexT>::type*>(this->m_stor);
+      }
 
   public:
     // 23.7.3.1, constructors
@@ -486,7 +488,9 @@ template<typename... altsT>
 inline
 void
 swap(variant<altsT...>& lhs, variant<altsT...>& rhs) noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

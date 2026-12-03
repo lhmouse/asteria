@@ -14,19 +14,27 @@ class refcnt_cJveMKH5bI7L
   public:
     bool
     unique() const noexcept
-      { return this->m_nref.unique();  }
+      {
+        return this->m_nref.unique();
+      }
 
     int
     use_count() const noexcept
-      { return this->m_nref.get();  }
+      {
+        return this->m_nref.get();
+      }
 
     int
     add_reference() const noexcept
-      { return this->m_nref.increment();  }
+      {
+        return this->m_nref.increment();
+      }
 
     int
     drop_reference() const noexcept
-      { return this->m_nref.decrement();  }
+      {
+        return this->m_nref.decrement();
+      }
   };
 
 template<typename elementT, typename deleterT>
@@ -67,7 +75,9 @@ class stored_pointer
       { }
 
     ~stored_pointer()
-      { this->reset(nullptr);  }
+      {
+        this->reset(nullptr);
+      }
 
     stored_pointer(const stored_pointer&) = delete;
     stored_pointer& operator=(const stored_pointer&) = delete;
@@ -75,16 +85,22 @@ class stored_pointer
   public:
     bool
     unique() const noexcept
-      { return this->m_ptr && this->m_ptr->refcnt_cJveMKH5bI7L::unique();  }
+      {
+        return this->m_ptr && this->m_ptr->refcnt_cJveMKH5bI7L::unique();
+      }
 
     int
     use_count() const noexcept
-      { return this->m_ptr ? this->m_ptr->refcnt_cJveMKH5bI7L::use_count() : 0;  }
+      {
+        return this->m_ptr ? this->m_ptr->refcnt_cJveMKH5bI7L::use_count() : 0;
+      }
 
     constexpr
     pointer
     get() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     pointer
     release() noexcept
@@ -119,7 +135,9 @@ class stored_pointer
 
     void
     exchange_with(stored_pointer& other) noexcept
-      { ::std::swap(this->m_ptr, other.m_ptr);  }
+      {
+        ::std::swap(this->m_ptr, other.m_ptr);
+      }
   };
 
 }  // namespace details_refcnt_ptr

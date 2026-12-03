@@ -108,27 +108,39 @@ class basic_tinyfmt_ln
     // Gets the internal buffer.
     const buffer_type&
     get_buffer() const noexcept
-      { return this->m_ln;  }
+      {
+        return this->m_ln;
+      }
 
     const char_type*
     data() const noexcept
-      { return this->m_ln.data();  }
+      {
+        return this->m_ln.data();
+      }
 
     size_t
     size() const noexcept
-      { return this->m_ln.size();  }
+      {
+        return this->m_ln.size();
+      }
 
     ptrdiff_t
     ssize() const noexcept
-      { return this->m_ln.ssize();  }
+      {
+        return this->m_ln.ssize();
+      }
 
     const char_type*
     begin() const noexcept
-      { return this->m_ln.begin();  }
+      {
+        return this->m_ln.begin();
+      }
 
     const char_type*
     end() const noexcept
-      { return this->m_ln.end();  }
+      {
+        return this->m_ln.end();
+      }
 
     // Replaces the internal buffer.
     template<typename xlnT>
@@ -262,7 +274,9 @@ inline
 void
 swap(basic_tinyfmt_ln<charT, allocT>& lhs, basic_tinyfmt_ln<charT, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 using tinyfmt_ln     = basic_tinyfmt_ln<char>;
 using wtinyfmt_ln    = basic_tinyfmt_ln<wchar_t>;

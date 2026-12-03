@@ -43,23 +43,33 @@ class Garbage_Collector
     // accessors
     size_t
     get_threshold(GC_Generation gen) const
-      { return this->m_thres.at(gMax-gen);  }
+      {
+        return this->m_thres.at(gMax-gen);
+      }
 
     void
     set_threshold(GC_Generation gen, size_t thres)
-      { this->m_thres.mut(gMax-gen) = thres;  }
+      {
+        this->m_thres.mut(gMax-gen) = thres;
+      }
 
     size_t
     count_tracked_variables(GC_Generation gen) const
-      { return this->m_tracked.at(gMax-gen).size();  }
+      {
+        return this->m_tracked.at(gMax-gen).size();
+      }
 
     size_t
     count_pooled_variables() const noexcept
-      { return this->m_pool.size();  }
+      {
+        return this->m_pool.size();
+      }
 
     void
     clear_pooled_variables() noexcept
-      { this->m_pool.clear();  }
+      {
+        this->m_pool.clear();
+      }
 
     // These functions manage dynamic memory by managing variables. Variables
     // that are not created with `create_variable()` are 'foreign' and will never

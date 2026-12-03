@@ -67,35 +67,47 @@ class static_vector
       :
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                       other.m_sth.as_allocator()))
-      { this->m_sth.copy_from(other.m_sth);  }
+      {
+        this->m_sth.copy_from(other.m_sth);
+      }
 
     static_vector(const static_vector& other, const allocator_type& alloc)
           noexcept(is_nothrow_copy_constructible<value_type>::value)
       :
         m_sth(alloc)
-      { this->m_sth.copy_from(other.m_sth);  }
+      {
+        this->m_sth.copy_from(other.m_sth);
+      }
 
     static_vector(static_vector&& other)
           noexcept(is_nothrow_move_constructible<value_type>::value)
       :
         m_sth(move(other.m_sth.as_allocator()))
-      { this->m_sth.move_from(move(other.m_sth));  }
+      {
+        this->m_sth.move_from(move(other.m_sth));
+      }
 
     static_vector(static_vector&& other, const allocator_type& alloc)
           noexcept(is_nothrow_move_constructible<value_type>::value)
       :
         m_sth(alloc)
-      { this->m_sth.move_from(move(other.m_sth));  }
+      {
+        this->m_sth.move_from(move(other.m_sth));
+      }
 
     explicit static_vector(size_type n, const allocator_type& alloc = allocator_type())
       :
         static_vector(alloc)
-      { this->append(n);  }
+      {
+        this->append(n);
+      }
 
     static_vector(size_type n, const value_type& value, const allocator_type& alloc = allocator_type())
       :
         static_vector(alloc)
-      { this->append(n, value);  }
+      {
+        this->append(n, value);
+      }
 
     // N.B. This is a non-standard extension.
     template<typename firstT, typename... restT,
@@ -104,19 +116,25 @@ class static_vector
     static_vector(size_type n, const firstT& first, const restT&... rest)
       :
         static_vector()
-      { this->append(n, first, rest...);  }
+      {
+        this->append(n, first, rest...);
+      }
 
     template<typename inputT,
     ASTERIA_ENABLE_IF(is_input_iterator<inputT>::value)>
     static_vector(inputT first, inputT last, const allocator_type& alloc = allocator_type())
       :
         static_vector(alloc)
-      { this->append(move(first), move(last));  }
+      {
+        this->append(move(first), move(last));
+      }
 
     static_vector(initializer_list<value_type> init, const allocator_type& alloc = allocator_type())
       :
         static_vector(alloc)
-      { this->append(init.begin(), init.end());  }
+      {
+        this->append(init.begin(), init.end());
+      }
 
     static_vector&
     operator=(const static_vector& other)
@@ -206,81 +224,113 @@ class static_vector
     // iterators
     const_iterator
     begin() const noexcept
-      { return const_iterator(this->data(), 0, this->size());  }
+      {
+        return const_iterator(this->data(), 0, this->size());
+      }
 
     const_iterator
     end() const noexcept
-      { return const_iterator(this->data(), this->size(), this->size());  }
+      {
+        return const_iterator(this->data(), this->size(), this->size());
+      }
 
     const_reverse_iterator
     rbegin() const noexcept
-      { return const_reverse_iterator(this->end());  }
+      {
+        return const_reverse_iterator(this->end());
+      }
 
     const_reverse_iterator
     rend() const noexcept
-      { return const_reverse_iterator(this->begin());  }
+      {
+        return const_reverse_iterator(this->begin());
+      }
 
     // N.B. This is a non-standard extension.
     iterator
     mut_begin()
-      { return iterator(this->mut_data(), 0, this->size());  }
+      {
+        return iterator(this->mut_data(), 0, this->size());
+      }
 
     // N.B. This is a non-standard extension.
     iterator
     mut_end()
-      { return iterator(this->mut_data(), this->size(), this->size());  }
+      {
+        return iterator(this->mut_data(), this->size(), this->size());
+      }
 
     // N.B. This is a non-standard extension.
     reverse_iterator
     mut_rbegin()
-      { return reverse_iterator(this->mut_end());  }
+      {
+        return reverse_iterator(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     reverse_iterator
     mut_rend()
-      { return reverse_iterator(this->mut_begin());  }
+      {
+        return reverse_iterator(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<iterator>
     move_begin()
-      { return ::std::move_iterator<iterator>(this->mut_begin());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<iterator>
     move_end()
-      { return ::std::move_iterator<iterator>(this->mut_end());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<reverse_iterator>
     move_rbegin()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<reverse_iterator>
     move_rend()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rend());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rend());
+      }
 
     // 26.3.11.3, capacity
     constexpr
     bool
     empty() const noexcept
-      { return this->m_sth.size() == 0;  }
+      {
+        return this->m_sth.size() == 0;
+      }
 
     constexpr
     size_type
     size() const noexcept
-      { return this->m_sth.size();  }
+      {
+        return this->m_sth.size();
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->size());  }
+      {
+        return static_cast<difference_type>(this->size());
+      }
 
     constexpr
     size_type
     max_size() const noexcept
-      { return this->m_sth.max_size();  }
+      {
+        return this->m_sth.max_size();
+      }
 
     // N.B. The return type and the parameter pack are non-standard extensions.
     template<typename... paramsT>
@@ -295,7 +345,9 @@ class static_vector
     static constexpr
     size_type
     capacity() noexcept
-      { return storage_handle::capacity();  }
+      {
+        return storage_handle::capacity();
+      }
 
     // N.B. The return type is a non-standard extension.
     static_vector&
@@ -308,7 +360,9 @@ class static_vector
     // N.B. The return type is a non-standard extension.
     static_vector&
     shrink_to_fit() noexcept
-      { return *this;  }
+      {
+        return *this;
+      }
 
     // N.B. The return type is a non-standard extension.
     static_vector&
@@ -634,23 +688,31 @@ class static_vector
     // 26.3.11.4, data access
     const value_type*
     data() const noexcept
-      { return this->m_sth.data();  }
+      {
+        return this->m_sth.data();
+      }
 
     // Get a pointer to mutable data.
     // N.B. This is a non-standard extension.
     value_type*
     mut_data()
-      { return this->m_sth.mut_data();  }
+      {
+        return this->m_sth.mut_data();
+      }
 
     // N.B. The return type differs from `std::vector`.
     constexpr
     const allocator_type&
     get_allocator() const noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
 
     allocator_type&
     get_allocator() noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
   };
 
 template<typename valueT, size_t N, typename allocT>
@@ -658,7 +720,9 @@ inline
 void
 swap(static_vector<valueT, N, allocT>& lhs, static_vector<valueT, N, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

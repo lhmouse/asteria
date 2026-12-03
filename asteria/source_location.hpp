@@ -37,19 +37,27 @@ class Source_Location
   public:
     const cow_string&
     file() const noexcept
-      { return this->m_file;  }
+      {
+        return this->m_file;
+      }
 
     const char*
     c_file() const noexcept
-      { return this->m_file.c_str();  }
+      {
+        return this->m_file.c_str();
+      }
 
     int
     line() const noexcept
-      { return this->m_line;  }
+      {
+        return this->m_line;
+      }
 
     int
     column() const noexcept
-      { return this->m_column;  }
+      {
+        return this->m_column;
+      }
 
     tinyfmt&
     print_to(tinyfmt& fmt) const;
@@ -58,12 +66,16 @@ class Source_Location
 inline
 void
 swap(Source_Location& lhs, Source_Location& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const Source_Location& sloc)
-  { return sloc.print_to(fmt);  }
+  {
+    return sloc.print_to(fmt);
+  }
 
 }  // namespace asteria
 #endif

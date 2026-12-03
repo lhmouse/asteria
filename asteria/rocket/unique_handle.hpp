@@ -98,29 +98,41 @@ class unique_handle
     constexpr
     handle_type
     get() const noexcept
-      { return this->m_sth.get();  }
+      {
+        return this->m_sth.get();
+      }
 
     constexpr
     const closer_type&
     get_closer() const noexcept
-      { return this->m_sth.as_closer();  }
+      {
+        return this->m_sth.as_closer();
+      }
 
     closer_type&
     get_closer() noexcept
-      { return this->m_sth.as_closer();  }
+      {
+        return this->m_sth.as_closer();
+      }
 
     ASTERIA_PURE explicit constexpr operator
     bool() const noexcept
-      { return not this->m_sth.as_closer().is_null(this->m_sth.get());  }
+      {
+        return !this->m_sth.as_closer().is_null(this->m_sth.get());
+      }
 
     ASTERIA_PURE constexpr operator
     const handle_type&() const noexcept
-      { return this->m_sth.get();  }
+      {
+        return this->m_sth.get();
+      }
 
     // 23.11.1.2.5, modifiers
     handle_type
     release() noexcept
-      { return this->m_sth.release();  }
+      {
+        return this->m_sth.release();
+      }
 
     // N.B. The return type differs from `std::unique_ptr`.
     unique_handle&
@@ -150,50 +162,66 @@ template<typename handT, typename closT>
 constexpr
 bool
 operator==(const unique_handle<handT, closT>& lhs, const unique_handle<handT, closT>& rhs)
-  { return lhs.get() == rhs.get();  }
+  {
+    return lhs.get() == rhs.get();
+  }
 
 template<typename handT, typename closT>
 constexpr
 bool
 operator!=(const unique_handle<handT, closT>& lhs, const unique_handle<handT, closT>& rhs)
-  { return lhs.get() != rhs.get();  }
+  {
+    return lhs.get() != rhs.get();
+  }
 
 template<typename handT, typename closT>
 constexpr
 bool
 operator<(const unique_handle<handT, closT>& lhs, const unique_handle<handT, closT>& rhs)
-  { return lhs.get() < rhs.get();  }
+  {
+    return lhs.get() < rhs.get();
+  }
 
 template<typename handT, typename closT>
 constexpr
 bool
 operator>(const unique_handle<handT, closT>& lhs, const unique_handle<handT, closT>& rhs)
-  { return lhs.get() > rhs.get();  }
+  {
+    return lhs.get() > rhs.get();
+  }
 
 template<typename handT, typename closT>
 constexpr
 bool
 operator<=(const unique_handle<handT, closT>& lhs, const unique_handle<handT, closT>& rhs)
-  { return lhs.get() <= rhs.get();  }
+  {
+    return lhs.get() <= rhs.get();
+  }
 
 template<typename handT, typename closT>
 constexpr
 bool
 operator>=(const unique_handle<handT, closT>& lhs, const unique_handle<handT, closT>& rhs)
-  { return lhs.get() >= rhs.get();  }
+  {
+    return lhs.get() >= rhs.get();
+  }
 
 template<typename handT, typename closT>
 inline
 void
 swap(unique_handle<handT, closT>& lhs, unique_handle<handT, closT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename charT, typename handleT, typename closerT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const unique_handle<handleT, closerT>& rhs)
-  { return fmt << rhs.get();  }
+  {
+    return fmt << rhs.get();
+  }
 
 template<typename handleT, typename closerT>
 inline

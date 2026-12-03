@@ -68,45 +68,61 @@ class basic_shallow_string
     constexpr
     const charT*
     c_str() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     constexpr
     size_t
     length() const noexcept
-      { return this->m_len;  }
+      {
+        return this->m_len;
+      }
 
     constexpr
     const charT*
     data() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     constexpr
     size_t
     size() const noexcept
-      { return this->m_len;  }
+      {
+        return this->m_len;
+      }
 
     constexpr
     const charT*
     begin() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     constexpr
     const charT*
     end() const noexcept
-      { return this->m_ptr + this->m_len;  }
+      {
+        return this->m_ptr + this->m_len;
+      }
   };
 
 template<typename charT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, basic_shallow_string<ASTERIA_UNDEDUCED(charT)> sh)
-  { return fmt.putn(sh.data(), sh.size());  }
+  {
+    return fmt.putn(sh.data(), sh.size());
+  }
 
 template<typename charT>
 constexpr
 basic_shallow_string<charT>
 sref(const charT* ptr) noexcept
-  { return basic_shallow_string<charT>(ptr);  }
+  {
+    return basic_shallow_string<charT>(ptr);
+  }
 
 template<typename charT, typename allocT>
 class basic_cow_string
@@ -186,53 +202,71 @@ class basic_cow_string
         m_ref(other.m_ref),
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                     other.m_sth.as_allocator()))
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     basic_cow_string(const basic_cow_string& other, const allocator_type& alloc) noexcept
       :
         m_ref(other.m_ref), m_sth(alloc)
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     basic_cow_string(basic_cow_string&& other) noexcept
       :
         m_ref(noadl::exchange(other.m_ref, s_zstr)), m_sth(move(other.m_sth.as_allocator()))
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     basic_cow_string(basic_cow_string&& other, const allocator_type& alloc) noexcept
       :
         m_ref(noadl::exchange(other.m_ref, s_zstr)), m_sth(alloc)
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     basic_cow_string(initializer_list<value_type> init,
           const allocator_type& alloc = allocator_type())
       :
         basic_cow_string(alloc)
-      { this->append(init.begin(), init.size());  }
+      {
+        this->append(init.begin(), init.size());
+      }
 
     basic_cow_string(const basic_cow_string& other, size_type pos, size_type n = npos,
           const allocator_type& alloc = allocator_type())
       :
         basic_cow_string(alloc)
-      { this->append(other, pos, n);  }
+      {
+        this->append(other, pos, n);
+      }
 
     // Implicit conversion from string literal is disallowed.
     explicit basic_cow_string(const value_type* s,
           const allocator_type& alloc = allocator_type())
       :
         basic_cow_string(alloc)
-      { this->append(s);  }
+      {
+        this->append(s);
+      }
 
     basic_cow_string(const value_type* s, size_type n,
           const allocator_type& alloc = allocator_type())
       :
         basic_cow_string(alloc)
-      { this->append(s, n);  }
+      {
+        this->append(s, n);
+      }
 
     basic_cow_string(size_type n, value_type c,
           const allocator_type& alloc = allocator_type())
       :
         basic_cow_string(alloc)
-      { this->append(n, c);  }
+      {
+        this->append(n, c);
+      }
 
     template<typename inputT,
     ASTERIA_ENABLE_IF(is_input_iterator<inputT>::value)>
@@ -240,7 +274,9 @@ class basic_cow_string
           const allocator_type& alloc = allocator_type())
       :
         basic_cow_string(alloc)
-      { this->append(move(first), move(last));  }
+      {
+        this->append(move(first), move(last));
+      }
 
     basic_cow_string&
     operator=(shallow_type sh) & noexcept
@@ -353,94 +389,128 @@ class basic_cow_string
     // 24.3.2.3, iterators
     const_iterator
     begin() const noexcept
-      { return const_iterator(this->data(), 0, this->size());  }
+      {
+        return const_iterator(this->data(), 0, this->size());
+      }
 
     const_iterator
     end() const noexcept
-      { return const_iterator(this->data(), this->size(), this->size());  }
+      {
+        return const_iterator(this->data(), this->size(), this->size());
+      }
 
     const_reverse_iterator
     rbegin() const noexcept
-      { return const_reverse_iterator(this->end());  }
+      {
+        return const_reverse_iterator(this->end());
+      }
 
     const_reverse_iterator
     rend() const noexcept
-      { return const_reverse_iterator(this->begin());  }
+      {
+        return const_reverse_iterator(this->begin());
+      }
 
     // N.B. This function may throw `std::bad_alloc`.
     // N.B. This is a non-standard extension.
     iterator
     mut_begin()
-      { return iterator(this->mut_data(), 0, this->size());  }
+      {
+        return iterator(this->mut_data(), 0, this->size());
+      }
 
     // N.B. This function may throw `std::bad_alloc`.
     // N.B. This is a non-standard extension.
     iterator
     mut_end()
-      { return iterator(this->mut_data(), this->size(), this->size());  }
+      {
+        return iterator(this->mut_data(), this->size(), this->size());
+      }
 
     // N.B. This function may throw `std::bad_alloc`.
     // N.B. This is a non-standard extension.
     reverse_iterator
     mut_rbegin()
-      { return reverse_iterator(this->mut_end());  }
+      {
+        return reverse_iterator(this->mut_end());
+      }
 
     // N.B. This function may throw `std::bad_alloc`.
     // N.B. This is a non-standard extension.
     reverse_iterator
     mut_rend()
-      { return reverse_iterator(this->mut_begin());  }
+      {
+        return reverse_iterator(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<iterator>
     move_begin()
-      { return ::std::move_iterator<iterator>(this->mut_begin());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<iterator>
     move_end()
-      { return ::std::move_iterator<iterator>(this->mut_end());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<reverse_iterator>
     move_rbegin()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<reverse_iterator>
     move_rend()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rend());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rend());
+      }
 
     // 24.3.2.4, capacity
     constexpr
     bool
     empty() const noexcept
-      { return this->m_ref.m_len == 0;  }
+      {
+        return this->m_ref.m_len == 0;
+      }
 
     constexpr
     size_type
     size() const noexcept
-      { return this->m_ref.m_len;  }
+      {
+        return this->m_ref.m_len;
+      }
 
     constexpr
     size_type
     length() const noexcept
-      { return this->m_ref.m_len;  }
+      {
+        return this->m_ref.m_len;
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->size());  }
+      {
+        return static_cast<difference_type>(this->size());
+      }
 
     constexpr
     size_type
     max_size() const noexcept
-      { return this->m_sth.max_size();  }
+      {
+        return this->m_sth.max_size();
+      }
 
     // N.B. The return type is a non-standard extension.
     basic_cow_string&
@@ -454,7 +524,9 @@ class basic_cow_string
     constexpr
     size_type
     capacity() const noexcept
-      { return this->m_sth.capacity();  }
+      {
+        return this->m_sth.capacity();
+      }
 
     // N.B. The return type is a non-standard extension.
     basic_cow_string&
@@ -511,12 +583,16 @@ class basic_cow_string
     // N.B. This is a non-standard extension.
     bool
     unique() const noexcept
-      { return this->m_sth.unique();  }
+      {
+        return this->m_sth.unique();
+      }
 
     // N.B. This is a non-standard extension.
     int
     use_count() const noexcept
-      { return this->m_sth.use_count();  }
+      {
+        return this->m_sth.use_count();
+      }
 
     // 24.3.2.5, element access
     const_reference
@@ -1098,12 +1174,16 @@ class basic_cow_string
     constexpr
     const value_type*
     data() const noexcept
-      { return this->m_ref.m_ptr;  }
+      {
+        return this->m_ref.m_ptr;
+      }
 
     constexpr
     const value_type*
     c_str() const noexcept
-      { return this->m_ref.m_ptr;  }
+      {
+        return this->m_ref.m_ptr;
+      }
 
     // N.B. This is a non-standard extension.
     const value_type*
@@ -1136,11 +1216,15 @@ class basic_cow_string
     constexpr
     const allocator_type&
     get_allocator() const noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
 
     allocator_type&
     get_allocator() noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
 
     // searching functions
     constexpr
@@ -1993,7 +2077,9 @@ struct basic_cow_string<charT, allocT>::hasher
     ASTERIA_CONSTEXPR_INLINE
     uint32_t
     operator()(const basic_cow_string& str) const noexcept
-      { return (*this) (str.m_ref.m_ptr, str.m_ref.m_len);  }
+      {
+        return (*this) (str.m_ref.m_ptr, str.m_ref.m_len);
+      }
   };
 
 template<typename charT, typename allocT>
@@ -2001,7 +2087,9 @@ inline
 void
 swap(basic_cow_string<charT, allocT>& lhs, basic_cow_string<charT, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename charT, typename allocT>
 inline
@@ -2159,204 +2247,266 @@ constexpr
 bool
 operator==(const basic_cow_string<charT, allocT>& lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator==(const basic_cow_string<charT, allocT>& lhs,
       basic_shallow_string<ASTERIA_UNDEDUCED(charT)> rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator==(const basic_cow_string<charT, allocT>& lhs, const charT* rhs) noexcept
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator==(basic_shallow_string<ASTERIA_UNDEDUCED(charT)> lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.equals(lhs);  }
+  {
+    return rhs.equals(lhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator==(const charT* lhs, const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.equals(lhs);  }
+  {
+    return rhs.equals(lhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator!=(const basic_cow_string<charT, allocT>& lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return not lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator!=(const basic_cow_string<charT, allocT>& lhs,
       basic_shallow_string<ASTERIA_UNDEDUCED(charT)> rhs) noexcept
-  { return not lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator!=(const basic_cow_string<charT, allocT>& lhs, const charT* rhs) noexcept
-  { return not lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator!=(basic_shallow_string<ASTERIA_UNDEDUCED(charT)> lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return not rhs.equals(lhs);  }
+  {
+    return !rhs.equals(lhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator!=(const charT* lhs, const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return not rhs.equals(lhs);  }
+  {
+    return !rhs.equals(lhs);
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<(const basic_cow_string<charT, allocT>& lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<(const basic_cow_string<charT, allocT>& lhs,
       basic_shallow_string<ASTERIA_UNDEDUCED(charT)> rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<(const basic_cow_string<charT, allocT>& lhs, const charT* rhs) noexcept
-  { return lhs.compare(rhs) < 0;  }
+  {
+    return lhs.compare(rhs) < 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<(basic_shallow_string<ASTERIA_UNDEDUCED(charT)> lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) > 0;  }
+  {
+    return rhs.compare(lhs) > 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<(const charT* lhs, const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) > 0;  }
+  {
+    return rhs.compare(lhs) > 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<=(const basic_cow_string<charT, allocT>& lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<=(const basic_cow_string<charT, allocT>& lhs,
       basic_shallow_string<ASTERIA_UNDEDUCED(charT)> rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<=(const basic_cow_string<charT, allocT>& lhs, const charT* rhs) noexcept
-  { return lhs.compare(rhs) <= 0;  }
+  {
+    return lhs.compare(rhs) <= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<=(basic_shallow_string<ASTERIA_UNDEDUCED(charT)> lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) >= 0;  }
+  {
+    return rhs.compare(lhs) >= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator<=(const charT* lhs, const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) >= 0;  }
+  {
+    return rhs.compare(lhs) >= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>(const basic_cow_string<charT, allocT>& lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>(const basic_cow_string<charT, allocT>& lhs,
       basic_shallow_string<ASTERIA_UNDEDUCED(charT)> rhs) noexcept
-  { return lhs.compare(rhs) > 0;  }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>(const basic_cow_string<charT, allocT>& lhs, const charT* rhs) noexcept
-  { return lhs.compare(rhs) > 0; }
+  {
+    return lhs.compare(rhs) > 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>(basic_shallow_string<ASTERIA_UNDEDUCED(charT)> lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) < 0;  }
+  {
+    return rhs.compare(lhs) < 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>(const charT* lhs, const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) < 0;  }
+  {
+    return rhs.compare(lhs) < 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>=(const basic_cow_string<charT, allocT>& lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>=(const basic_cow_string<charT, allocT>& lhs,
       basic_shallow_string<ASTERIA_UNDEDUCED(charT)> rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>=(const basic_cow_string<charT, allocT>& lhs, const charT* rhs) noexcept
-  { return lhs.compare(rhs) >= 0;  }
+  {
+    return lhs.compare(rhs) >= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>=(basic_shallow_string<ASTERIA_UNDEDUCED(charT)> lhs,
       const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) <= 0;  }
+  {
+    return rhs.compare(lhs) <= 0;
+  }
 
 template<typename charT, typename allocT>
 constexpr
 bool
 operator>=(const charT* lhs, const basic_cow_string<charT, allocT>& rhs) noexcept
-  { return rhs.compare(lhs) <= 0;  }
+  {
+    return rhs.compare(lhs) <= 0;
+  }
 
 template<typename charT, typename allocT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const basic_cow_string<charT, allocT>& str)
-  { return fmt.putn(str.data(), str.size());  }
+  {
+    return fmt.putn(str.data(), str.size());
+  }
 
 template<typename charT, typename allocT>
 inline
@@ -2367,7 +2517,7 @@ getline(basic_cow_string<charT, allocT>& str, basic_tinyfmt<charT>& buf)
     int ch;
     for(;;)
       if((ch = buf.getc()) < 0)
-        return not str.empty();  // end of stream
+        return !str.empty();  // end of stream
       else if(ch == '\n')
         return true;  // new line
       else

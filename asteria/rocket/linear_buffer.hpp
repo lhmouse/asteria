@@ -53,17 +53,23 @@ class basic_linear_buffer
       :
         m_stor(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                      other.m_stor.as_allocator()))
-      { this->putn(other.data(), other.size());  }
+      {
+        this->putn(other.data(), other.size());
+      }
 
     basic_linear_buffer(const basic_linear_buffer& other, const allocator_type& alloc)
       :
         m_stor(alloc)
-      { this->putn(other.data(), other.size());  }
+      {
+        this->putn(other.data(), other.size());
+      }
 
     basic_linear_buffer(basic_linear_buffer&& other) noexcept
       :
         m_stor(move(other.m_stor.as_allocator()))
-      { this->do_exchange_with(other);  }
+      {
+        this->do_exchange_with(other);
+      }
 
     basic_linear_buffer(basic_linear_buffer&& other, const allocator_type& alloc)
           noexcept(is_always_equal_allocator<allocator_type>::value)
@@ -172,27 +178,39 @@ class basic_linear_buffer
     constexpr
     const allocator_type&
     get_allocator() const noexcept
-      { return this->m_stor.as_allocator();  }
+      {
+        return this->m_stor.as_allocator();
+      }
 
     allocator_type&
     get_allocator() noexcept
-      { return this->m_stor.as_allocator();  }
+      {
+        return this->m_stor.as_allocator();
+      }
 
     bool
     empty() const noexcept
-      { return this->m_goff == this->m_eoff;  }
+      {
+        return this->m_goff == this->m_eoff;
+      }
 
     size_type
     size() const noexcept
-      { return this->m_eoff - this->m_goff;  }
+      {
+        return this->m_eoff - this->m_goff;
+      }
 
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->m_eoff - this->m_goff);  }
+      {
+        return static_cast<difference_type>(this->m_eoff - this->m_goff);
+      }
 
     size_type
     max_size() const noexcept
-      { return this->m_stor.max_size();  }
+      {
+        return this->m_stor.max_size();
+      }
 
     basic_linear_buffer&
     clear() noexcept
@@ -205,15 +223,21 @@ class basic_linear_buffer
     // read functions
     const value_type*
     begin() const noexcept
-      { return this->m_stor.data() + this->m_goff;  }
+      {
+        return this->m_stor.data() + this->m_goff;
+      }
 
     const value_type*
     end() const noexcept
-      { return this->m_stor.data() + this->m_eoff;  }
+      {
+        return this->m_stor.data() + this->m_eoff;
+      }
 
     const value_type*
     data() const noexcept
-      { return this->m_stor.data() + this->m_goff;  }
+      {
+        return this->m_stor.data() + this->m_goff;
+      }
 
     basic_linear_buffer&
     discard(size_type nbump) noexcept
@@ -276,19 +300,27 @@ class basic_linear_buffer
     // write functions
     value_type*
     mut_begin() noexcept
-      { return this->m_stor.mut_data() + this->m_goff;  }
+      {
+        return this->m_stor.mut_data() + this->m_goff;
+      }
 
     value_type*
     mut_end() noexcept
-      { return this->m_stor.mut_data() + this->m_eoff;  }
+      {
+        return this->m_stor.mut_data() + this->m_eoff;
+      }
 
     value_type*
     mut_data() noexcept
-      { return this->m_stor.mut_data() + this->m_goff;  }
+      {
+        return this->m_stor.mut_data() + this->m_goff;
+      }
 
     size_type
     capacity_after_end() const noexcept
-      { return this->m_stor.capacity() - this->m_eoff;  }
+      {
+        return this->m_stor.capacity() - this->m_eoff;
+      }
 
     size_type
     reserve_after_end(size_type nbump)
@@ -363,13 +395,17 @@ inline
 void
 swap(basic_linear_buffer<charT, allocT>& lhs, basic_linear_buffer<charT, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename charT, typename allocT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const basic_linear_buffer<charT, allocT>& buf)
-  { return fmt.putn(buf.data(), buf.size());  }
+  {
+    return fmt.putn(buf.data(), buf.size());
+  }
 
 // aliases
 using linear_buffer      = basic_linear_buffer<char>;

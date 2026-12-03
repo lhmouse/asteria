@@ -87,7 +87,9 @@ class basic_tinyfmt_file
     // Gets the file pointer.
     handle_type
     get_handle() const noexcept
-      { return this->m_file.get();  }
+      {
+        return this->m_file.get();
+      }
 
     // Takes ownership of an existent file.
     basic_tinyfmt_file&
@@ -329,7 +331,9 @@ inline
 void
 swap(basic_tinyfmt_file<charT>& lhs, basic_tinyfmt_file<charT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 using tinyfmt_file     = basic_tinyfmt_file<char>;
 using wtinyfmt_file    = basic_tinyfmt_file<wchar_t>;

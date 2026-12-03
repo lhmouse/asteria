@@ -15,12 +15,16 @@ struct posix_fd_closer
     constexpr
     bool
     is_null(handle_type fd) const noexcept
-      { return fd == -1;  }
+      {
+        return fd == -1;
+      }
 
     constexpr
     handle_type
     null() const noexcept
-      { return -1;  }
+      {
+        return -1;
+      }
 
     void
     close(handle_type fd) const noexcept

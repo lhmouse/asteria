@@ -28,11 +28,15 @@ class Global_Context
   protected:
     bool
     do_is_analytic() const noexcept override
-      { return false;  }
+      {
+        return false;
+      }
 
     const Abstract_Context*
     do_get_parent_opt() const noexcept override
-      { return nullptr;  }
+      {
+        return nullptr;
+      }
 
   public:
     Global_Context(const Global_Context&) = delete;
@@ -42,15 +46,21 @@ class Global_Context
     // This provides stack overflow protection.
     Recursion_Sentry
     copy_recursion_sentry() const
-      { return this->m_sentry;  }
+      {
+        return this->m_sentry;
+      }
 
     const void*
     get_recursion_base() const noexcept
-      { return this->m_sentry.get_base();  }
+      {
+        return this->m_sentry.get_base();
+      }
 
     void
     set_recursion_base(const void* base) noexcept
-      { this->m_sentry.set_base(base);  }
+      {
+        this->m_sentry.set_base(base);
+      }
 
     // Get the maximum API version that is supported when this library is built.
     // N.B. This function must not be inlined for this reason.
@@ -62,7 +72,9 @@ class Global_Context
     ASTERIA_INCOMPLET(Abstract_Hooks)
     refcnt_ptr<Abstract_Hooks>
     get_hooks_opt() const noexcept
-      { return unerase_pointer_cast<Abstract_Hooks>(this->m_qhooks);  }
+      {
+        return unerase_pointer_cast<Abstract_Hooks>(this->m_qhooks);
+      }
 
     template<typename xHooks, typename xMemfn, typename... xArgs>
     ASTERIA_FLATTEN
@@ -76,23 +88,31 @@ class Global_Context
     ASTERIA_INCOMPLET(Abstract_Hooks)
     void
     set_hooks(refcnt_ptr<Abstract_Hooks> hooks_opt) noexcept
-      { this->m_qhooks = move(hooks_opt);  }
+      {
+        this->m_qhooks = move(hooks_opt);
+      }
 
     // These are interfaces for individual global components.
     ASTERIA_INCOMPLET(Garbage_Collector)
     refcnt_ptr<Garbage_Collector>
     garbage_collector() const noexcept
-      { return unerase_pointer_cast<Garbage_Collector>(this->m_gcoll);  }
+      {
+        return unerase_pointer_cast<Garbage_Collector>(this->m_gcoll);
+      }
 
     ASTERIA_INCOMPLET(Random_Engine)
     refcnt_ptr<Random_Engine>
     random_engine() const noexcept
-      { return unerase_pointer_cast<Random_Engine>(this->m_prng);  }
+      {
+        return unerase_pointer_cast<Random_Engine>(this->m_prng);
+      }
 
     ASTERIA_INCOMPLET(Module_Loader)
     refcnt_ptr<Module_Loader>
     module_loader() const noexcept
-      { return unerase_pointer_cast<Module_Loader>(this->m_ldrlk);  }
+      {
+        return unerase_pointer_cast<Module_Loader>(this->m_ldrlk);
+      }
   };
 
 }  // namespace asteria

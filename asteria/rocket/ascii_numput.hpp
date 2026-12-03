@@ -34,31 +34,45 @@ class ascii_numput
     // accessors
     const char*
     begin() const noexcept
-      { return this->m_data;  }
+      {
+        return this->m_data;
+      }
 
     const char*
     end() const noexcept
-      { return this->m_data + this->m_size;  }
+      {
+        return this->m_data + this->m_size;
+      }
 
     bool
     empty() const noexcept
-      { return this->m_size == 0;  }
+      {
+        return this->m_size == 0;
+      }
 
     const char*
     data() const noexcept
-      { return this->m_data;  }
+      {
+        return this->m_data;
+      }
 
     const char*
     c_str() const noexcept
-      { return this->m_data;  }
+      {
+        return this->m_data;
+      }
 
     size_t
     size() const noexcept
-      { return this->m_size;  }
+      {
+        return this->m_size;
+      }
 
     size_t
     length() const noexcept
-      { return this->m_size;  }
+      {
+        return this->m_size;
+      }
 
     char
     operator[](size_t k) const noexcept
@@ -78,11 +92,15 @@ class ascii_numput
     // Gets and sets the radix point.
     char
     radix_point() const noexcept
-      { return this->m_rdxp;  }
+      {
+        return this->m_rdxp;
+      }
 
     void
     set_radix_point(char rdxp) noexcept
-      { this->m_rdxp = rdxp;  }
+      {
+        this->m_rdxp = rdxp;
+      }
 
     // * boolean as `true` or `false`
     void

@@ -32,11 +32,15 @@ class Analytic_Context
   protected:
     bool
     do_is_analytic() const noexcept override
-      { return true;  }
+      {
+        return true;
+      }
 
     const Abstract_Context*
     do_get_parent_opt() const noexcept override
-      { return this->m_parent_opt;  }
+      {
+        return this->m_parent_opt;
+      }
 
   public:
     Analytic_Context(const Analytic_Context&) = delete;
@@ -45,7 +49,9 @@ class Analytic_Context
 
     const Abstract_Context*
     get_parent_opt() const noexcept
-      { return this->m_parent_opt;  }
+      {
+        return this->m_parent_opt;
+      }
   };
 
 }  // namespace asteria

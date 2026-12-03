@@ -20,7 +20,9 @@ do_backtrace()
         ::std::rethrow_exception(eptr);
     }
     catch(Runtime_Error& nested)
-    { this->m_frames.append(nested.m_frames.begin(), nested.m_frames.end());  }
+    {
+      this->m_frames.append(nested.m_frames.begin(), nested.m_frames.end());
+    }
     catch(...) { }  // ignore
   }
 

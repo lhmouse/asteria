@@ -29,15 +29,21 @@ class Instantiated_Function
 
     const Source_Location&
     sloc() const noexcept
-      { return this->m_sloc;  }
+      {
+        return this->m_sloc;
+      }
 
     const cow_string&
     func() const noexcept
-      { return this->m_func;  }
+      {
+        return this->m_func;
+      }
 
     const cow_vector<phcow_string>&
     params() const noexcept
-      { return this->m_params;  }
+      {
+        return this->m_params;
+      }
 
     tinyfmt&
     describe(tinyfmt& fmt) const override;

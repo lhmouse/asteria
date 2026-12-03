@@ -63,9 +63,13 @@ static const auto asteria_test_terminate = ::std::set_terminate(
         ::fprintf(stderr, "terminated without an exception\n");
     }
     catch(::std::exception& stdex)
-    { ::fprintf(stderr, "terminated after `::std::exception`:\n%s\n", stdex.what());  }
+    {
+      ::fprintf(stderr, "terminated after `::std::exception`:\n%s\n", stdex.what());
+    }
     catch(...)
-    { ::fprintf(stderr, "terminated after an unknown exception\n");  }
+    {
+      ::fprintf(stderr, "terminated after an unknown exception\n");
+    }
 
     ::fflush(nullptr);
     ::_Exit(1);

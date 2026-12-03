@@ -34,15 +34,21 @@ class Variable
     // accessors
     bool
     initialized() const noexcept
-      { return this->m_init;  }
+      {
+        return this->m_init;
+      }
 
     const Value&
     value() const noexcept
-      { return this->m_value;  }
+      {
+        return this->m_value;
+      }
 
     Value&
     mut_value()
-      { return this->m_value;  }
+      {
+        return this->m_value;
+      }
 
     template<typename xValue,
     ASTERIA_ENABLE_IF(::std::is_assignable<Value&, xValue&&>::value)>
@@ -62,11 +68,15 @@ class Variable
 
     bool
     immutable() const noexcept
-      { return this->m_immutable;  }
+      {
+        return this->m_immutable;
+      }
 
     void
     set_immutable(bool immut = true) noexcept
-      { this->m_immutable = immut;  }
+      {
+        this->m_immutable = immut;
+      }
   };
 
 }  // namespace asteria

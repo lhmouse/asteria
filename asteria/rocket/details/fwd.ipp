@@ -133,7 +133,9 @@ struct binder_eq
     constexpr
     bool
     operator()(const xvalueT& other) const
-      { return this->m_val == other;  }
+      {
+        return this->m_val == other;
+      }
   };
 
 template<typename valueT>
@@ -157,7 +159,9 @@ struct binder_ne
     constexpr
     bool
     operator()(const xvalueT& other) const
-      { return this->m_val != other;  }
+      {
+        return this->m_val != other;
+      }
   };
 
 }  // namespace details_fwd

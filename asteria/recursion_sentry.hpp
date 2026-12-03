@@ -26,7 +26,9 @@ class Recursion_Sentry
     Recursion_Sentry(const Recursion_Sentry& other)  // copy constructor
       :
         m_base(other.m_base)
-      { this->do_validate_stack_usage();  }
+      {
+        this->do_validate_stack_usage();
+      }
 
     Recursion_Sentry&
     operator=(const Recursion_Sentry& other) &  // copy assignment

@@ -281,7 +281,9 @@ class PCRE2_Error
   public:
     const char*
     c_str() const noexcept
-      { return this->m_buf;  }
+      {
+        return this->m_buf;
+      }
   };
 
 inline
@@ -716,15 +718,21 @@ struct iconv_closer
 
     handle_type
     null() const noexcept
-      { return reinterpret_cast<::iconv_t>(-1);  }
+      {
+        return reinterpret_cast<::iconv_t>(-1);
+      }
 
     bool
     is_null(handle_type cd) const noexcept
-      { return cd == reinterpret_cast<::iconv_t>(-1);  }
+      {
+        return cd == reinterpret_cast<::iconv_t>(-1);
+      }
 
     int
     close(handle_type cd) const noexcept
-      { return ::iconv_close(cd);  }
+      {
+        return ::iconv_close(cd);
+      }
   };
 
 }  // namespace

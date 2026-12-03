@@ -60,7 +60,9 @@ struct basic_storage
     static constexpr
     size_t
     max_nchar_for_nblk(size_type nblk) noexcept
-      { return (nblk - 1) * sizeof(basic_storage) / sizeof(value_type);  }
+      {
+        return (nblk - 1) * sizeof(basic_storage) / sizeof(value_type);
+      }
   };
 
 template<typename allocT>
@@ -102,7 +104,9 @@ class storage_handle
     constexpr
 #endif
     ~storage_handle()
-      { this->do_reset(nullptr);  }
+      {
+        this->do_reset(nullptr);
+      }
 
     storage_handle(const storage_handle&) = delete;
     storage_handle& operator=(const storage_handle&) = delete;
@@ -138,11 +142,15 @@ class storage_handle
     constexpr
     const allocator_type&
     as_allocator() const noexcept
-      { return static_cast<const allocator_base&>(*this);  }
+      {
+        return static_cast<const allocator_base&>(*this);
+      }
 
     allocator_type&
     as_allocator() noexcept
-      { return static_cast<allocator_base&>(*this);  }
+      {
+        return static_cast<allocator_base&>(*this);
+      }
 
     ASTERIA_PURE
     bool
@@ -268,7 +276,9 @@ class storage_handle
 
     void
     exchange_with(storage_handle& other) noexcept
-      { ::std::swap(this->m_qstor, other.m_qstor);  }
+      {
+        ::std::swap(this->m_qstor, other.m_qstor);
+      }
   };
 
 template<typename stringT, typename charT>
@@ -333,15 +343,21 @@ class iterator
   public:
     reference
     operator*() const noexcept
-      { return *(this->do_validate(this->m_cur, true));  }
+      {
+        return *(this->do_validate(this->m_cur, true));
+      }
 
     reference
     operator[](difference_type off) const noexcept
-      { return *(this->do_validate(this->m_cur + off, true));  }
+      {
+        return *(this->do_validate(this->m_cur + off, true));
+      }
 
     pointer
     operator->() const noexcept
-      { return ::std::addressof(**this);  }
+      {
+        return ::std::addressof(**this);
+      }
 
     iterator&
     operator+=(difference_type off) & noexcept
@@ -375,24 +391,34 @@ class iterator
 
     iterator&
     operator++() noexcept
-      { return *this += 1;  }
+      {
+        return *this += 1;
+      }
 
     iterator&
     operator--() noexcept
-      { return *this -= 1;  }
+      {
+        return *this -= 1;
+      }
 
     iterator
     operator++(int) noexcept
-      { return noadl::exchange(*this, *this + 1);  }
+      {
+        return noadl::exchange(*this, *this + 1);
+      }
 
     iterator
     operator--(int) noexcept
-      { return noadl::exchange(*this, *this - 1);  }
+      {
+        return noadl::exchange(*this, *this - 1);
+      }
 
     friend
     iterator
     operator+(difference_type off, const iterator& other) noexcept
-      { return other + off;  }
+      {
+        return other + off;
+      }
 
     template<typename ycharT>
     difference_type
@@ -408,33 +434,45 @@ class iterator
     constexpr
     bool
     operator==(const iterator<stringT, ycharT>& other) const noexcept
-      { return this->m_cur == other.m_cur;  }
+      {
+        return this->m_cur == other.m_cur;
+      }
 
     template<typename ycharT>
     constexpr
     bool
     operator!=(const iterator<stringT, ycharT>& other) const noexcept
-      { return this->m_cur != other.m_cur;  }
+      {
+        return this->m_cur != other.m_cur;
+      }
 
     template<typename ycharT>
     bool
     operator<(const iterator<stringT, ycharT>& other) const noexcept
-      { return *this - other < 0;  }
+      {
+        return *this - other < 0;
+      }
 
     template<typename ycharT>
     bool
     operator>(const iterator<stringT, ycharT>& other) const noexcept
-      { return *this - other > 0;  }
+      {
+        return *this - other > 0;
+      }
 
     template<typename ycharT>
     bool
     operator<=(const iterator<stringT, ycharT>& other) const noexcept
-      { return *this - other <= 0;  }
+      {
+        return *this - other <= 0;
+      }
 
     template<typename ycharT>
     bool
     operator>=(const iterator<stringT, ycharT>& other) const noexcept
-      { return *this - other >= 0;  }
+      {
+        return *this - other >= 0;
+      }
   };
 
 template<typename offsetT, typename sizeT, typename textT, typename pattT>

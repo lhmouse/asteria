@@ -93,81 +93,119 @@ class Token
     // accessors
     const Source_Location&
     sloc() const noexcept
-      { return this->m_sloc;  }
+      {
+        return this->m_sloc;
+      }
 
     const cow_string&
     file() const noexcept
-      { return this->m_sloc.file();  }
+      {
+        return this->m_sloc.file();
+      }
 
     int
     line() const noexcept
-      { return this->m_sloc.line();  }
+      {
+        return this->m_sloc.line();
+      }
 
     int
     column() const noexcept
-      { return this->m_sloc.column();  }
+      {
+        return this->m_sloc.column();
+      }
 
     uint32_t
     length() const noexcept
-      { return this->m_length;  }
+      {
+        return this->m_length;
+      }
 
     bool
     is_keyword() const noexcept
-      { return this->m_stor.index() == index_keyword;  }
+      {
+        return this->m_stor.index() == index_keyword;
+      }
 
     Keyword
     as_keyword() const
-      { return this->m_stor.as<S_keyword>().kwrd;  }
+      {
+        return this->m_stor.as<S_keyword>().kwrd;
+      }
 
     const char*
     as_keyword_c_str() const
-      { return this->m_stor.as<S_keyword>().str;  }
+      {
+        return this->m_stor.as<S_keyword>().str;
+      }
 
     bool
     is_punctuator() const noexcept
-      { return this->m_stor.index() == index_punctuator;  }
+      {
+        return this->m_stor.index() == index_punctuator;
+      }
 
     Punctuator
     as_punctuator() const
-      { return this->m_stor.as<S_punctuator>().punct;  }
+      {
+        return this->m_stor.as<S_punctuator>().punct;
+      }
 
     bool
     is_identifier() const noexcept
-      { return this->m_stor.index() == index_identifier;  }
+      {
+        return this->m_stor.index() == index_identifier;
+      }
 
     const cow_string&
     as_identifier() const
-      { return this->m_stor.as<S_identifier>().name;  }
+      {
+        return this->m_stor.as<S_identifier>().name;
+      }
 
     bool
     is_integer_literal() const noexcept
-      { return this->m_stor.index() == index_integer_literal;  }
+      {
+        return this->m_stor.index() == index_integer_literal;
+      }
 
     int64_t
     as_integer_literal() const
-      { return this->m_stor.as<S_integer_literal>().val;  }
+      {
+        return this->m_stor.as<S_integer_literal>().val;
+      }
 
     bool
     is_real_literal() const noexcept
-      { return this->m_stor.index() == index_real_literal;  }
+      {
+        return this->m_stor.index() == index_real_literal;
+      }
 
     double
     as_real_literal() const
-      { return this->m_stor.as<S_real_literal>().val;  }
+      {
+        return this->m_stor.as<S_real_literal>().val;
+      }
 
     bool
     is_string_literal() const noexcept
-      { return this->m_stor.index() == index_string_literal;  }
+      {
+        return this->m_stor.index() == index_string_literal;
+      }
 
     const cow_string&
     as_string_literal() const
-      { return this->m_stor.as<S_string_literal>().val;  }
+      {
+        return this->m_stor.as<S_string_literal>().val;
+      }
   };
 
 inline
 void
 swap(Token& lhs, Token& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

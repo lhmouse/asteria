@@ -49,27 +49,39 @@ class refcnt_base
   public:
     const deleter_type&
     as_deleter() const noexcept
-      { return static_cast<const deleter_base&>(*this);  }
+      {
+        return static_cast<const deleter_base&>(*this);
+      }
 
     deleter_type&
     as_deleter() noexcept
-      { return static_cast<deleter_base&>(*this);  }
+      {
+        return static_cast<deleter_base&>(*this);
+      }
 
     bool
     unique() const noexcept
-      { return this->refcnt_cJveMKH5bI7L::unique();  }
+      {
+        return this->refcnt_cJveMKH5bI7L::unique();
+      }
 
     int
     use_count() const noexcept
-      { return this->refcnt_cJveMKH5bI7L::use_count();  }
+      {
+        return this->refcnt_cJveMKH5bI7L::use_count();
+      }
 
     int
     add_reference() const noexcept
-      { return this->refcnt_cJveMKH5bI7L::add_reference();  }
+      {
+        return this->refcnt_cJveMKH5bI7L::add_reference();
+      }
 
     int
     drop_reference() const noexcept
-      { return this->refcnt_cJveMKH5bI7L::drop_reference();  }
+      {
+        return this->refcnt_cJveMKH5bI7L::drop_reference();
+      }
 
     // Get a smart pointer to myself, like
     //  `std::enable_shared_from_this<T>::shared_from_this()`, with type
@@ -198,16 +210,22 @@ class refcnt_ptr
     // 23.11.1.2.4, observers
     bool
     unique() const noexcept
-      { return this->m_sth.unique();  }
+      {
+        return this->m_sth.unique();
+      }
 
     int
     use_count() const noexcept
-      { return this->m_sth.use_count();  }
+      {
+        return this->m_sth.use_count();
+      }
 
     ASTERIA_PURE constexpr
     pointer
     get() const noexcept
-      { return this->m_sth.get();  }
+      {
+        return this->m_sth.get();
+      }
 
     ASTERIA_PURE
     typename add_lvalue_reference<element_type>::type
@@ -229,16 +247,22 @@ class refcnt_ptr
 
     ASTERIA_PURE explicit constexpr operator
     bool() const noexcept
-      { return static_cast<bool>(this->get());  }
+      {
+        return static_cast<bool>(this->get());
+      }
 
     ASTERIA_PURE constexpr operator
     pointer() const noexcept
-      { return this->get();  }
+      {
+        return this->get();
+      }
 
     // 23.11.1.2.5, modifiers
     pointer
     release() noexcept
-      { return this->m_sth.release();  }
+      {
+        return this->m_sth.release();
+      }
 
     refcnt_ptr&
     reset(pointer ptr = nullptr) noexcept
@@ -252,80 +276,106 @@ template<typename xelementT, typename yelementT>
 constexpr
 bool
 operator==(const refcnt_ptr<xelementT>& lhs, const refcnt_ptr<yelementT>& rhs) noexcept
-  { return lhs.get() == rhs.get();  }
+  {
+    return lhs.get() == rhs.get();
+  }
 
 template<typename xelementT, typename yelementT>
 constexpr
 bool
 operator!=(const refcnt_ptr<xelementT>& lhs, const refcnt_ptr<yelementT>& rhs) noexcept
-  { return lhs.get() != rhs.get();  }
+  {
+    return lhs.get() != rhs.get();
+  }
 
 template<typename xelementT, typename yelementT>
 constexpr
 bool
 operator<(const refcnt_ptr<xelementT>& lhs, const refcnt_ptr<yelementT>& rhs)
-  { return lhs.get() < rhs.get();  }
+  {
+    return lhs.get() < rhs.get();
+  }
 
 template<typename xelementT, typename yelementT>
 constexpr
 bool
 operator>(const refcnt_ptr<xelementT>& lhs, const refcnt_ptr<yelementT>& rhs)
-  { return lhs.get() > rhs.get();  }
+  {
+    return lhs.get() > rhs.get();
+  }
 
 template<typename xelementT, typename yelementT>
 constexpr
 bool
 operator<=(const refcnt_ptr<xelementT>& lhs, const refcnt_ptr<yelementT>& rhs)
-  { return lhs.get() <= rhs.get();  }
+  {
+    return lhs.get() <= rhs.get();
+  }
 
 template<typename xelementT, typename yelementT>
 constexpr
 bool
 operator>=(const refcnt_ptr<xelementT>& lhs, const refcnt_ptr<yelementT>& rhs)
-  { return lhs.get() >= rhs.get();  }
+  {
+    return lhs.get() >= rhs.get();
+  }
 
 template<typename elementT>
 constexpr
 bool
 operator==(const refcnt_ptr<elementT>& lhs, nullptr_t) noexcept
-  { return !lhs;  }
+  {
+    return !lhs;
+  }
 
 template<typename elementT>
 constexpr
 bool
 operator!=(const refcnt_ptr<elementT>& lhs, nullptr_t) noexcept
-  { return !!lhs;  }
+  {
+    return !!lhs;
+  }
 
 template<typename elementT>
 constexpr
 bool
 operator==(nullptr_t, const refcnt_ptr<elementT>& rhs) noexcept
-  { return !rhs;  }
+  {
+    return !rhs;
+  }
 
 template<typename elementT>
 constexpr
 bool
 operator!=(nullptr_t, const refcnt_ptr<elementT>& rhs) noexcept
-  { return !!rhs;  }
+  {
+    return !!rhs;
+  }
 
 template<typename elementT>
 inline
 void
 swap(refcnt_ptr<elementT>& lhs, refcnt_ptr<elementT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename charT, typename elementT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const refcnt_ptr<elementT>& rhs)
-  { return fmt << rhs.get();  }
+  {
+    return fmt << rhs.get();
+  }
 
 template<typename elementT, typename... paramsT>
 inline
 refcnt_ptr<elementT>
 make_refcnt(paramsT&&... params)
-  { return refcnt_ptr<elementT>(new elementT(forward<paramsT>(params)...));  }
+  {
+    return refcnt_ptr<elementT>(new elementT(forward<paramsT>(params)...));
+  }
 
 template<typename targetT, typename sourceT>
 ASTERIA_ALWAYS_INLINE

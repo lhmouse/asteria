@@ -63,7 +63,9 @@ class IOF_Sentry
 
     operator
     ::FILE*() const noexcept
-      { return this->m_fp;  }
+      {
+        return this->m_fp;
+      }
 
     IOF_Sentry(const IOF_Sentry&) = delete;
     IOF_Sentry& operator=(const IOF_Sentry&) & = delete;

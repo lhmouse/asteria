@@ -145,7 +145,9 @@ class shared_function<xreturnT (xparamsT...)>
             virtual
             xreturnT
             forward_call(xparamsT&&... params) override
-              { return this->func(forward<xparamsT>(params)...);  }
+              {
+                return this->func(forward<xparamsT>(params)...);
+              }
           };
 
         // Set `m_pfn` to a non-null value.
@@ -159,7 +161,9 @@ template<typename xfuncT>
 inline
 void
 swap(shared_function<xfuncT>& lhs, shared_function<xfuncT>& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

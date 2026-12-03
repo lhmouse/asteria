@@ -133,37 +133,49 @@ struct rcfwd
     template<typename xTarget = xReal>
     refcnt_ptr<const xTarget>
     share_this() const
-      { return this->Rcbase::template share_this<xTarget, rcfwd>();  }
+      {
+        return this->Rcbase::template share_this<xTarget, rcfwd>();
+      }
 
     template<typename xTarget = xReal>
     refcnt_ptr<xTarget>
     share_this()
-      { return this->Rcbase::template share_this<xTarget, rcfwd>();  }
+      {
+        return this->Rcbase::template share_this<xTarget, rcfwd>();
+      }
   };
 
 template<typename xTarget, typename xReal>
 constexpr
 xTarget
 unerase_cast(const rcfwd<xReal>* ptr) noexcept  // `static_cast`
-  { return static_cast<xTarget>(ptr);  }
+  {
+    return static_cast<xTarget>(ptr);
+  }
 
 template<typename xTarget, typename xReal>
 constexpr
 xTarget
 unerase_cast(rcfwd<xReal>* ptr) noexcept  // `static_cast`
-  { return static_cast<xTarget>(ptr);  }
+  {
+    return static_cast<xTarget>(ptr);
+  }
 
 template<typename xTarget, typename xReal>
 ASTERIA_ALWAYS_INLINE
 refcnt_ptr<xTarget>
 unerase_pointer_cast(const refcnt_ptr<const rcfwd<xReal>>& ptr) noexcept  // `static_pointer_cast`
-  { return static_pointer_cast<xTarget>(ptr);  }
+  {
+    return static_pointer_cast<xTarget>(ptr);
+  }
 
 template<typename xTarget, typename xReal>
 ASTERIA_ALWAYS_INLINE
 refcnt_ptr<xTarget>
 unerase_pointer_cast(const refcnt_ptr<rcfwd<xReal>>& ptr) noexcept  // `static_pointer_cast`
-  { return static_pointer_cast<xTarget>(ptr);  }
+  {
+    return static_pointer_cast<xTarget>(ptr);
+  }
 
 template<typename xReal>
 using rcfwd_ptr = refcnt_ptr<typename copy_cv<
@@ -200,7 +212,9 @@ struct Abstract_Opaque
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const Abstract_Opaque& opaq)
-  { return opaq.describe(fmt);  }
+  {
+    return opaq.describe(fmt);
+  }
 
 // Native function support
 struct Abstract_Function
@@ -230,7 +244,9 @@ struct Abstract_Function
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const Abstract_Function& func)
-  { return func.describe(fmt);  }
+  {
+    return func.describe(fmt);
+  }
 
 class cow_opaque
   {
@@ -270,11 +286,15 @@ class cow_opaque
   public:
     bool
     unique() const noexcept
-      { return this->m_sptr.unique();  }
+      {
+        return this->m_sptr.unique();
+      }
 
     int
     use_count() const noexcept
-      { return this->m_sptr.use_count();  }
+      {
+        return this->m_sptr.use_count();
+      }
 
     cow_opaque&
     reset() noexcept
@@ -301,7 +321,9 @@ class cow_opaque
 
     explicit operator
     bool() const noexcept
-      { return static_cast<bool>(this->m_sptr);  }
+      {
+        return static_cast<bool>(this->m_sptr);
+      }
 
     const type_info&
     type() const
@@ -385,12 +407,16 @@ open()
 inline
 void
 swap(cow_opaque& lhs, cow_opaque& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const cow_opaque& opaq)
-  { return opaq.describe(fmt);  }
+  {
+    return opaq.describe(fmt);
+  }
 
 // Abstract base for functions
 class cow_function
@@ -440,11 +466,15 @@ class cow_function
   public:
     bool
     unique() const noexcept
-      { return this->m_sptr.unique();  }
+      {
+        return this->m_sptr.unique();
+      }
 
     int
     use_count() const noexcept
-      { return this->m_sptr.use_count();  }
+      {
+        return this->m_sptr.use_count();
+      }
 
     cow_function&
     reset() noexcept
@@ -486,7 +516,9 @@ class cow_function
 
     explicit operator
     bool() const noexcept
-      { return this->m_fptr || this->m_sptr;  }
+      {
+        return this->m_fptr || this->m_sptr;
+      }
 
     const type_info&
     type() const
@@ -516,12 +548,16 @@ class cow_function
 inline
 void
 swap(cow_function& lhs, cow_function& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const cow_function& func)
-  { return func.describe(fmt);  }
+  {
+    return func.describe(fmt);
+  }
 
 // Value types
 using V_null      = nullopt_t;

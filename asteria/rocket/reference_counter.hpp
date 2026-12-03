@@ -34,16 +34,22 @@ class reference_counter
     constexpr
     reference_counter&
     operator=(const reference_counter&) & noexcept
-      { return *this;  }
+      {
+        return *this;
+      }
 
   public:
     bool
     unique() const noexcept
-      { return this->m_nref.load(memory_order_relaxed) == 1;  }
+      {
+        return this->m_nref.load(memory_order_relaxed) == 1;
+      }
 
     value_type
     get() const noexcept
-      { return this->m_nref.load(memory_order_relaxed);  }
+      {
+        return this->m_nref.load(memory_order_relaxed);
+      }
 
     // Increment the counter only if it is non-zero, and return its new value.
     value_type

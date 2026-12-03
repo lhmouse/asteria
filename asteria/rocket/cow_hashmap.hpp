@@ -100,14 +100,18 @@ class cow_hashmap
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                    other.m_sth.as_allocator()),
               other.m_sth.as_hasher(), other.m_sth.as_key_equal())
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     cow_hashmap(const cow_hashmap& other, const allocator_type& alloc)
       noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(alloc, other.m_sth.as_hasher(), other.m_sth.as_key_equal())
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     cow_hashmap(cow_hashmap&& other)
       noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
@@ -115,20 +119,26 @@ class cow_hashmap
       :
         m_sth(move(other.m_sth.as_allocator()), other.m_sth.as_hasher(),
               other.m_sth.as_key_equal())
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     cow_hashmap(cow_hashmap&& other, const allocator_type& alloc)
       noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(alloc, other.m_sth.as_hasher(), other.m_sth.as_key_equal())
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     explicit cow_hashmap(size_type res_arg, const hasher& hf = hasher(),
           const key_equal& eq = key_equal(), const allocator_type& alloc = allocator_type())
       :
         cow_hashmap(alloc, hf, eq)
-      { this->reserve(res_arg);  }
+      {
+        this->reserve(res_arg);
+      }
 
     template<typename inputT,
     ASTERIA_ENABLE_IF(is_input_iterator<inputT>::value)>
@@ -136,14 +146,18 @@ class cow_hashmap
                 const key_equal& eq = key_equal(), const allocator_type& alloc = allocator_type())
       :
         cow_hashmap(res_arg, hf, eq, alloc)
-      { this->assign(move(first), move(last));  }
+      {
+        this->assign(move(first), move(last));
+      }
 
     cow_hashmap(initializer_list<value_type> init, size_type res_arg = 0,
                 const hasher& hf = hasher(), const key_equal& eq = key_equal(),
                 const allocator_type& alloc = allocator_type())
       :
         cow_hashmap(res_arg, hf, eq, alloc)
-      { this->assign(init.begin(), init.end());  }
+      {
+        this->assign(init.begin(), init.end());
+      }
 
     cow_hashmap(size_type res_arg, const hasher& hf, const allocator_type& alloc)
       :
@@ -231,7 +245,9 @@ class cow_hashmap
 
     const bucket_type*
     do_buckets() const noexcept
-      { return this->m_sth.buckets();  }
+      {
+        return this->m_sth.buckets();
+      }
 
     bucket_type*
     do_mut_buckets()
@@ -260,89 +276,123 @@ class cow_hashmap
     // iterators
     const_iterator
     begin() const noexcept
-      { return const_iterator(this->do_buckets(), 0, this->bucket_count());  }
+      {
+        return const_iterator(this->do_buckets(), 0, this->bucket_count());
+      }
 
     const_iterator
     end() const noexcept
-      { return const_iterator(this->do_buckets(), this->bucket_count(), this->bucket_count());  }
+      {
+        return const_iterator(this->do_buckets(), this->bucket_count(), this->bucket_count());
+      }
 
     const_reverse_iterator
     rbegin() const noexcept
-      { return const_reverse_iterator(this->end());  }
+      {
+        return const_reverse_iterator(this->end());
+      }
 
     const_reverse_iterator
     rend() const noexcept
-      { return const_reverse_iterator(this->begin());  }
+      {
+        return const_reverse_iterator(this->begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     iterator
     mut_begin()
-      { return iterator(this->do_mut_buckets(), 0, this->bucket_count());  }
+      {
+        return iterator(this->do_mut_buckets(), 0, this->bucket_count());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     iterator
     mut_end()
-      { return iterator(this->do_mut_buckets(), this->bucket_count(), this->bucket_count());  }
+      {
+        return iterator(this->do_mut_buckets(), this->bucket_count(), this->bucket_count());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     reverse_iterator
     mut_rbegin()
-      { return reverse_iterator(this->mut_end());  }
+      {
+        return reverse_iterator(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     reverse_iterator
     mut_rend()
-      { return reverse_iterator(this->mut_begin());  }
+      {
+        return reverse_iterator(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<iterator>
     move_begin()
-      { return ::std::move_iterator<iterator>(this->mut_begin());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<iterator>
     move_end()
-      { return ::std::move_iterator<iterator>(this->mut_end());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<reverse_iterator>
     move_rbegin()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<reverse_iterator>
     move_rend()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rend());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rend());
+      }
 
     // capacity
     bool
     empty() const noexcept
-      { return this->m_sth.size() == 0;  }
+      {
+        return this->m_sth.size() == 0;
+      }
 
     size_type
     size() const noexcept
-      { return this->m_sth.size();  }
+      {
+        return this->m_sth.size();
+      }
 
     // N.B. This is a non-standard extension.
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->size());  }
+      {
+        return static_cast<difference_type>(this->size());
+      }
 
     size_type
     max_size() const noexcept
-      { return this->m_sth.max_size();  }
+      {
+        return this->m_sth.max_size();
+      }
 
     size_type
     capacity() const noexcept
-      { return this->m_sth.capacity();  }
+      {
+        return this->m_sth.capacity();
+      }
 
     // N.B. The return type is a non-standard extension.
     cow_hashmap&
@@ -401,18 +451,24 @@ class cow_hashmap
     // N.B. This is a non-standard extension.
     bool
     unique() const noexcept
-      { return this->m_sth.unique();  }
+      {
+        return this->m_sth.unique();
+      }
 
     // N.B. This is a non-standard extension.
     int
     use_count() const noexcept
-      { return this->m_sth.use_count();  }
+      {
+        return this->m_sth.use_count();
+      }
 
     // hash policy
     // N.B. This is a non-standard extension.
     size_type
     bucket_count() const noexcept
-      { return this->m_sth.bucket_count();  }
+      {
+        return this->m_sth.bucket_count();
+      }
 
     // N.B. The return type differs from `std::unordered_map`.
     double
@@ -425,7 +481,9 @@ class cow_hashmap
     // N.B. The return type differs from `std::unordered_map`.
     double
     max_load_factor() const noexcept
-      { return 1.0 / storage_handle::max_load_factor_reciprocal;  }
+      {
+        return 1.0 / storage_handle::max_load_factor_reciprocal;
+      }
 
     // N.B. The return type is a non-standard extension.
     cow_hashmap&
@@ -449,18 +507,24 @@ class cow_hashmap
     template<typename ykeyT, typename ymappedT>
     pair<iterator, bool>
     insert(const pair<ykeyT, ymappedT>& value)
-      { return this->try_emplace(value.first, value.second);  }
+      {
+        return this->try_emplace(value.first, value.second);
+      }
 
     // N.B. This is a non-standard extension.
     template<typename ykeyT, typename ymappedT>
     pair<iterator, bool>
     insert(pair<ykeyT, ymappedT>&& value)
-      { return this->try_emplace(move(value.first), move(value.second));  }
+      {
+        return this->try_emplace(move(value.first), move(value.second));
+      }
 
     // N.B. The return type is a non-standard extension.
     cow_hashmap&
     insert(initializer_list<value_type> init)
-      { return this->insert(init.begin(), init.end());  }
+      {
+        return this->insert(init.begin(), init.end());
+      }
 
     // N.B. The return type is a non-standard extension.
     template<typename inputT,
@@ -520,14 +584,18 @@ class cow_hashmap
     template<typename ykeyT, typename ymappedT>
     iterator
     insert(const_iterator /*hint*/, const pair<ykeyT, ymappedT>& value)
-      { return this->insert(value).first;  }
+      {
+        return this->insert(value).first;
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. The hint is ignored.
     template<typename ykeyT, typename ymappedT>
     iterator
     insert(const_iterator /*hint*/, pair<ykeyT, ymappedT>&& value)
-      { return this->insert(move(value)).first;  }
+      {
+        return this->insert(move(value)).first;
+      }
 
     template<typename ykeyT, typename... paramsT>
     pair<iterator, bool>
@@ -790,31 +858,43 @@ class cow_hashmap
     constexpr
     const allocator_type&
     get_allocator() const noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
 
     allocator_type&
     get_allocator() noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
 
     // N.B. The return type differs from `std::unordered_map`.
     constexpr
     const hasher&
     hash_function() const noexcept
-      { return this->m_sth.as_hasher();  }
+      {
+        return this->m_sth.as_hasher();
+      }
 
     hasher&
     hash_function() noexcept
-      { return this->m_sth.as_hasher();  }
+      {
+        return this->m_sth.as_hasher();
+      }
 
     // N.B. The return type differs from `std::unordered_map`.
     constexpr
     const key_equal&
     key_eq() const noexcept
-      { return this->m_sth.as_key_equal();  }
+      {
+        return this->m_sth.as_key_equal();
+      }
 
     key_equal&
     key_eq() noexcept
-      { return this->m_sth.as_key_equal();  }
+      {
+        return this->m_sth.as_key_equal();
+      }
   };
 
 template<typename K, typename V, typename H, typename E, typename allocT>
@@ -822,7 +902,9 @@ inline
 void
 swap(cow_hashmap<K, V, H, E, allocT>& lhs, cow_hashmap<K, V, H, E, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

@@ -102,7 +102,9 @@ class Reference
     // Accessors
     bool
     is_invalid() const noexcept
-      { return this->m_stor.ptr<St_bad>() != nullptr;  }
+      {
+        return this->m_stor.ptr<St_bad>() != nullptr;
+      }
 
     Reference&
     clear() noexcept
@@ -113,7 +115,9 @@ class Reference
 
     bool
     is_void() const noexcept
-      { return this->m_stor.ptr<St_void>() != nullptr;  }
+      {
+        return this->m_stor.ptr<St_void>() != nullptr;
+      }
 
     Reference&
     set_void() noexcept
@@ -124,7 +128,9 @@ class Reference
 
     bool
     is_temporary() const noexcept
-      { return this->m_stor.ptr<St_temp>() != nullptr;  }
+      {
+        return this->m_stor.ptr<St_temp>() != nullptr;
+      }
 
     template<typename xValue,
     ASTERIA_ENABLE_IF(::std::is_assignable<Value&, xValue&&>::value)>
@@ -138,7 +144,9 @@ class Reference
 
     bool
     is_variable() const noexcept
-      { return this->m_stor.ptr<St_var>() != nullptr;  }
+      {
+        return this->m_stor.ptr<St_var>() != nullptr;
+      }
 
     ASTERIA_INCOMPLET(Variable)
     Reference&
@@ -152,7 +160,9 @@ class Reference
 
     bool
     is_ptc() const noexcept
-      { return this->m_stor.ptr<St_ptc>() != nullptr;  }
+      {
+        return this->m_stor.ptr<St_ptc>() != nullptr;
+      }
 
     ASTERIA_INCOMPLET(PTC_Arguments)
     Reference&
@@ -265,7 +275,9 @@ class Reference
 inline
 void
 swap(Reference& lhs, Reference& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 extern template class variant<ASTERIA_EINUD0SU_(Reference::St)>;
 

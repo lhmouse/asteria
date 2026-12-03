@@ -328,26 +328,34 @@ constexpr
 decltype(declval<const containerT&>().size())
 size(const containerT& cont)
       noexcept(noexcept(cont.size()))
-  { return cont.size();  }
+  {
+    return cont.size();
+  }
 
 template<typename elementT, size_t countT>
 constexpr
 size_t
 size(const elementT (&)[countT]) noexcept
-  { return countT;  }
+  {
+    return countT;
+  }
 
 template<typename containerT>
 constexpr
 decltype(static_cast<ptrdiff_t>(declval<const containerT&>().size()))
 ssize(const containerT& cont)
       noexcept(noexcept(static_cast<ptrdiff_t>(cont.size())))
-  { return static_cast<ptrdiff_t>(cont.size());  }
+  {
+    return static_cast<ptrdiff_t>(cont.size());
+  }
 
 template<typename elementT, size_t countT>
 constexpr
 ptrdiff_t
 ssize(const elementT (&)[countT]) noexcept
-  { return static_cast<ptrdiff_t>(countT);  }
+  {
+    return static_cast<ptrdiff_t>(countT);
+  }
 
 template<typename valueT, typename withT>
 constexpr
@@ -376,7 +384,9 @@ inline
 void
 xswap(typeT& lhs, typeT& rhs)  \
       noexcept(noexcept(swap(lhs, rhs)))
-  { swap(lhs, rhs);  }
+  {
+    swap(lhs, rhs);
+  }
 
 template<typename firstT, typename secondT, typename... restT>
 struct select_type
@@ -676,32 +686,44 @@ store_le(void* ptr, valueT value) noexcept
 constexpr
 uint32_t
 lzcnt32(uint32_t x) noexcept
-  { return (x != 0) ? static_cast<uint32_t>(__builtin_clz(x) & 31) : 32;  }
+  {
+    return (x != 0) ? static_cast<uint32_t>(__builtin_clz(x) & 31) : 32;
+  }
 
 constexpr
 uint32_t
 tzcnt32(uint32_t x) noexcept
-  { return (x != 0) ? static_cast<uint32_t>(__builtin_ctz(x) & 31) : 32;  }
+  {
+    return (x != 0) ? static_cast<uint32_t>(__builtin_ctz(x) & 31) : 32;
+  }
 
 constexpr
 uint32_t
 popcnt32(uint32_t x) noexcept
-  { return static_cast<uint32_t>(__builtin_popcount(x));  }
+  {
+    return static_cast<uint32_t>(__builtin_popcount(x));
+  }
 
 constexpr
 uint64_t
 lzcnt64(uint64_t x) noexcept
-  { return (x != 0) ? static_cast<uint64_t>(__builtin_clzll(x) & 63) : 64;  }
+  {
+    return (x != 0) ? static_cast<uint64_t>(__builtin_clzll(x) & 63) : 64;
+  }
 
 constexpr
 uint64_t
 tzcnt64(uint64_t x) noexcept
-  { return (x != 0) ? static_cast<uint64_t>(__builtin_ctzll(x) & 63) : 64;  }
+  {
+    return (x != 0) ? static_cast<uint64_t>(__builtin_ctzll(x) & 63) : 64;
+  }
 
 constexpr
 uint64_t
 popcnt64(uint64_t x) noexcept
-  { return static_cast<uint64_t>(__builtin_popcountll(x));  }
+  {
+    return static_cast<uint64_t>(__builtin_popcountll(x));
+  }
 
 template<typename firstT, typename lastT, typename funcT, typename... paramsT>
 void
@@ -800,7 +822,9 @@ struct equal
     bool
     operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() == ::std::declval<rhsT>()))
-      { return forward<lhsT>(lhs) == forward<rhsT>(rhs);  }
+      {
+        return forward<lhsT>(lhs) == forward<rhsT>(rhs);
+      }
   };
 
 struct unequal
@@ -810,7 +834,9 @@ struct unequal
     bool
     operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() != ::std::declval<rhsT>()))
-      { return forward<lhsT>(lhs) != forward<rhsT>(rhs);  }
+      {
+        return forward<lhsT>(lhs) != forward<rhsT>(rhs);
+      }
   };
 
 struct less
@@ -820,7 +846,9 @@ struct less
     bool
     operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() < ::std::declval<rhsT>()))
-      { return forward<lhsT>(lhs) < forward<rhsT>(rhs);  }
+      {
+        return forward<lhsT>(lhs) < forward<rhsT>(rhs);
+      }
   };
 
 struct greater
@@ -830,7 +858,9 @@ struct greater
     bool
     operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() > ::std::declval<rhsT>()))
-      { return forward<lhsT>(lhs) > forward<rhsT>(rhs);  }
+      {
+        return forward<lhsT>(lhs) > forward<rhsT>(rhs);
+      }
   };
 
 struct less_equal
@@ -840,7 +870,9 @@ struct less_equal
     bool
     operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() <= ::std::declval<rhsT>()))
-      { return forward<lhsT>(lhs) <= forward<rhsT>(rhs);  }
+      {
+        return forward<lhsT>(lhs) <= forward<rhsT>(rhs);
+      }
   };
 
 struct greater_equal
@@ -850,7 +882,9 @@ struct greater_equal
     bool
     operator()(lhsT&& lhs, rhsT&& rhs) const
       noexcept(noexcept(::std::declval<lhsT>() >= ::std::declval<rhsT>()))
-      { return forward<lhsT>(lhs) >= forward<rhsT>(rhs);  }
+      {
+        return forward<lhsT>(lhs) >= forward<rhsT>(rhs);
+      }
   };
 
 template<typename elementT>

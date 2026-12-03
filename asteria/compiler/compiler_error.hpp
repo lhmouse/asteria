@@ -73,27 +73,39 @@ class Compiler_Error
     // accessors
     const char*
     what() const noexcept override
-      { return this->m_fmt.c_str();  }
+      {
+        return this->m_fmt.c_str();
+      }
 
     Compiler_Status
     status() const noexcept
-      { return this->m_status;  }
+      {
+        return this->m_status;
+      }
 
     const Source_Location&
     sloc() const noexcept
-      { return this->m_sloc;  }
+      {
+        return this->m_sloc;
+      }
 
     const cow_string&
     file() const noexcept
-      { return this->m_sloc.file();  }
+      {
+        return this->m_sloc.file();
+      }
 
     int
     line() const noexcept
-      { return this->m_sloc.line();  }
+      {
+        return this->m_sloc.line();
+      }
 
     int
     column() const noexcept
-      { return this->m_sloc.column();  }
+      {
+        return this->m_sloc.column();
+      }
   };
 
 }  // namespace asteria

@@ -82,31 +82,45 @@ class Subscript
   public:
     bool
     is_array_index() const noexcept
-      { return this->m_stor.index() == index_array_index;  }
+      {
+        return this->m_stor.index() == index_array_index;
+      }
 
     int64_t
     as_array_index() const
-      { return this->m_stor.as<S_array_index>().index; }
+      {
+        return this->m_stor.as<S_array_index>().index;
+      }
 
     bool
     is_object_key() const noexcept
-      { return this->m_stor.index() == index_object_key;  }
+      {
+        return this->m_stor.index() == index_object_key;
+      }
 
     const phcow_string&
     as_object_key() const
-      { return this->m_stor.as<S_object_key>().key; }
+      {
+        return this->m_stor.as<S_object_key>().key;
+      }
 
     bool
     is_array_head() const noexcept
-      { return this->m_stor.index() == index_array_head;  }
+      {
+        return this->m_stor.index() == index_array_head;
+      }
 
     bool
     is_array_tail() const noexcept
-      { return this->m_stor.index() == index_array_tail;  }
+      {
+        return this->m_stor.index() == index_array_tail;
+      }
 
     bool
     is_array_random() const noexcept
-      { return this->m_stor.index() == index_array_random;  }
+      {
+        return this->m_stor.index() == index_array_random;
+      }
 
     // Apply this subscript on a value.
     const Value*
@@ -125,7 +139,9 @@ class Subscript
 inline
 void
 swap(Subscript& lhs, Subscript& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

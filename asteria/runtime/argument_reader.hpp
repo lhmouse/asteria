@@ -58,7 +58,9 @@ class Argument_Reader
     // Gets the base name of the enclosing function.
     const cow_string&
     name() const noexcept
-      { return this->m_name;  }
+      {
+        return this->m_name;
+      }
 
     // These functions access `m_saved_states`.
     // Under a number of circumstances, function overloads share a common

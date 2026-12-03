@@ -15,12 +15,16 @@ struct posix_file_closer
     constexpr
     bool
     is_null(handle_type fp) const noexcept
-      { return fp == nullptr;  }
+      {
+        return fp == nullptr;
+      }
 
     constexpr
     handle_type
     null() const noexcept
-      { return nullptr;  }
+      {
+        return nullptr;
+      }
 
     void
     close(handle_type fp) const noexcept

@@ -29,27 +29,39 @@ class Statement_Sequence
     // accessors
     const Compiler_Options&
     get_options() const noexcept
-      { return this->m_opts;  }
+      {
+        return this->m_opts;
+      }
 
     Compiler_Options&
     mut_options() noexcept
-      { return this->m_opts;  }
+      {
+        return this->m_opts;
+      }
 
     void
     set_options(const Compiler_Options& opts) noexcept
-      { this->m_opts = opts;  }
+      {
+        this->m_opts = opts;
+      }
 
     bool
     empty() const noexcept
-      { return this->m_stmts.empty();  }
+      {
+        return this->m_stmts.empty();
+      }
 
     const cow_vector<Statement>&
     get_statements() const noexcept
-      { return this->m_stmts;  }
+      {
+        return this->m_stmts;
+      }
 
     cow_vector<Statement>&
     mut_statements() noexcept
-      { return this->m_stmts;  }
+      {
+        return this->m_stmts;
+      }
 
     void
     clear() noexcept;

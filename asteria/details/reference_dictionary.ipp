@@ -40,7 +40,9 @@ struct Bucket
 
     explicit operator
     bool() const noexcept
-      { return this->next != nullptr;  }
+      {
+        return this->next != nullptr;
+      }
   };
 
 }  // namespace asteria::details_reference_dictionary

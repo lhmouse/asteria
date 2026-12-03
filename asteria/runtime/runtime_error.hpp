@@ -79,19 +79,27 @@ class Runtime_Error
     // accessors
     const char*
     what() const noexcept override
-      { return this->m_fmt.c_str();  }
+      {
+        return this->m_fmt.c_str();
+      }
 
     const Value&
     value() const noexcept
-      { return this->m_value;  }
+      {
+        return this->m_value;
+      }
 
     size_t
     count_frames() const noexcept
-      { return this->m_frames.size();  }
+      {
+        return this->m_frames.size();
+      }
 
     const Frame&
     frame(size_t index) const
-      { return this->m_frames.at(index);  }
+      {
+        return this->m_frames.at(index);
+      }
 
     void
     push_frame_catch(const Source_Location& sloc, const Value& val)

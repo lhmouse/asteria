@@ -112,7 +112,9 @@ class unique_ptr
     ASTERIA_PURE constexpr
     pointer
     get() const noexcept
-      { return this->m_sth.get();  }
+      {
+        return this->m_sth.get();
+      }
 
     ASTERIA_PURE
     typename add_lvalue_reference<element_type>::type
@@ -134,25 +136,35 @@ class unique_ptr
 
     ASTERIA_PURE explicit constexpr operator
     bool() const noexcept
-      { return static_cast<bool>(this->get());  }
+      {
+        return static_cast<bool>(this->get());
+      }
 
     ASTERIA_PURE constexpr operator
     pointer() const noexcept
-      { return this->get();  }
+      {
+        return this->get();
+      }
 
     constexpr
     const deleter_type&
     get_deleter() const noexcept
-      { return this->m_sth.as_deleter();  }
+      {
+        return this->m_sth.as_deleter();
+      }
 
     deleter_type&
     get_deleter() noexcept
-      { return this->m_sth.as_deleter();  }
+      {
+        return this->m_sth.as_deleter();
+      }
 
     // 23.11.1.2.5, modifiers
     pointer
     release() noexcept
-      { return this->m_sth.release();  }
+      {
+        return this->m_sth.release();
+      }
 
     // N.B. The return type differs from `std::unique_ptr`.
     unique_ptr&
@@ -168,81 +180,107 @@ constexpr
 bool
 operator==(const unique_ptr<xelemT, xdelT>& lhs,
       const unique_ptr<yelemT, ydelT>& rhs) noexcept
-  { return lhs.get() == rhs.get();  }
+  {
+    return lhs.get() == rhs.get();
+  }
 
 template<typename xelemT, typename xdelT, typename yelemT, typename ydelT>
 constexpr
 bool
 operator!=(const unique_ptr<xelemT, xdelT>& lhs,
       const unique_ptr<yelemT, ydelT>& rhs) noexcept
-  { return lhs.get() != rhs.get();  }
+  {
+    return lhs.get() != rhs.get();
+  }
 
 template<typename xelemT, typename xdelT, typename yelemT, typename ydelT>
 constexpr
 bool
 operator<(const unique_ptr<xelemT, xdelT>& lhs, const unique_ptr<yelemT, ydelT>& rhs)
-  { return lhs.get() < rhs.get();  }
+  {
+    return lhs.get() < rhs.get();
+  }
 
 template<typename xelemT, typename xdelT, typename yelemT, typename ydelT>
 constexpr
 bool
 operator>(const unique_ptr<xelemT, xdelT>& lhs, const unique_ptr<yelemT, ydelT>& rhs)
-  { return lhs.get() > rhs.get();  }
+  {
+    return lhs.get() > rhs.get();
+  }
 
 template<typename xelemT, typename xdelT, typename yelemT, typename ydelT>
 constexpr
 bool
 operator<=(const unique_ptr<xelemT, xdelT>& lhs, const unique_ptr<yelemT, ydelT>& rhs)
-  { return lhs.get() <= rhs.get();  }
+  {
+    return lhs.get() <= rhs.get();
+  }
 
 template<typename xelemT, typename xdelT, typename yelemT, typename ydelT>
 constexpr
 bool
 operator>=(const unique_ptr<xelemT, xdelT>& lhs, const unique_ptr<yelemT, ydelT>& rhs)
-  { return lhs.get() >= rhs.get();  }
+  {
+    return lhs.get() >= rhs.get();
+  }
 
 template<typename elemT, typename delT>
 constexpr
 bool
 operator==(const unique_ptr<elemT, delT>& lhs, nullptr_t) noexcept
-  { return !lhs;  }
+  {
+    return !lhs;
+  }
 
 template<typename elemT, typename delT>
 constexpr
 bool
 operator!=(const unique_ptr<elemT, delT>& lhs, nullptr_t) noexcept
-  { return !!lhs;  }
+  {
+    return !!lhs;
+  }
 
 template<typename elemT, typename delT>
 constexpr
 bool
 operator==(nullptr_t, const unique_ptr<elemT, delT>& rhs) noexcept
-  { return !rhs;  }
+  {
+    return !rhs;
+  }
 
 template<typename elemT, typename delT>
 constexpr
 bool
 operator!=(nullptr_t, const unique_ptr<elemT, delT>& rhs) noexcept
-  { return !!rhs;  }
+  {
+    return !!rhs;
+  }
 
 template<typename elemT, typename delT>
 inline
 void
 swap(unique_ptr<elemT, delT>& lhs, unique_ptr<elemT, delT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename charT, typename elementT, typename deleterT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const unique_ptr<elementT, deleterT>& rhs)
-  { return fmt << rhs.get();  }
+  {
+    return fmt << rhs.get();
+  }
 
 template<typename elementT, typename... paramsT>
 inline
 unique_ptr<elementT>
 make_unique(paramsT&&... params)
-  { return unique_ptr<elementT>(new elementT(forward<paramsT>(params)...));  }
+  {
+    return unique_ptr<elementT>(new elementT(forward<paramsT>(params)...));
+  }
 
 template<typename targetT, typename sourceT>
 ASTERIA_ALWAYS_INLINE

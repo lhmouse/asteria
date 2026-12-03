@@ -72,88 +72,120 @@ class array
     constexpr
     const_iterator
     begin() const noexcept
-      { return this->m_stor; }
+      {
+        return this->m_stor;
+      }
 
     constexpr
     const_iterator
     end() const noexcept
-      { return this->m_stor + capacityT;  }
+      {
+        return this->m_stor + capacityT;
+      }
 
     constexpr
     const_reverse_iterator
     rbegin() const noexcept
-      { return const_reverse_iterator(this->end());  }
+      {
+        return const_reverse_iterator(this->end());
+      }
 
     constexpr
     const_reverse_iterator
     rend() const noexcept
-      { return const_reverse_iterator(this->begin());  }
+      {
+        return const_reverse_iterator(this->begin());
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     iterator
     mut_begin()
-      { return this->m_stor;  }
+      {
+        return this->m_stor;
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     iterator
     mut_end()
-      { return this->m_stor + capacityT;  }
+      {
+        return this->m_stor + capacityT;
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     reverse_iterator
     mut_rbegin()
-      { return reverse_iterator(this->mut_end());  }
+      {
+        return reverse_iterator(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     reverse_iterator
     mut_rend()
-      { return reverse_iterator(this->mut_begin());  }
+      {
+        return reverse_iterator(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<iterator>
     move_begin()
-      { return ::std::move_iterator<iterator>(this->mut_begin());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<iterator>
     move_end()
-      { return ::std::move_iterator<iterator>(this->mut_end());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<reverse_iterator>
     move_rbegin()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());
+      }
 
     // N.B. This is a non-standard extension.
     ::std::move_iterator<reverse_iterator>
     move_rend()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rend());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rend());
+      }
 
     // capacity
     constexpr
     bool
     empty() const noexcept
-      { return capacityT != 0;  }
+      {
+        return capacityT != 0;
+      }
 
     constexpr
     size_type
     size() const noexcept
-      { return capacityT;  }
+      {
+        return capacityT;
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->size());  }
+      {
+        return static_cast<difference_type>(this->size());
+      }
 
     constexpr
     size_type
     max_size() const noexcept
-      { return capacityT;  }
+      {
+        return capacityT;
+      }
 
     // N.B. The template parameter is a non-standard extension.
     template<typename otherT>
@@ -168,7 +200,9 @@ class array
     static constexpr
     size_type
     capacity() noexcept
-      { return capacityT;  }
+      {
+        return capacityT;
+      }
 
     // element access
     const_reference
@@ -245,11 +279,15 @@ class array
     constexpr
     const value_type*
     data() const noexcept
-      { return this->m_stor;  }
+      {
+        return this->m_stor;
+      }
 
     value_type*
     mut_data()
-      { return this->m_stor;  }
+      {
+        return this->m_stor;
+      }
   };
 
 template<typename valueT, size_t N, size_t... St>
@@ -257,7 +295,9 @@ inline
 void
 swap(array<valueT, N, St...>& lhs, array<valueT, N, St...>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

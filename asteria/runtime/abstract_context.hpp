@@ -51,11 +51,15 @@ class Abstract_Context
   public:
     bool
     is_analytic() const noexcept
-      { return this->do_is_analytic();  }
+      {
+        return this->do_is_analytic();
+      }
 
     const Abstract_Context*
     get_parent_opt() const noexcept
-      { return this->do_get_parent_opt();  }
+      {
+        return this->do_get_parent_opt();
+      }
 
     const Reference*
     get_named_reference_opt(const phcow_string& name) const

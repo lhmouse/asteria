@@ -26,31 +26,45 @@ class Simple_Script
   public:
     const Compiler_Options&
     options() const noexcept
-      { return this->m_opts;  }
+      {
+        return this->m_opts;
+      }
 
     Compiler_Options&
     mut_options() noexcept
-      { return this->m_opts;  }
+      {
+        return this->m_opts;
+      }
 
     const Global_Context&
     global() const noexcept
-      { return this->m_global;  }
+      {
+        return this->m_global;
+      }
 
     Global_Context&
     mut_global() noexcept
-      { return this->m_global;  }
+      {
+        return this->m_global;
+      }
 
     explicit operator
     bool() const noexcept
-      { return static_cast<bool>(this->m_func);  }
+      {
+        return static_cast<bool>(this->m_func);
+      }
 
     operator
     const cow_function&() const noexcept
-      { return this->m_func;  }
+      {
+        return this->m_func;
+      }
 
     void
     reset() noexcept
-      { this->m_func.reset();  }
+      {
+        this->m_func.reset();
+      }
 
     // Manage global variables in the bundled context.
     refcnt_ptr<Variable>

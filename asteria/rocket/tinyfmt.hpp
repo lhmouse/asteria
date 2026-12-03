@@ -647,7 +647,9 @@ struct basic_formatter
     static
     void
     default_callback(tinyfmt_type& fmt, const void* ptr)
-      { fmt << *static_cast<const valueT*>(ptr);  }
+      {
+        fmt << *static_cast<const valueT*>(ptr);
+      }
 
     constexpr basic_formatter() noexcept
       :

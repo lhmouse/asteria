@@ -108,19 +108,27 @@ class Value
     // Accessors
     Type
     type() const noexcept
-      { return static_cast<Type>(this->m_stor.index());  }
+      {
+        return static_cast<Type>(this->m_stor.index());
+      }
 
     bool
     is_null() const noexcept
-      { return this->m_stor.index() == type_null;  }
+      {
+        return this->m_stor.index() == type_null;
+      }
 
     void
     clear() noexcept
-      { this->m_stor.emplace<V_null>();  }
+      {
+        this->m_stor.emplace<V_null>();
+      }
 
     bool
     is_boolean() const noexcept
-      { return this->m_stor.index() == type_boolean;  }
+      {
+        return this->m_stor.index() == type_boolean;
+      }
 
     V_boolean
     as_boolean() const
@@ -142,7 +150,9 @@ class Value
 
     bool
     is_integer() const noexcept
-      { return this->m_stor.index() == type_integer;  }
+      {
+        return this->m_stor.index() == type_integer;
+      }
 
     V_integer
     as_integer() const
@@ -164,7 +174,9 @@ class Value
 
     bool
     is_real() const noexcept
-      { return (this->type() >= type_integer) && (this->type() <= type_real);  }
+      {
+        return (this->type() >= type_integer) && (this->type() <= type_real);
+      }
 
     V_real
     as_real() const
@@ -192,7 +204,9 @@ class Value
 
     bool
     is_string() const noexcept
-      { return this->m_stor.index() == type_string;  }
+      {
+        return this->m_stor.index() == type_string;
+      }
 
     const V_string&
     as_string() const
@@ -214,7 +228,9 @@ class Value
 
     bool
     is_function() const noexcept
-      { return this->m_stor.index() == type_function;  }
+      {
+        return this->m_stor.index() == type_function;
+      }
 
     const V_function&
     as_function() const
@@ -236,7 +252,9 @@ class Value
 
     bool
     is_opaque() const noexcept
-      { return this->m_stor.index() == type_opaque;  }
+      {
+        return this->m_stor.index() == type_opaque;
+      }
 
     const V_opaque&
     as_opaque() const
@@ -258,7 +276,9 @@ class Value
 
     bool
     is_array() const noexcept
-      { return this->m_stor.index() == type_array;  }
+      {
+        return this->m_stor.index() == type_array;
+      }
 
     const V_array&
     as_array() const
@@ -280,7 +300,9 @@ class Value
 
     bool
     is_object() const noexcept
-      { return this->m_stor.index() == type_object;  }
+      {
+        return this->m_stor.index() == type_object;
+      }
 
     const V_object&
     as_object() const
@@ -391,12 +413,16 @@ class Value
 inline
 void
 swap(Value& lhs, Value& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 inline
 tinyfmt&
 operator<<(tinyfmt& fmt, const Value& value)
-  { return value.print_to(fmt);  }
+  {
+    return value.print_to(fmt);
+  }
 
 extern template class variant<ASTERIA_TYPES_AIXE9XIG_(V)>;
 extern template class optional<Value>;

@@ -22,11 +22,15 @@ class final_wrapper
 
     constexpr operator
     const allocT&() const noexcept
-      { return this->m_alloc;  }
+      {
+        return this->m_alloc;
+      }
 
     operator
     allocT&() noexcept
-      { return this->m_alloc;  }
+      {
+        return this->m_alloc;
+      }
   };
 
 // don't propagate

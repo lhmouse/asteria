@@ -40,15 +40,21 @@ class ascii_numget
     // accessors
     bool
     overflowed() const noexcept
-      { return this->m_ovfl;  }
+      {
+        return this->m_ovfl;
+      }
 
     bool
     underflowed() const noexcept
-      { return this->m_udfl;  }
+      {
+        return this->m_udfl;
+      }
 
     bool
     inexact() const noexcept
-      { return this->m_inxct;  }
+      {
+        return this->m_inxct;
+      }
 
     void
     clear() noexcept
@@ -61,11 +67,15 @@ class ascii_numget
     // Gets and sets the radix point.
     char
     radix_point() const noexcept
-      { return this->m_rdxp;  }
+      {
+        return this->m_rdxp;
+      }
 
     void
     set_radix_point(char rdxp) noexcept
-      { this->m_rdxp = rdxp;  }
+      {
+        this->m_rdxp = rdxp;
+      }
 
     // * boolean as `true` or `false`
     size_t

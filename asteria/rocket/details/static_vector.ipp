@@ -88,21 +88,29 @@ class storage_handle
     constexpr
     const allocator_type&
     as_allocator() const noexcept
-      { return static_cast<const allocator_base&>(*this);  }
+      {
+        return static_cast<const allocator_base&>(*this);
+      }
 
     allocator_type&
     as_allocator() noexcept
-      { return static_cast<allocator_base&>(*this);  }
+      {
+        return static_cast<allocator_base&>(*this);
+      }
 
     ASTERIA_CONST static constexpr
     size_type
     capacity() noexcept
-      { return capacityT;  }
+      {
+        return capacityT;
+      }
 
     constexpr
     size_type
     max_size() const noexcept
-      { return this->capacity();  }
+      {
+        return this->capacity();
+      }
 
     size_type
     check_size_add(size_type base, size_type add) const
@@ -120,16 +128,22 @@ class storage_handle
     ASTERIA_PURE constexpr
     const value_type*
     data() const noexcept
-      { return this->m_data;  }
+      {
+        return this->m_data;
+      }
 
     value_type*
     mut_data() noexcept
-      { return this->m_data;  }
+      {
+        return this->m_data;
+      }
 
     ASTERIA_PURE constexpr
     size_type
     size() const noexcept
-      { return this->m_nelem;  }
+      {
+        return this->m_nelem;
+      }
 
     template<typename... paramsT>
     value_type&
@@ -320,15 +334,21 @@ class iterator
   public:
     reference
     operator*() const noexcept
-      { return *(this->do_validate(this->m_cur, true));  }
+      {
+        return *(this->do_validate(this->m_cur, true));
+      }
 
     reference
     operator[](difference_type off) const noexcept
-      { return *(this->do_validate(this->m_cur + off, true));  }
+      {
+        return *(this->do_validate(this->m_cur + off, true));
+      }
 
     pointer
     operator->() const noexcept
-      { return ::std::addressof(**this);  }
+      {
+        return ::std::addressof(**this);
+      }
 
     iterator&
     operator+=(difference_type off) & noexcept
@@ -362,24 +382,34 @@ class iterator
 
     iterator&
     operator++() noexcept
-      { return *this += 1;  }
+      {
+        return *this += 1;
+      }
 
     iterator&
     operator--() noexcept
-      { return *this -= 1;  }
+      {
+        return *this -= 1;
+      }
 
     iterator
     operator++(int) noexcept
-      { return noadl::exchange(*this, *this + 1);  }
+      {
+        return noadl::exchange(*this, *this + 1);
+      }
 
     iterator
     operator--(int) noexcept
-      { return noadl::exchange(*this, *this - 1);  }
+      {
+        return noadl::exchange(*this, *this - 1);
+      }
 
     friend
     iterator
     operator+(difference_type off, const iterator& other) noexcept
-      { return other + off;  }
+      {
+        return other + off;
+      }
 
     template<typename yvalueT>
     difference_type
@@ -395,33 +425,45 @@ class iterator
     constexpr
     bool
     operator==(const iterator<vectorT, yvalueT>& other) const noexcept
-      { return this->m_cur == other.m_cur;  }
+      {
+        return this->m_cur == other.m_cur;
+      }
 
     template<typename yvalueT>
     constexpr
     bool
     operator!=(const iterator<vectorT, yvalueT>& other) const noexcept
-      { return this->m_cur != other.m_cur;  }
+      {
+        return this->m_cur != other.m_cur;
+      }
 
     template<typename yvalueT>
     bool
     operator<(const iterator<vectorT, yvalueT>& other) const noexcept
-      { return *this - other < 0;  }
+      {
+        return *this - other < 0;
+      }
 
     template<typename yvalueT>
     bool
     operator>(const iterator<vectorT, yvalueT>& other) const noexcept
-      { return *this - other > 0;  }
+      {
+        return *this - other > 0;
+      }
 
     template<typename yvalueT>
     bool
     operator<=(const iterator<vectorT, yvalueT>& other) const noexcept
-      { return *this - other <= 0;  }
+      {
+        return *this - other <= 0;
+      }
 
     template<typename yvalueT>
     bool
     operator>=(const iterator<vectorT, yvalueT>& other) const noexcept
-      { return *this - other >= 0;  }
+      {
+        return *this - other >= 0;
+      }
   };
 
 }  // namespace details_static_vector

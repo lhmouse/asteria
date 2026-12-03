@@ -68,7 +68,9 @@ class recursive_mutex
 
         explicit constexpr operator
         bool() const noexcept
-          { return this->m_mtx != nullptr;  }
+          {
+            return this->m_mtx != nullptr;
+          }
 
         ~unique_lock()
           {
@@ -102,7 +104,9 @@ class recursive_mutex
 inline
 void
 swap(recursive_mutex::unique_lock& lhs, recursive_mutex::unique_lock& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

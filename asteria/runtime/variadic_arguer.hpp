@@ -30,23 +30,33 @@ class Variadic_Arguer
   public:
     const Source_Location&
     sloc() const noexcept
-      { return this->m_sloc;  }
+      {
+        return this->m_sloc;
+      }
 
     const cow_string&
     func() const noexcept
-      { return this->m_func;  }
+      {
+        return this->m_func;
+      }
 
     bool
     empty() const noexcept
-      { return this->m_vargs.empty();  }
+      {
+        return this->m_vargs.empty();
+      }
 
     size_t
     size() const noexcept
-      { return this->m_vargs.size();  }
+      {
+        return this->m_vargs.size();
+      }
 
     const Reference&
     arg(size_t index) const
-      { return this->m_vargs.at(index);  }
+      {
+        return this->m_vargs.at(index);
+      }
 
     tinyfmt&
     describe(tinyfmt& fmt) const override;

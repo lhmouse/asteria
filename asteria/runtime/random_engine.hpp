@@ -69,16 +69,22 @@ class Random_Engine
     static constexpr
     result_type
     min() noexcept
-      { return 0; }
+      {
+        return 0;
+      }
 
     static constexpr
     result_type
     max() noexcept
-      { return UINT32_MAX;  }
+      {
+        return UINT32_MAX;
+      }
 
     result_type
     operator()() noexcept
-      { return this->bump();  }
+      {
+        return this->bump();
+      }
   };
 
 }  // namespace asteria

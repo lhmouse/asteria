@@ -90,7 +90,9 @@ class basic_prehashed_string
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(other.m_sth.as_hasher(), other.m_sth.as_key_equal())
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     basic_prehashed_string(basic_prehashed_string&& other)
       noexcept(conjunction<is_nothrow_constructible<string_type>,
@@ -99,7 +101,9 @@ class basic_prehashed_string
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(other.m_sth.as_hasher(), other.m_sth.as_key_equal())
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     basic_prehashed_string&
     operator=(initializer_list<value_type> init) &
@@ -136,16 +140,22 @@ class basic_prehashed_string
     constexpr
     const string_type&
     rdstr() const noexcept
-      { return this->m_sth.str();  }
+      {
+        return this->m_sth.str();
+      }
 
     operator
     const string_type&() const noexcept
-      { return this->m_sth.str();  }
+      {
+        return this->m_sth.str();
+      }
 
     constexpr
     size_t
     rdhash() const noexcept
-      { return this->m_sth.hval();  }
+      {
+        return this->m_sth.hval();
+      }
 
     constexpr
     bool
@@ -171,46 +181,64 @@ class basic_prehashed_string
     // 24.3.2.3, iterators
     const_iterator
     begin() const noexcept
-      { return this->m_sth.str().begin();  }
+      {
+        return this->m_sth.str().begin();
+      }
 
     const_iterator
     end() const noexcept
-      { return this->m_sth.str().end();  }
+      {
+        return this->m_sth.str().end();
+      }
 
     const_reverse_iterator
     rbegin() const noexcept
-      { return this->m_sth.str().rbegin();  }
+      {
+        return this->m_sth.str().rbegin();
+      }
 
     const_reverse_iterator
     rend() const noexcept
-      { return this->m_sth.str().rend();  }
+      {
+        return this->m_sth.str().rend();
+      }
 
     // 24.3.2.4, capacity
     constexpr
     bool
     empty() const noexcept
-      { return this->m_sth.str().empty();  }
+      {
+        return this->m_sth.str().empty();
+      }
 
     constexpr
     size_type
     size() const noexcept
-      { return this->m_sth.str().size();  }
+      {
+        return this->m_sth.str().size();
+      }
 
     constexpr
     size_type
     length() const noexcept
-      { return this->m_sth.str().length();  }
+      {
+        return this->m_sth.str().length();
+      }
 
     // N.B. This is a non-standard extension.
     constexpr
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->m_sth.str().size());  }
+      {
+        return static_cast<difference_type>(this->m_sth.str().size());
+      }
 
     constexpr
     size_type
     max_size() const noexcept
-      { return this->m_sth.str().max_size();  }
+      {
+        return this->m_sth.str().max_size();
+      }
 
     basic_prehashed_string&
     clear()
@@ -223,19 +251,27 @@ class basic_prehashed_string
     // 24.3.2.5, element access
     const_reference
     at(size_type pos) const
-      { return this->m_sth.str().at(pos);  }
+      {
+        return this->m_sth.str().at(pos);
+      }
 
     const_reference
     operator[](size_type pos) const noexcept
-      { return this->m_sth.str()[pos];  }
+      {
+        return this->m_sth.str()[pos];
+      }
 
     const_reference
     front() const noexcept
-      { return this->m_sth.str().front();  }
+      {
+        return this->m_sth.str().front();
+      }
 
     const_reference
     back() const noexcept
-      { return this->m_sth.str().back();  }
+      {
+        return this->m_sth.str().back();
+      }
 
     template<typename... paramsT>
     basic_prehashed_string&
@@ -247,22 +283,30 @@ class basic_prehashed_string
 
     size_type
     copy(size_type tpos, value_type* s, size_type tn) const
-      { return this->m_sth.str().copy(tpos, s, tn);  }
+      {
+        return this->m_sth.str().copy(tpos, s, tn);
+      }
 
     size_type
     copy(value_type* s, size_type tn) const
-      { return this->m_sth.str().copy(s, tn);  }
+      {
+        return this->m_sth.str().copy(s, tn);
+      }
 
     // 24.3.2.7, string operations
     constexpr
     const value_type*
     data() const noexcept
-      { return this->m_sth.str().data();  }
+      {
+        return this->m_sth.str().data();
+      }
 
     constexpr
     const value_type*
     c_str() const noexcept
-      { return this->m_sth.str().c_str();  }
+      {
+        return this->m_sth.str().c_str();
+      }
   };
 
 template<typename stringT, typename hashT, typename eqT>
@@ -274,14 +318,18 @@ struct basic_prehashed_string<stringT, hashT, eqT>::hash
     constexpr
     result_type
     operator()(const basic_prehashed_string& str) const noexcept
-      { return str.rdhash();  }
+      {
+        return str.rdhash();
+      }
 
     template<typename otherT>
     constexpr
     result_type
     operator()(const otherT& other)
       const noexcept(noexcept(declval<hasher&&>() (declval<const otherT&>())))
-      { return hasher() (other);  }
+      {
+        return hasher() (other);
+      }
   };
 
 template<typename stringT, typename hashT, typename eqT>
@@ -290,21 +338,27 @@ bool
 operator==(const basic_prehashed_string<stringT, hashT, eqT>& lhs,
            const basic_prehashed_string<stringT, hashT, eqT>& rhs)
       noexcept(noexcept(lhs.equals(rhs)))
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 template<typename stringT, typename hashT, typename eqT, typename otherT>
 constexpr
 bool
 operator==(const basic_prehashed_string<stringT, hashT, eqT>& lhs, const otherT& rhs)
       noexcept(noexcept(lhs.equals(rhs)))
-  { return lhs.equals(rhs);  }
+  {
+    return lhs.equals(rhs);
+  }
 
 template<typename stringT, typename hashT, typename eqT, typename otherT>
 constexpr
 bool
 operator==(const otherT& lhs, const basic_prehashed_string<stringT, hashT, eqT>& rhs)
       noexcept(noexcept(rhs.equals(lhs)))
-  { return rhs.equals(lhs);  }
+  {
+    return rhs.equals(lhs);
+  }
 
 template<typename stringT, typename hashT, typename eqT>
 constexpr
@@ -312,34 +366,44 @@ bool
 operator!=(const basic_prehashed_string<stringT, hashT, eqT>& lhs,
            const basic_prehashed_string<stringT, hashT, eqT>& rhs)
       noexcept(noexcept(lhs.equals(rhs)))
-  { return not lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 template<typename stringT, typename hashT, typename eqT, typename otherT>
 constexpr
 bool
 operator!=(const basic_prehashed_string<stringT, hashT, eqT>& lhs, const otherT& rhs)
       noexcept(noexcept(lhs.equals(rhs)))
-  { return not lhs.equals(rhs);  }
+  {
+    return !lhs.equals(rhs);
+  }
 
 template<typename stringT, typename hashT, typename eqT, typename otherT>
 constexpr
 bool
 operator!=(const otherT& lhs, const basic_prehashed_string<stringT, hashT, eqT>& rhs)
       noexcept(noexcept(rhs.equals(lhs)))
-  { return not rhs.equals(lhs);  }
+  {
+    return !rhs.equals(lhs);
+  }
 
 template<typename stringT, typename hashT, typename eqT>
 inline
 void
 swap(basic_prehashed_string<stringT, hashT, eqT>& lhs, basic_prehashed_string<stringT, hashT, eqT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename charT, typename stringT, typename hashT, typename eqT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const basic_prehashed_string<stringT, hashT, eqT>& str)
-  { return fmt << str.rdstr();  }
+  {
+    return fmt << str.rdstr();
+  }
 
 // aliases
 using phcow_string     = basic_prehashed_string<cow_string,    cow_string::hasher>;

@@ -15,12 +15,16 @@ struct posix_dir_closer
     constexpr
     bool
     is_null(handle_type dp) const noexcept
-      { return dp == nullptr;  }
+      {
+        return dp == nullptr;
+      }
 
     constexpr
     handle_type
     null() const noexcept
-      { return nullptr;  }
+      {
+        return nullptr;
+      }
 
     void
     close(handle_type dp) const noexcept

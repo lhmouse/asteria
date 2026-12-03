@@ -115,31 +115,45 @@ class basic_tinyfmt_str
     // Gets the internal string.
     const string_type&
     get_string() const noexcept
-      { return this->m_str;  }
+      {
+        return this->m_str;
+      }
 
     const char_type*
     c_str() const noexcept
-      { return this->m_str.c_str();  }
+      {
+        return this->m_str.c_str();
+      }
 
     size_t
     length() const noexcept
-      { return this->m_str.length();  }
+      {
+        return this->m_str.length();
+      }
 
     const char_type*
     data() const noexcept
-      { return this->m_str.data();  }
+      {
+        return this->m_str.data();
+      }
 
     size_t
     size() const noexcept
-      { return this->m_str.size();  }
+      {
+        return this->m_str.size();
+      }
 
     ptrdiff_t
     ssize() const noexcept
-      { return this->m_str.ssize();  }
+      {
+        return this->m_str.ssize();
+      }
 
     size_t
     capacity() const noexcept
-      { return this->m_str.capacity();  }
+      {
+        return this->m_str.capacity();
+      }
 
     basic_tinyfmt_str&
     reserve(size_t res_arg)
@@ -369,7 +383,9 @@ inline
 void
 swap(basic_tinyfmt_str<charT, allocT>& lhs, basic_tinyfmt_str<charT, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 using tinyfmt_str     = basic_tinyfmt_str<char>;
 using wtinyfmt_str    = basic_tinyfmt_str<wchar_t>;

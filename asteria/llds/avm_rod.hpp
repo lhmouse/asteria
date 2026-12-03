@@ -134,7 +134,9 @@ class AVM_Rod
 
     bool
     empty() const noexcept
-      { return this->m_einit == 0;  }
+      {
+        return this->m_einit == 0;
+      }
 
     void
     clear() noexcept;
@@ -165,7 +167,9 @@ class AVM_Rod
 inline
 void
 swap(AVM_Rod& lhs, AVM_Rod& rhs) noexcept
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

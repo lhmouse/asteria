@@ -62,37 +62,53 @@ class basic_bucket
     constexpr
     const_pointer
     get() const noexcept
-      { return this->m_qval;  }
+      {
+        return this->m_qval;
+      }
 
     pointer
     get() noexcept
-      { return this->m_qval;  }
+      {
+        return this->m_qval;
+      }
 
     pointer
     exchange(pointer qval) noexcept
-      { return noadl::exchange(this->m_qval, qval);  }
+      {
+        return noadl::exchange(this->m_qval, qval);
+      }
 
     explicit constexpr operator
     bool() const noexcept
-      { return static_cast<bool>(this->m_qval);  }
+      {
+        return static_cast<bool>(this->m_qval);
+      }
 
     constexpr
     const value_type&
     operator*() const
-      { return *(this->m_qval);  }
+      {
+        return *(this->m_qval);
+      }
 
     value_type&
     operator*()
-      { return *(this->m_qval);  }
+      {
+        return *(this->m_qval);
+      }
 
     constexpr
     const value_type*
     operator->() const noexcept
-      { return noadl::unfancy(this->m_qval);  }
+      {
+        return noadl::unfancy(this->m_qval);
+      }
 
     value_type*
     operator->() noexcept
-      { return noadl::unfancy(this->m_qval);  }
+      {
+        return noadl::unfancy(this->m_qval);
+      }
   };
 
 template<typename allocT, typename hashT>
@@ -161,16 +177,22 @@ struct basic_storage
     static constexpr
     size_t
     max_nbkt_for_nblk(size_type nblk) noexcept
-      { return (nblk - 1) * sizeof(basic_storage) / sizeof(bucket_type) + 1;  }
+      {
+        return (nblk - 1) * sizeof(basic_storage) / sizeof(bucket_type) + 1;
+      }
 
     constexpr
     bool
     compatible(const basic_storage& other) const noexcept
-      { return static_cast<const allocator_type&>(*this) == static_cast<const allocator_type&>(other);  }
+      {
+        return static_cast<const allocator_type&>(*this) == static_cast<const allocator_type&>(other);
+      }
 
     size_t
     bucket_count() const noexcept
-      { return this->max_nbkt_for_nblk(this->nblk);  }
+      {
+        return this->max_nbkt_for_nblk(this->nblk);
+      }
 
     template<typename... paramsT>
     pointer
@@ -201,7 +223,9 @@ struct basic_storage
     constexpr
     size_t
     hash(const ykeyT& ykey) const noexcept
-      { return static_cast<const hasher&>(*this) (ykey);  }
+      {
+        return static_cast<const hasher&>(*this) (ykey);
+      }
 
     // This function does not check for duplicate keys.
     bucket_type*
@@ -383,7 +407,9 @@ class storage_handle
     constexpr
 #endif
     ~storage_handle()
-      { this->do_reset(nullptr);  }
+      {
+        this->do_reset(nullptr);
+      }
 
     storage_handle(const storage_handle&) = delete;
     storage_handle& operator=(const storage_handle&) = delete;
@@ -420,29 +446,41 @@ class storage_handle
     constexpr
     const hasher&
     as_hasher() const noexcept
-      { return static_cast<const hasher_base&>(*this);  }
+      {
+        return static_cast<const hasher_base&>(*this);
+      }
 
     hasher&
     as_hasher() noexcept
-      { return static_cast<hasher_base&>(*this);  }
+      {
+        return static_cast<hasher_base&>(*this);
+      }
 
     constexpr
     const key_equal&
     as_key_equal() const noexcept
-      { return static_cast<const key_equal_base&>(*this);  }
+      {
+        return static_cast<const key_equal_base&>(*this);
+      }
 
     key_equal&
     as_key_equal() noexcept
-      { return static_cast<key_equal_base&>(*this);  }
+      {
+        return static_cast<key_equal_base&>(*this);
+      }
 
     constexpr
     const allocator_type&
     as_allocator() const noexcept
-      { return static_cast<const allocator_base&>(*this);  }
+      {
+        return static_cast<const allocator_base&>(*this);
+      }
 
     allocator_type&
     as_allocator() noexcept
-      { return static_cast<allocator_base&>(*this);  }
+      {
+        return static_cast<allocator_base&>(*this);
+      }
 
     ASTERIA_PURE
     bool
@@ -476,7 +514,9 @@ class storage_handle
     ASTERIA_PURE
     size_type
     capacity() const noexcept
-      { return this->bucket_count() / max_load_factor_reciprocal;  }
+      {
+        return this->bucket_count() / max_load_factor_reciprocal;
+      }
 
     size_type
     max_size() const noexcept
@@ -714,7 +754,9 @@ class storage_handle
 
     void
     exchange_with(storage_handle& other) noexcept
-      { ::std::swap(this->m_qstor, other.m_qstor);  }
+      {
+        ::std::swap(this->m_qstor, other.m_qstor);
+      }
   };
 
 class stringified_key
@@ -725,56 +767,86 @@ class stringified_key
   public:
     // Hacks...
     stringified_key(bool val) noexcept
-      { ::std::memcpy(this->m_temp, "false\0__true\0__" + val * 8U, 8U);  }
+      {
+        ::std::memcpy(this->m_temp, "false\0__true\0__" + val * 8U, 8U);
+      }
 
     stringified_key(signed char val) noexcept
-      { ::std::sprintf(this->m_temp, "%d", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%d", val);
+      }
 
     stringified_key(unsigned char val) noexcept
-      { ::std::sprintf(this->m_temp, "%u", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%u", val);
+      }
 
     stringified_key(signed short val) noexcept
-      { ::std::sprintf(this->m_temp, "%d", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%d", val);
+      }
 
     stringified_key(unsigned short val) noexcept
-      { ::std::sprintf(this->m_temp, "%u", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%u", val);
+      }
 
     stringified_key(signed val) noexcept
-      { ::std::sprintf(this->m_temp, "%d", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%d", val);
+      }
 
     stringified_key(unsigned val) noexcept
-      { ::std::sprintf(this->m_temp, "%u", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%u", val);
+      }
 
     stringified_key(signed long val) noexcept
-      { ::std::sprintf(this->m_temp, "%ld", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%ld", val);
+      }
 
     stringified_key(unsigned long val) noexcept
-      { ::std::sprintf(this->m_temp, "%lu", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%lu", val);
+      }
 
     stringified_key(signed long long val) noexcept
-      { ::std::sprintf(this->m_temp, "%lld", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%lld", val);
+      }
 
     stringified_key(unsigned long long val) noexcept
-      { ::std::sprintf(this->m_temp, "%llu", val);  }
+      {
+        ::std::sprintf(this->m_temp, "%llu", val);
+      }
 
     template<typename valueT,
     ASTERIA_ENABLE_IF(is_enum<valueT>::value)>
     stringified_key(valueT val) noexcept
-      { ::std::sprintf(this->m_temp, "%lld", static_cast<long long>(val));  }
+      {
+        ::std::sprintf(this->m_temp, "%lld", static_cast<long long>(val));
+      }
 
     template<typename somethingT>
     stringified_key(somethingT* ptr) noexcept
-      { ::std::sprintf(this->m_temp, "%p", reinterpret_cast<const volatile void*>(ptr));  }
+      {
+        ::std::sprintf(this->m_temp, "%p", reinterpret_cast<const volatile void*>(ptr));
+      }
 
     template<typename valueT,
     ASTERIA_DISABLE_IF(is_scalar<valueT>::value)>
     stringified_key(const valueT& /*val*/) noexcept
-      { ::std::strcpy(this->m_temp, "[not printable]");  }
+      {
+        ::std::strcpy(this->m_temp, "[not printable]");
+      }
 
   public:
     const char*
     c_str() const noexcept
-      { return this->m_temp;  }
+      {
+        return this->m_temp;
+      }
   };
 
 template<typename hashmapT, typename valueT,
@@ -889,39 +961,55 @@ class iterator
   public:
     reference
     operator*() const noexcept
-      { return **(this->do_validate(this->m_cur, true));  }
+      {
+        return **(this->do_validate(this->m_cur, true));
+      }
 
     pointer
     operator->() const noexcept
-      { return ::std::addressof(**this);  }
+      {
+        return ::std::addressof(**this);
+      }
 
     iterator&
     operator++() noexcept
-      { return *this = this->do_next();  }
+      {
+        return *this = this->do_next();
+      }
 
     iterator&
     operator--() noexcept
-      { return *this = this->do_prev();  }
+      {
+        return *this = this->do_prev();
+      }
 
     iterator
     operator++(int) noexcept
-      { return noadl::exchange(*this, this->do_next());  }
+      {
+        return noadl::exchange(*this, this->do_next());
+      }
 
     iterator
     operator--(int) noexcept
-      { return noadl::exchange(*this, this->do_prev());  }
+      {
+        return noadl::exchange(*this, this->do_prev());
+      }
 
     template<typename ybucketT>
     constexpr
     bool
     operator==(const iterator<hashmapT, ybucketT>& other) const noexcept
-      { return this->m_cur == other.m_cur;  }
+      {
+        return this->m_cur == other.m_cur;
+      }
 
     template<typename ybucketT>
     constexpr
     bool
     operator!=(const iterator<hashmapT, ybucketT>& other) const noexcept
-      { return this->m_cur != other.m_cur;  }
+      {
+        return this->m_cur != other.m_cur;
+      }
   };
 
 }  // namespace details_cow_hashmap

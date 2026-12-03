@@ -70,32 +70,44 @@ class cow_vector
       :
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                     other.m_sth.as_allocator()))
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     cow_vector(const cow_vector& other, const allocator_type& alloc) noexcept
       :
         m_sth(alloc)
-      { this->m_sth.share_with(other.m_sth);  }
+      {
+        this->m_sth.share_with(other.m_sth);
+      }
 
     cow_vector(cow_vector&& other) noexcept
       :
         m_sth(move(other.m_sth.as_allocator()))
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     cow_vector(cow_vector&& other, const allocator_type& alloc) noexcept
       :
         m_sth(alloc)
-      { this->m_sth.exchange_with(other.m_sth);  }
+      {
+        this->m_sth.exchange_with(other.m_sth);
+      }
 
     explicit cow_vector(size_type n, const allocator_type& alloc = allocator_type())
       :
         cow_vector(alloc)
-      { this->assign(n);  }
+      {
+        this->assign(n);
+      }
 
     cow_vector(size_type n, const value_type& value, const allocator_type& alloc = allocator_type())
       :
         cow_vector(alloc)
-      { this->assign(n, value);  }
+      {
+        this->assign(n, value);
+      }
 
     // N.B. This is a non-standard extension.
     template<typename firstT, typename... restT,
@@ -104,19 +116,25 @@ class cow_vector
     cow_vector(size_type n, const firstT& first, const restT&... rest)
       :
         cow_vector()
-      { this->assign(n, first, rest...);  }
+      {
+        this->assign(n, first, rest...);
+      }
 
     template<typename inputT,
     ASTERIA_ENABLE_IF(is_input_iterator<inputT>::value)>
     cow_vector(inputT first, inputT last, const allocator_type& alloc = allocator_type())
       :
         cow_vector(alloc)
-      { this->assign(move(first), move(last));  }
+      {
+        this->assign(move(first), move(last));
+      }
 
     cow_vector(initializer_list<value_type> init, const allocator_type& alloc = allocator_type())
       :
         cow_vector(alloc)
-      { this->assign(init.begin(), init.end());  }
+      {
+        this->assign(init.begin(), init.end());
+      }
 
     cow_vector&
     operator=(const cow_vector& other) & noexcept
@@ -208,85 +226,117 @@ class cow_vector
     // iterators
     const_iterator
     begin() const noexcept
-      { return const_iterator(this->data(), 0, this->size());  }
+      {
+        return const_iterator(this->data(), 0, this->size());
+      }
 
     const_iterator
     end() const noexcept
-      { return const_iterator(this->data(), this->size(), this->size());  }
+      {
+        return const_iterator(this->data(), this->size(), this->size());
+      }
 
     const_reverse_iterator
     rbegin() const noexcept
-      { return const_reverse_iterator(this->end());  }
+      {
+        return const_reverse_iterator(this->end());
+      }
 
     const_reverse_iterator
     rend() const noexcept
-      { return const_reverse_iterator(this->begin());  }
+      {
+        return const_reverse_iterator(this->begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     iterator
     mut_begin()
-      { return iterator(this->mut_data(), 0, this->size());  }
+      {
+        return iterator(this->mut_data(), 0, this->size());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     iterator
     mut_end()
-      { return iterator(this->mut_data(), this->size(), this->size());  }
+      {
+        return iterator(this->mut_data(), this->size(), this->size());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     reverse_iterator
     mut_rbegin()
-      { return reverse_iterator(this->mut_end());  }
+      {
+        return reverse_iterator(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     reverse_iterator
     mut_rend()
-      { return reverse_iterator(this->mut_begin());  }
+      {
+        return reverse_iterator(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<iterator>
     move_begin()
-      { return ::std::move_iterator<iterator>(this->mut_begin());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_begin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<iterator>
     move_end()
-      { return ::std::move_iterator<iterator>(this->mut_end());  }
+      {
+        return ::std::move_iterator<iterator>(this->mut_end());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<reverse_iterator>
     move_rbegin()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rbegin());
+      }
 
     // N.B. This is a non-standard extension.
     // N.B. This function may throw `std::bad_alloc`.
     ::std::move_iterator<reverse_iterator>
     move_rend()
-      { return ::std::move_iterator<reverse_iterator>(this->mut_rend());  }
+      {
+        return ::std::move_iterator<reverse_iterator>(this->mut_rend());
+      }
 
     // 26.3.11.3, capacity
     bool
     empty() const noexcept
-      { return this->m_sth.size() == 0;  }
+      {
+        return this->m_sth.size() == 0;
+      }
 
     size_type
     size() const noexcept
-      { return this->m_sth.size();  }
+      {
+        return this->m_sth.size();
+      }
 
     // N.B. This is a non-standard extension.
     difference_type
     ssize() const noexcept
-      { return static_cast<difference_type>(this->size());  }
+      {
+        return static_cast<difference_type>(this->size());
+      }
 
     size_type
     max_size() const noexcept
-      { return this->m_sth.max_size();  }
+      {
+        return this->m_sth.max_size();
+      }
 
     // N.B. The return type and the parameter pack are non-standard extensions.
     template<typename... paramsT>
@@ -300,7 +350,9 @@ class cow_vector
 
     size_type
     capacity() const noexcept
-      { return this->m_sth.capacity();  }
+      {
+        return this->m_sth.capacity();
+      }
 
     // N.B. The return type is a non-standard extension.
     cow_vector&
@@ -359,12 +411,16 @@ class cow_vector
     // N.B. This is a non-standard extension.
     bool
     unique() const noexcept
-      { return this->m_sth.unique();  }
+      {
+        return this->m_sth.unique();
+      }
 
     // N.B. This is a non-standard extension.
     int
     use_count() const noexcept
-      { return this->m_sth.use_count();  }
+      {
+        return this->m_sth.use_count();
+      }
 
     // element access
     const_reference
@@ -749,7 +805,9 @@ class cow_vector
     // 26.3.11.4, data access
     const value_type*
     data() const noexcept
-      { return this->m_sth.data();  }
+      {
+        return this->m_sth.data();
+      }
 
     // Get a pointer to mutable data.
     // N.B. This is a non-standard extension.
@@ -769,11 +827,15 @@ class cow_vector
     constexpr
     const allocator_type&
     get_allocator() const noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
 
     allocator_type&
     get_allocator() noexcept
-      { return this->m_sth.as_allocator();  }
+      {
+        return this->m_sth.as_allocator();
+      }
   };
 
 template<typename valueT, typename allocT>
@@ -781,7 +843,9 @@ inline
 void
 swap(cow_vector<valueT, allocT>& lhs, cow_vector<valueT, allocT>& rhs)
       noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 }  // namespace asteria
 #endif

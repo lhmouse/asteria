@@ -51,11 +51,15 @@ struct Handler_exit : Handler
   {
     const char*
     cmd() const override
-      { return "exit";  }
+      {
+        return "exit";
+      }
 
     const char*
     oneline() const override
-      { return "exit the interpreter";  }
+      {
+        return "exit the interpreter";
+      }
 
     const char*
     help() const override
@@ -107,11 +111,15 @@ struct Handler_help : Handler
   {
     const char*
     cmd() const override
-      { return "help";  }
+      {
+        return "help";
+      }
 
     const char*
     oneline() const override
-      { return "obtain information about a command";  }
+      {
+        return "obtain information about a command";
+      }
 
     const char*
     help() const override
@@ -169,11 +177,15 @@ struct Handler_heredoc : Handler
   {
     const char*
     cmd() const override
-      { return "heredoc";  }
+      {
+        return "heredoc";
+      }
 
     const char*
     oneline() const override
-      { return "enter heredoc mode";  }
+      {
+        return "enter heredoc mode";
+      }
 
     const char*
     help() const override
@@ -207,11 +219,15 @@ struct Handler_source : Handler
   {
     const char*
     cmd() const override
-      { return "source";  }
+      {
+        return "source";
+      }
 
     const char*
     oneline() const override
-      { return "load and execute a script file";  }
+      {
+        return "load and execute a script file";
+      }
 
     const char*
     help() const override
@@ -310,11 +326,15 @@ struct Handler_again : Handler
   {
     const char*
     cmd() const override
-      { return "again";  }
+      {
+        return "again";
+      }
 
     const char*
     oneline() const override
-      { return "reload last compiled snippet";  }
+      {
+        return "reload last compiled snippet";
+      }
 
     const char*
     help() const override

@@ -42,7 +42,9 @@ class basic_storage
       { }
 
     ~basic_storage()
-      { this->deallocate();  }
+      {
+        this->deallocate();
+      }
 
     basic_storage(const basic_storage&) = delete;
     basic_storage& operator=(const basic_storage&) = delete;
@@ -50,27 +52,39 @@ class basic_storage
   public:
     const allocator_type&
     as_allocator() const noexcept
-      { return static_cast<const allocator_base&>(*this);  }
+      {
+        return static_cast<const allocator_base&>(*this);
+      }
 
     allocator_type&
     as_allocator() noexcept
-      { return static_cast<allocator_base&>(*this);  }
+      {
+        return static_cast<allocator_base&>(*this);
+      }
 
     const value_type*
     data() const noexcept
-      { return noadl::unfancy(this->m_ptr);  }
+      {
+        return noadl::unfancy(this->m_ptr);
+      }
 
     value_type*
     mut_data() noexcept
-      { return noadl::unfancy(this->m_ptr);  }
+      {
+        return noadl::unfancy(this->m_ptr);
+      }
 
     size_type
     max_size() const noexcept
-      { return allocator_traits<allocator_type>::max_size(*this);  }
+      {
+        return allocator_traits<allocator_type>::max_size(*this);
+      }
 
     size_type
     capacity() const noexcept
-      { return this->m_cap;  }
+      {
+        return this->m_cap;
+      }
 
     ASTERIA_NEVER_INLINE
     size_type

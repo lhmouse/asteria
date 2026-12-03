@@ -36,7 +36,9 @@ class stored_handle
       { }
 
     ~stored_handle()
-      { this->reset(this->as_closer().null());  }
+      {
+        this->reset(this->as_closer().null());
+      }
 
     stored_handle(const stored_handle&) = delete;
     stored_handle& operator=(const stored_handle&) = delete;
@@ -44,16 +46,22 @@ class stored_handle
   public:
     const closer_type&
     as_closer() const noexcept
-      { return static_cast<const closer_base&>(*this);  }
+      {
+        return static_cast<const closer_base&>(*this);
+      }
 
     closer_type&
     as_closer() noexcept
-      { return static_cast<closer_base&>(*this);  }
+      {
+        return static_cast<closer_base&>(*this);
+      }
 
     constexpr
     const handle_type&
     get() const noexcept
-      { return this->m_hv;  }
+      {
+        return this->m_hv;
+      }
 
     handle_type
     release() noexcept
@@ -78,7 +86,9 @@ class stored_handle
 
     void
     exchange_with(stored_handle& other) noexcept
-      { ::std::swap(this->m_hv, other.m_hv);  }
+      {
+        ::std::swap(this->m_hv, other.m_hv);
+      }
   };
 
 template<typename handleT, typename closerT>
@@ -97,17 +107,23 @@ class closer_wrapper
     constexpr
     handleT
     null() const noexcept
-      { return handleT();  }
+      {
+        return handleT();
+      }
 
     constexpr
     bool
     is_null(handleT hv) const noexcept
-      { return static_cast<bool>(hv) == false;  }
+      {
+        return static_cast<bool>(hv) == false;
+      }
 
     constexpr
     void
     close(handleT hv) noexcept
-      { this->m_cl(hv);  }
+      {
+        this->m_cl(hv);
+      }
   };
 
 }  // namespace details_unique_handle

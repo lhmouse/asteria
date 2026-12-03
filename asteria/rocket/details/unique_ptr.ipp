@@ -26,12 +26,16 @@ struct deleter_reference
 
     constexpr operator
     deleterT&() const noexcept
-      { return *(this->m_del);  }
+      {
+        return *(this->m_del);
+      }
 
     constexpr
     deleterT&
     get() const noexcept
-      { return *(this->m_del);  }
+      {
+        return *(this->m_del);
+      }
   };
 
 // deleter base wrapper
@@ -62,7 +66,9 @@ class stored_pointer_impl<pointerT, deleterT, true, true, false>
       { }
 
     ~stored_pointer_impl()
-      { this->reset(nullptr);  }
+      {
+        this->reset(nullptr);
+      }
 
     stored_pointer_impl(const stored_pointer_impl&) = delete;
     stored_pointer_impl& operator=(const stored_pointer_impl&) = delete;
@@ -70,16 +76,22 @@ class stored_pointer_impl<pointerT, deleterT, true, true, false>
   public:
     const deleter_type&
     as_deleter() const noexcept
-      { return this->m_del;  }
+      {
+        return this->m_del;
+      }
 
     deleter_type&
     as_deleter() noexcept
-      { return this->m_del;  }
+      {
+        return this->m_del;
+      }
 
     constexpr
     pointer
     get() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     pointer
     release() noexcept
@@ -104,7 +116,9 @@ class stored_pointer_impl<pointerT, deleterT, true, true, false>
 
     void
     exchange_with(stored_pointer_impl& other) noexcept
-      { ::std::swap(this->m_ptr, other.m_ptr);  }
+      {
+        ::std::swap(this->m_ptr, other.m_ptr);
+      }
   };
 
 // deleter of non-pointer object types
@@ -136,7 +150,9 @@ class stored_pointer_impl<pointerT, deleterT, false, true, false>
       { }
 
     ~stored_pointer_impl()
-      { this->reset(nullptr);  }
+      {
+        this->reset(nullptr);
+      }
 
     stored_pointer_impl(const stored_pointer_impl&) = delete;
     stored_pointer_impl& operator=(const stored_pointer_impl&) = delete;
@@ -144,20 +160,28 @@ class stored_pointer_impl<pointerT, deleterT, false, true, false>
   public:
     const deleter_type&
     as_deleter() const noexcept
-      { return static_cast<const deleter_base&>(*this);  }
+      {
+        return static_cast<const deleter_base&>(*this);
+      }
 
     deleter_type&
     as_deleter() noexcept
-      { return static_cast<deleter_base&>(*this);  }
+      {
+        return static_cast<deleter_base&>(*this);
+      }
 
     constexpr
     pointer
     get() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     pointer
     release() noexcept
-      { return noadl::exchange(this->m_ptr);  }
+      {
+        return noadl::exchange(this->m_ptr);
+      }
 
     void
     reset(pointer ptr_new) noexcept
@@ -169,7 +193,9 @@ class stored_pointer_impl<pointerT, deleterT, false, true, false>
 
     void
     exchange_with(stored_pointer_impl& other) noexcept
-      { ::std::swap(this->m_ptr, other.m_ptr);  }
+      {
+        ::std::swap(this->m_ptr, other.m_ptr);
+      }
   };
 
 // deleter of reference types
@@ -193,7 +219,9 @@ class stored_pointer_impl<pointerT, deleterT, false, false, true>
       { }
 
     ~stored_pointer_impl()
-      { this->reset(nullptr);  }
+      {
+        this->reset(nullptr);
+      }
 
     stored_pointer_impl(const stored_pointer_impl&) = delete;
     stored_pointer_impl& operator=(const stored_pointer_impl&) = delete;
@@ -201,20 +229,28 @@ class stored_pointer_impl<pointerT, deleterT, false, false, true>
   public:
     const deleter_base&
     as_deleter() const noexcept
-      { return static_cast<const deleter_base&>(*this);  }
+      {
+        return static_cast<const deleter_base&>(*this);
+      }
 
     deleter_base&
     as_deleter() noexcept
-      { return static_cast<deleter_base&>(*this);  }
+      {
+        return static_cast<deleter_base&>(*this);
+      }
 
     constexpr
     pointer
     get() const noexcept
-      { return this->m_ptr;  }
+      {
+        return this->m_ptr;
+      }
 
     pointer
     release() noexcept
-      { return noadl::exchange(this->m_ptr);  }
+      {
+        return noadl::exchange(this->m_ptr);
+      }
 
     void
     reset(pointer ptr_new) noexcept
@@ -226,7 +262,9 @@ class stored_pointer_impl<pointerT, deleterT, false, false, true>
 
     void
     exchange_with(stored_pointer_impl& other) noexcept
-      { ::std::swap(this->m_ptr, other.m_ptr);  }
+      {
+        ::std::swap(this->m_ptr, other.m_ptr);
+      }
   };
 
 template<typename pointerT, typename deleterT>

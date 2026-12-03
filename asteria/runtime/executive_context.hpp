@@ -61,11 +61,15 @@ class Executive_Context
 
     bool
     do_is_analytic() const noexcept override
-      { return false;  }
+      {
+        return false;
+      }
 
     const Abstract_Context*
     do_get_parent_opt() const noexcept override
-      { return this->m_parent_opt;  }
+      {
+        return this->m_parent_opt;
+      }
 
     void
     do_on_scope_exit_normal_slow();
@@ -80,36 +84,52 @@ class Executive_Context
 
     const Executive_Context*
     get_parent_opt() const noexcept
-      { return this->m_parent_opt;  }
+      {
+        return this->m_parent_opt;
+      }
 
     Global_Context&
     global() const noexcept
-      { return *(this->m_global);  }
+      {
+        return *(this->m_global);
+      }
 
     AIR_Status&
     status() const noexcept
-      { return *(this->m_status);  }
+      {
+        return *(this->m_status);
+      }
 
     Reference_Stack&
     stack() const noexcept
-      { return *(this->m_stack);  }
+      {
+        return *(this->m_stack);
+      }
 
     Reference_Stack&
     alt_stack() const noexcept
-      { return *(this->m_alt_stack);  }
+      {
+        return *(this->m_alt_stack);
+      }
 
     void
     swap_stacks() noexcept
-      { ::std::swap(this->m_stack, this->m_alt_stack);  }
+      {
+        ::std::swap(this->m_stack, this->m_alt_stack);
+      }
 
     // Get the defer expression list.
     const cow_bivector<Source_Location, AVM_Rod>&
     defer() const noexcept
-      { return this->m_defer;  }
+      {
+        return this->m_defer;
+      }
 
     cow_bivector<Source_Location, AVM_Rod>&
     mut_defer() noexcept
-      { return this->m_defer;  }
+      {
+        return this->m_defer;
+      }
 
     // These functions must be called before exiting a scope.
     // Note that these functions may throw arbitrary exceptions, which

@@ -41,17 +41,23 @@ class optional
 
     optional(const value_type& value)
           noexcept(is_nothrow_copy_constructible<value_type>::value)
-      { this->m_stor.emplace_back(value);  }
+      {
+        this->m_stor.emplace_back(value);
+      }
 
     optional(value_type&& value)
           noexcept(is_nothrow_move_constructible<value_type>::value)
-      { this->m_stor.emplace_back(move(value));  }
+      {
+        this->m_stor.emplace_back(move(value));
+      }
 
     template<typename yvalueT,
     ASTERIA_ENABLE_IF(is_convertible<yvalueT&&, value_type>::value)>
     optional(yvalueT&& yvalue)
           noexcept(is_nothrow_constructible<value_type, yvalueT&&>::value)
-      { this->m_stor.emplace_back(forward<yvalueT>(yvalue));  }
+      {
+        this->m_stor.emplace_back(forward<yvalueT>(yvalue));
+      }
 
     template<typename yvalueT,
     ASTERIA_ENABLE_IF(is_convertible<const typename optional<yvalueT>::value_type&,
@@ -168,7 +174,9 @@ class optional
 
     explicit constexpr operator
     bool() const noexcept
-      { return this->m_stor.size() != 0;  }
+      {
+        return this->m_stor.size() != 0;
+      }
 
   private:
     [[noreturn]] ASTERIA_NEVER_INLINE
@@ -183,7 +191,9 @@ class optional
     constexpr
     bool
     has_value() const noexcept
-      { return this->m_stor.size() != 0;  }
+      {
+        return this->m_stor.size() != 0;
+      }
 
     const_reference
     value() const
@@ -252,22 +262,30 @@ class optional
     constexpr
     const_reference
     operator*() const
-      { return this->m_stor.front();  }
+      {
+        return this->m_stor.front();
+      }
 
     constexpr
     reference
     operator*()
-      { return this->m_stor.mut_front();  }
+      {
+        return this->m_stor.mut_front();
+      }
 
     constexpr
     const value_type*
     operator->() const
-      { return ::std::addressof(this->m_stor.front());  }
+      {
+        return ::std::addressof(this->m_stor.front());
+      }
 
     constexpr
     value_type*
     operator->()
-      { return ::std::addressof(this->m_stor.mut_front());  }
+      {
+        return ::std::addressof(this->m_stor.mut_front());
+      }
 
     // 19.6.3.6, modifiers
     optional&
@@ -300,79 +318,103 @@ template<typename valueT>
 inline
 void
 swap(optional<valueT>& lhs, optional<valueT>& rhs) noexcept(noexcept(lhs.swap(rhs)))
-  { lhs.swap(rhs);  }
+  {
+    lhs.swap(rhs);
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(const optional<valueT>& lhs, const optional<valueT>& rhs)
       noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
-  { return (lhs && rhs) ? (*lhs == *rhs) : (!lhs == !rhs);  }
+  {
+    return (lhs && rhs) ? (*lhs == *rhs) : (!lhs == !rhs);
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const optional<valueT>& lhs, const optional<valueT>& rhs)
       noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
-  { return (lhs && rhs) ? (*lhs != *rhs) : (!lhs != !rhs);  }
+  {
+    return (lhs && rhs) ? (*lhs != *rhs) : (!lhs != !rhs);
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(const optional<valueT>& lhs, nullopt_t) noexcept
-  { return !lhs;  }
+  {
+    return !lhs;
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const optional<valueT>& lhs, nullopt_t) noexcept
-  { return !!lhs;  }
+  {
+    return !!lhs;
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(nullopt_t, const optional<valueT>& rhs) noexcept
-  { return !rhs;  }
+  {
+    return !rhs;
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(nullopt_t, const optional<valueT>& rhs) noexcept
-  { return !!rhs;  }
+  {
+    return !!rhs;
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(const optional<valueT>& lhs, const valueT& rhs)
       noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
-  { return !!lhs && (*lhs == rhs);  }
+  {
+    return !!lhs && (*lhs == rhs);
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const optional<valueT>& lhs, const valueT& rhs)
       noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
-  { return !lhs || (*lhs != rhs);  }
+  {
+    return !lhs || (*lhs != rhs);
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator==(const valueT& lhs, const optional<valueT>& rhs)
       noexcept(noexcept(declval<const valueT&>() == declval<const valueT&>()))
-  { return !!rhs && (lhs == *rhs);  }
+  {
+    return !!rhs && (lhs == *rhs);
+  }
 
 template<typename valueT>
 constexpr
 bool
 operator!=(const valueT& lhs, const optional<valueT>& rhs)
       noexcept(noexcept(declval<const valueT&>() != declval<const valueT&>()))
-  { return !rhs || (lhs != *rhs);  }
+  {
+    return !rhs || (lhs != *rhs);
+  }
 
 template<typename charT, typename valueT>
 inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const optional<valueT>& rhs)
-  { return rhs ? (fmt << *rhs) : (fmt << "(no value)");  }
+  {
+    return rhs ? (fmt << *rhs) : (fmt << "(no value)");
+  }
 
 }  // namespace asteria
 #endif
