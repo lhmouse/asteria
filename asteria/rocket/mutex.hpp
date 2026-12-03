@@ -6,7 +6,7 @@
 
 #include "fwd.hpp"
 #include "xassert.hpp"
-#include <mutex>
+#include <pthread.h>
 namespace asteria {
 
 class mutex
@@ -14,10 +14,17 @@ class mutex
     friend class condition_variable;
 
   private:
-    ::std::mutex m_std_mtx;
+    ::pthread_mutex_t m_mtx[1] = { PTHREAD_MUTEX_INITIALIZER };
 
   public:
     mutex() = default;
+
+    ~mutex()
+      {
+#if !defined __linux__
+        ::pthread_mutex_destroy(this->m_mtx);
+#endif
+      }
 
     mutex(const mutex&) = delete;
     mutex& operator=(const mutex&) = delete;
@@ -37,8 +44,8 @@ class mutex
 
         unique_lock(mutex& m) noexcept
           {
-            ::pthread_mutex_lock(m.m_std_mtx.native_handle());
-            this->m_mtx = m.m_std_mtx.native_handle();
+            ::pthread_mutex_lock(m.m_mtx);
+            this->m_mtx = m.m_mtx;
           }
 
         unique_lock(unique_lock&& other) noexcept
@@ -81,12 +88,12 @@ class mutex
         void
         lock(mutex& m) noexcept
           {
-            if(this->m_mtx == m.m_std_mtx.native_handle())
+            if(this->m_mtx == m.m_mtx)
               return;
 
-            ::pthread_mutex_lock(m.m_std_mtx.native_handle());  // note lock first
+            ::pthread_mutex_lock(m.m_mtx);  // note lock first
             this->unlock();
-            this->m_mtx = m.m_std_mtx.native_handle();
+            this->m_mtx = m.m_mtx;
           }
 
         void
