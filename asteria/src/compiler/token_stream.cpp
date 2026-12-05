@@ -793,10 +793,11 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
         throw Compiler_Error(xtc_status,
                   compiler_status_null_character_disallowed, reader.tell());
 
-      for(const char* marker : { "<<<<<<<", "|||||||", "=======", ">>>>>>>" })
-        if(reader.starts_with(marker, 7))
-          throw Compiler_Error(xtc_status,
-                    compiler_status_conflict_marker_detected, reader.tell());
+      if(!bcomm)
+        for(const char* marker : { "<<<<<<<", "|||||||", "=======", ">>>>>>>" })
+          if(reader.starts_with(marker, 7))
+            throw Compiler_Error(xtc_status,
+                      compiler_status_conflict_marker_detected, reader.tell());
 
       while(reader.navail() != 0) {
         // Are we inside a block comment?
