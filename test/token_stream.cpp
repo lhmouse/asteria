@@ -18,6 +18,8 @@ int main()
         * - 0x01`7.8`4p+4  // comments
         .false/*more
         comments*/;/*yet more*/-42e13
+        /* a * b */ one /* * */ two
+        /**/ three /* x **/ four
       )__", tinyfmt::open_read);
     ts.reload(&"dummy_file", 16, move(cbuf));
     ASTERIA_TEST_CHECK(cbuf.getc() == EOF);
@@ -106,6 +108,16 @@ int main()
     ASTERIA_TEST_CHECK(p);
     ASTERIA_TEST_CHECK(p->as_integer_literal() == -420000000000000);
     ts.shift();
+
+    // Comments shall be terminated by the first `*/`, even if there are other
+    // asterisks before it.
+    const char* const comment_names[] = { "one", "two", "three", "four" };
+    for(const char* name : comment_names) {
+      p = ts.peek_opt();
+      ASTERIA_TEST_CHECK(p);
+      ASTERIA_TEST_CHECK(p->as_identifier() == name);
+      ts.shift();
+    }
 
     p = ts.peek_opt();
     ASTERIA_TEST_CHECK(!p);

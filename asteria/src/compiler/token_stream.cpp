@@ -802,13 +802,20 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
       while(reader.navail() != 0) {
         // Are we inside a block comment?
         if(bcomm) {
-          auto tptr = ::strchr(reader.data(), '*');
-          if(!(tptr && (tptr[1] == '/')))
+          while(reader.navail() >= 2)
+            if(reader.peek(1) == '*')
+              reader.consume(1);
+            else if((reader.peek() == '*') && (reader.peek(1) == '/'))
+              break;
+            else
+              reader.consume(2);
+
+          if(reader.navail() < 2)
             break;
 
           // Finish this comment and resume from the end of it.
           bcomm.reset();
-          reader.consume(static_cast<size_t>(tptr + 2 - reader.data()));
+          reader.consume(2);
           continue;
         }
 
@@ -824,6 +831,7 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
             // Start a line comment. Discard all remaining characters in this line.
             break;
           }
+
           if(reader.peek(1) == '*') {
             // Start a block comment.
             bcomm = reader.tell();
