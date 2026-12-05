@@ -1007,7 +1007,7 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
     result.insert_or_assign(&"is_infinity",
       ASTERIA_BINDING(
         Value,
-        "std.numeric.is_finite", "value",
+        "std.numeric.is_infinity", "value",
         Argument_Reader&& reader)
       {
         V_integer ival;
@@ -1165,7 +1165,7 @@ create_bindings_numeric(V_object& result, API_Version /*version*/)
     result.insert_or_assign(&"ifloor",
       ASTERIA_BINDING(
         Value,
-        "std.numeric.floor", "value",
+        "std.numeric.ifloor", "value",
         Argument_Reader&& reader)
       {
         V_integer ival;
