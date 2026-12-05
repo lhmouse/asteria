@@ -122,9 +122,21 @@ Value
 std_numeric_max(cow_vector<Value> values)
   {
     Value result;
-    for(const auto& r : values)
-      if(result.is_null() || (result.compare_partial(r) == compare_less))
+    for(const auto& r : values) {
+      // `null` arguments are ignored.
+      if(r.is_null())
+        continue;
+
+      if(result.is_null()) {
         result = r;
+        continue;
+      }
+
+      // This throws an exception if the arguments are unordered, such as when
+      // a NaN is involved.
+      if(result.compare_total(r) == compare_less)
+        result = r;
+    }
     return result;
   }
 
@@ -132,9 +144,21 @@ Value
 std_numeric_min(cow_vector<Value> values)
   {
     Value result;
-    for(const auto& r : values)
-      if(result.is_null() || (result.compare_partial(r) == compare_greater))
+    for(const auto& r : values) {
+      // `null` arguments are ignored.
+      if(r.is_null())
+        continue;
+
+      if(result.is_null()) {
         result = r;
+        continue;
+      }
+
+      // This throws an exception if the arguments are unordered, such as when
+      // a NaN is involved.
+      if(result.compare_total(r) == compare_greater)
+        result = r;
+    }
     return result;
   }
 

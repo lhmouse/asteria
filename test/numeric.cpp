@@ -111,6 +111,23 @@ int main()
         assert std.numeric.min(1, 1.5, 2, null, 0.5) == 0.5;
         assert std.numeric.min(1, 1.5, 2, 0.5, null) == 0.5;
 
+        // `max()` and `min()` shall throw if some arguments are unordered.
+        assert catch( std.numeric.max(+nan) ) == null;
+        assert catch( std.numeric.max(1, +nan) ) != null;
+        assert catch( std.numeric.max(+nan, 1) ) != null;
+        assert catch( std.numeric.max(1, 2, +nan) ) != null;
+        assert catch( std.numeric.max(null, +nan, 1) ) != null;
+        assert catch( std.numeric.max(+nan, +nan) ) != null;
+        assert catch( std.numeric.max(1, 'abc') ) != null;
+
+        assert catch( std.numeric.min(+nan) ) == null;
+        assert catch( std.numeric.min(1, +nan) ) != null;
+        assert catch( std.numeric.min(+nan, 1) ) != null;
+        assert catch( std.numeric.min(1, 2, +nan) ) != null;
+        assert catch( std.numeric.min(null, +nan, 1) ) != null;
+        assert catch( std.numeric.min(+nan, +nan) ) != null;
+        assert catch( std.numeric.min(1, 'abc') ) != null;
+
         assert std.numeric.clamp(1, 2, 3) == 2;
         assert std.numeric.clamp(2, 2, 3) == 2;
         assert std.numeric.clamp(3, 2, 3) == 3;
