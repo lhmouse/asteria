@@ -1767,11 +1767,11 @@ std_string_iconv(V_string to_encoding, V_string text, optV_string from_encoding)
         size_t outc = sizeof(temp);
 
         size_t r = ::iconv(qcd, const_cast<char**>(pinp), pinc, &outp, &outc);
-        if((r == static_cast<size_t>(-1)) && (errno != E2BIG))
+        if((r == SIZE_MAX) && (errno != E2BIG))
           ASTERIA_THROW((
               "Invalid input byte to encoding `$1` from `$2` at offset `$3`",
               "[`iconv()` failed: ${errno:full}]"),
-              to_enc, from_enc, *pinp - text.c_str());
+              to_enc, from_enc, pinp ? (*pinp - text.c_str()) : text.ssize());
 
         output.append(temp, outp);
       };
