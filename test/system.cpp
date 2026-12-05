@@ -104,6 +104,35 @@ int main()
         std.filesystem.write(cname, 'a = 1e+');
         assert catch( std.system.load_conf(cname) ) != null;
 
+        // Malformed UTF-8 shall be rejected. Bytes `0xF8` through `0xFF` used
+        // to be taken as the beginning of a sequence of more than four bytes,
+        // which was then read into a buffer of four bytes.
+        std.filesystem.write(cname, "a = \xFF\x80\x80\x80\x80\x80\x80\x80");
+        try {
+          std.system.load_conf(cname);
+          assert false;
+        }
+        catch(e)
+          assert std.string.find(e, "Invalid UTF-8 sequence") != null;
+
+        std.filesystem.write(cname, "a = \xFC\x80\x80\x80\x80\x80");
+        try {
+          std.system.load_conf(cname);
+          assert false;
+        }
+        catch(e)
+          assert std.string.find(e, "Invalid UTF-8 sequence") != null;
+
+        std.filesystem.write(cname, "a = \xE7\x8C");
+        assert catch( std.system.load_conf(cname) ) != null;
+
+        std.filesystem.write(cname, "a = \xC0\x80");
+        assert catch( std.system.load_conf(cname) ) != null;
+
+        // Valid multibyte characters shall still be accepted.
+        std.filesystem.write(cname, "a = \"\xE7\x8C\xAB\"");
+        assert std.system.load_conf(cname).a == "猫";
+
         assert std.filesystem.remove(cname) == 1;
 
         // Verify that `random_uuid()` generates valid RFC 4122 version-4 UUIDs.

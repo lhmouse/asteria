@@ -526,14 +526,18 @@ std_system_load_conf(V_string path)
         if((ch >= 0x80) && (ch <= 0xBF))
           ASTERIA_THROW(("Invalid UTF-8 byte at '$1:$2:$3'"), path, next_ln, next_col);
         else if(ASTERIA_UNEXPECT(ch > 0x7F)) {
-          // Parse a multibyte Unicode character.
+          // Parse a multibyte Unicode character. Only sequences of two, three
+          // and four bytes exist, so reject anything else before shifting by
+          // the number of leading bits, which would otherwise be undefined.
           uint32_t u8len = lzcnt32((static_cast<uint32_t>(ch) << 24) ^ UINT32_MAX);
-          ch &= (1 << (7 - u8len)) - 1;
+          if(u8len > 4)
+            ASTERIA_THROW(("Invalid UTF-8 sequence at '$1:$2:$3'"), path, next_ln, next_col);
 
           unsigned char tbytes[4];
           if(::fread(tbytes, 1, u8len - 1, fp) != u8len - 1)
             ASTERIA_THROW(("Incomplete UTF-8 sequence at '$1:$2:$3'"), path, next_ln, next_col);
 
+          ch &= (1 << (7 - u8len)) - 1;
           for(uint32_t k = 0;  k != u8len - 1;  ++k)
             if((tbytes[k] < 0x80) || (tbytes[k] > 0xBF))
               ASTERIA_THROW(("Invalid UTF-8 sequence at '$1:$2:$3'"), path, next_ln, next_col);
