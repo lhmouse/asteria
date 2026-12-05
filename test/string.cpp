@@ -182,6 +182,22 @@ int main()
         assert std.string.trimr("\t hello   ") == "\t hello";
         assert std.string.trimr("hello", "hlo") == "he";
 
+        // The result of `trim()` and `triml()` may be a view into the tail of
+        // the storage. Modifying it shall not touch the characters before it.
+        var trimmed = std.string.trim("  " + "abcdef");
+        trimmed += "Z";
+        assert trimmed == "abcdefZ";
+
+        var trimmed_l = std.string.triml("  abcdef");
+        trimmed_l += "Z";
+        assert trimmed_l == "abcdefZ";
+
+        var source = "  abcdef";
+        var trimmed_src = std.string.triml(source);
+        trimmed_src += "Z";
+        assert trimmed_src == "abcdefZ";
+        assert source == "  abcdef";
+
         assert std.string.padl("hello", -9, "#") == "hello";
         assert std.string.padl("hello", 10, "#") == "#####hello";
         assert std.string.padl("hello", 10, "#!") == "#!#!hello";

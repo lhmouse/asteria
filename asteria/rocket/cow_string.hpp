@@ -695,12 +695,13 @@ class basic_cow_string
         if(n == 0)
           return *this;
 
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique, this string begins at the
+        // beginning of it, and there is enough space.
         auto ptr = this->m_sth.mut_data_opt();
         size_type cap = this->capacity();
         size_type len = this->size();
 
-        if(ASTERIA_EXPECT(ptr && (n <= cap - len))) {
+        if(ASTERIA_EXPECT(ptr && (ptr == this->m_ref.m_ptr) && (n <= cap - len))) {
           ::memmove(ptr + len, s, n * sizeof(value_type));
           len += n;
           this->do_set_data_and_size(ptr, len);
@@ -723,12 +724,13 @@ class basic_cow_string
         if(n == 0)
           return *this;
 
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique, this string begins at the
+        // beginning of it, and there is enough space.
         auto ptr = this->m_sth.mut_data_opt();
         size_type cap = this->capacity();
         size_type len = this->size();
 
-        if(ASTERIA_EXPECT(ptr && (n <= cap - len))) {
+        if(ASTERIA_EXPECT(ptr && (ptr == this->m_ref.m_ptr) && (n <= cap - len))) {
           noadl::xmempset(ptr + len, c, n);
           len += n;
           this->do_set_data_and_size(ptr, len);
@@ -756,12 +758,14 @@ class basic_cow_string
         size_t dist = noadl::estimate_distance(first, last);
         size_type n = static_cast<size_type>(dist);
 
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique, this string begins at the
+        // beginning of it, and there is enough space.
         auto ptr = this->m_sth.mut_data_opt();
         size_type cap = this->capacity();
         size_type len = this->size();
 
-        if(ASTERIA_EXPECT(dist && (dist == n) && ptr && (n <= cap - len))) {
+        if(ASTERIA_EXPECT(dist && (dist == n) && ptr && (ptr == this->m_ref.m_ptr)
+                          && (n <= cap - len))) {
           for(auto it = move(first);  it != last;  ++it)
             ptr[len++] = *it;
           this->do_set_data_and_size(ptr, len);
@@ -1090,9 +1094,10 @@ class basic_cow_string
         if(this->empty())
           return *this;
 
-        // If the storage is unique, modify it in place.
+        // If the storage is unique and this string begins at the beginning of
+        // it, modify it in place.
         auto ptr = this->m_sth.mut_data_opt();
-        if(ASTERIA_EXPECT(ptr)) {
+        if(ASTERIA_EXPECT(ptr && (ptr == this->m_ref.m_ptr))) {
           this->do_set_data_and_size(ptr, this->size() - n);
           return *this;
         }
