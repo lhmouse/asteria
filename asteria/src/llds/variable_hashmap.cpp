@@ -154,8 +154,10 @@ erase(const void* key, refcnt_ptr<Variable>* varp_opt) noexcept
 
         // Relocate the value into the new bucket.
         ASTERIA_ASSERT(qrel);
-        qrel->key = r.key;
-        bcopy(qrel->var_opt, r.var_opt);
+        if(qrel != &r) {
+          qrel->key = r.key;
+          bcopy(qrel->var_opt, r.var_opt);
+        }
         qrel->attach(*(this->m_bptr + this->m_nbkt));
         return false;
       });
@@ -216,8 +218,10 @@ extract_variable(refcnt_ptr<Variable>& var) noexcept
 
           // Relocate the value into the new bucket.
           ASTERIA_ASSERT(qrel);
-          qrel->key = r.key;
-          bcopy(qrel->var_opt, r.var_opt);
+          if(qrel != &r) {
+            qrel->key = r.key;
+            bcopy(qrel->var_opt, r.var_opt);
+          }
           qrel->attach(*(this->m_bptr + this->m_nbkt));
           return false;
         });

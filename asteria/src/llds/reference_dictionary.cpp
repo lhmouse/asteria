@@ -184,8 +184,10 @@ erase(const phcow_string& key, Reference* refp_opt) noexcept
 
         // Relocate the value into the new bucket.
         ASTERIA_ASSERT(qrel);
-        bcopy(qrel->key, r.key);
-        bcopy(qrel->ref, r.ref);
+        if(qrel != &r) {
+          bcopy(qrel->key, r.key);
+          bcopy(qrel->ref, r.ref);
+        }
         qrel->attach(*(this->m_bptr + this->m_nbkt));
         return false;
       });
