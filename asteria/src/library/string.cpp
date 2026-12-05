@@ -509,9 +509,11 @@ class PCRE2_Matcher
         V_string out_str(out_len, '*');
 
         // Try substitution.
+        // Note that the compile options in `m_opts` must not be passed here, as
+        // `pcre2_substitute()` uses a different option space.
         int err = ::pcre2_substitute(this->m_code, sub_ptr, sub_len, 0,
-                        this->m_opts | PCRE2_SUBSTITUTE_EXTENDED | PCRE2_SUBSTITUTE_GLOBAL
-                                     | PCRE2_SUBSTITUTE_OVERFLOW_LENGTH,
+                        PCRE2_SUBSTITUTE_EXTENDED | PCRE2_SUBSTITUTE_GLOBAL
+                            | PCRE2_SUBSTITUTE_OVERFLOW_LENGTH,
                         this->m_match, nullptr, reinterpret_cast<const uint8_t*>(rep.data()),
                         rep.size(), reinterpret_cast<uint8_t*>(out_str.mut_data()), &out_len);
 
@@ -520,7 +522,7 @@ class PCRE2_Matcher
           // Resize the buffer and try again.
           out_str.assign(out_len, '/');
           err = ::pcre2_substitute(this->m_code, sub_ptr, sub_len, 0,
-                        this->m_opts | PCRE2_SUBSTITUTE_EXTENDED | PCRE2_SUBSTITUTE_GLOBAL,
+                        PCRE2_SUBSTITUTE_EXTENDED | PCRE2_SUBSTITUTE_GLOBAL,
                         this->m_match, nullptr, reinterpret_cast<const uint8_t*>(rep.data()),
                         rep.size(), reinterpret_cast<uint8_t*>(out_str.mut_data()), &out_len);
         }

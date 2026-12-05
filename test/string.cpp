@@ -359,6 +359,25 @@ int main()
         assert m.yy == null;
         assert m.zz == "2c";
 
+        // Verify that compile-time options are applied to the pattern only, and
+        // are not passed to `pcre2_substitute()`, which uses a different option
+        // space.
+        assert std.string.PCRE('a.b', [ 'dotall' ]).replace("a\nb", "#") == "#";
+        assert std.string.PCRE('a b c', [ 'extended' ]).replace("abc", "#") == "#";
+        assert std.string.PCRE('abc', [ 'caseless' ]).replace("ABC", "#") == "#";
+        assert std.string.PCRE('^b', [ 'multiline' ]).replace("a\nb", "#") == "a\n#";
+        assert std.string.PCRE('a b', [ 'extended', 'caseless' ]).replace("AB", "#") == "#";
+
+        // Empty matches are expanded the same way with or without options.
+        assert std.string.PCRE('a*').replace("bab", "-") == "-b--b-";
+        assert std.string.PCRE('a*', [ 'caseless' ]).replace("BAB", "-") == "-B--B-";
+
+        // An unset group in the replacement is an error, which must not depend
+        // on the options either.
+        var M_unset = std.string.PCRE('(a)|(b)', [ 'multiline' ]);
+        assert M_unset.replace("b", '<$2>') == "<b>";
+        assert catch( M_unset.replace("a", '<$2>') ) != null;
+
         assert std.string.iconv("UTF-16", "") == "";
         assert catch( std.string.iconv("invalid encoding", "") ) != null;
         assert catch( std.string.iconv("UTF-8", "", "invalid encoding") ) != null;
