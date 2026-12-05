@@ -77,7 +77,7 @@ do_clear(bool free_storage) noexcept
       xmeminfo rinfo;
       rinfo.element_size = sizeof(Bucket);
       rinfo.data = this->m_bptr;
-      rinfo.count = this->m_nbkt;
+      rinfo.count = this->m_nbkt + 1;
       xmemfree(rinfo);
 
       this->m_bptr = nullptr;
