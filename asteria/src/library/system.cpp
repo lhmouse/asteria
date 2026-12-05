@@ -692,7 +692,7 @@ std_system_load_conf(V_string path)
               exp_ch = 'e';
             }
 
-            while(valid_digits[static_cast<uint32_t>(ch)]) {
+            while((ch >= 0) && valid_digits[ch & 0xFF]) {
               // collect digits
               token.push_back(static_cast<char>(ch));
               do_load_next();
@@ -704,7 +704,7 @@ std_system_load_conf(V_string path)
               token.push_back(static_cast<char>(ch));
               do_load_next();
 
-              if(!valid_digits[static_cast<uint32_t>(ch)])
+              if(!((ch >= 0) && valid_digits[ch & 0xFF]))
                 ASTERIA_THROW(("Invalid number at '$1:$2:$3'"), path, tok_ln, tok_col);
 
               do {
@@ -712,7 +712,7 @@ std_system_load_conf(V_string path)
                 do_load_next();
                 if(ch == '`')
                   do_load_next();
-              } while(valid_digits[static_cast<uint32_t>(ch)]);
+              } while((ch >= 0) && valid_digits[ch & 0xFF]);
             }
 
             if((ch | 0x20) == exp_ch) {

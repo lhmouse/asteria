@@ -60,6 +60,42 @@ int main()
         assert o.hexadecimal_float == 0x1.23p-62;
         assert o.binary_float == 0b100.0110p3;
 
+        // Verify that a number which is terminated by the end of the file, i.e.
+        // without any trailing newline, is parsed properly. `valid_digits` used
+        // to be indexed with `-1` at EOF, which was an out-of-bounds access.
+        var cname = ".system-test_conf_" + std.string.implode(std.array.shuffle(
+          std.string.explode('0123456789abcdefghijklmnopqrstuvwxyz')));
+        assert std.filesystem.get_properties(cname) == null;
+
+        std.filesystem.write(cname, 'a = 123');
+        assert std.system.load_conf(cname).a == 123;
+
+        std.filesystem.write(cname, 'a = -4');
+        assert std.system.load_conf(cname).a == -4;
+
+        std.filesystem.write(cname, 'a = 0x1F');
+        assert std.system.load_conf(cname).a == 31;
+
+        std.filesystem.write(cname, 'a = 0b101');
+        assert std.system.load_conf(cname).a == 5;
+
+        std.filesystem.write(cname, 'a = 1.5');
+        assert std.system.load_conf(cname).a == 1.5;
+
+        std.filesystem.write(cname, 'a = 2e3');
+        assert std.system.load_conf(cname).a == 2000;
+
+        std.filesystem.write(cname, 'a = 1.');
+        assert catch( std.system.load_conf(cname) ) != null;
+
+        std.filesystem.write(cname, 'a = 1e');
+        assert catch( std.system.load_conf(cname) ) != null;
+
+        std.filesystem.write(cname, 'a = 1e+');
+        assert catch( std.system.load_conf(cname) ) != null;
+
+        assert std.filesystem.remove(cname) == 1;
+
         // Verify that `random_uuid()` generates valid RFC 4122 version-4 UUIDs.
         // The format is `xxxxxxxx-xxxx-4xxx-Vxxx-xxxxxxxxxxxx` where V must be
         // one of 8, 9, a, or b (the RFC 4122 variant field, bits `10xx`).
