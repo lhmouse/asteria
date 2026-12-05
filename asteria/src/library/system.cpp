@@ -481,12 +481,11 @@ std_system_sleep(V_real duration)
       ts.tv_nsec = 0;
     }
 
-    if(::nanosleep(&ts, &rem) == 0)
-      return 0;
+    if((::nanosleep(&ts, &rem) != 0) && (errno == EINTR))
+      return static_cast<double>(rem.tv_sec) * 1.0e3 + static_cast<double>(rem.tv_nsec) * 1.0e-6;
 
-    // Return the remaining time.
-    return static_cast<double>(rem.tv_sec) * 1.0e3
-           + static_cast<double>(rem.tv_nsec) * 1.0e-6;
+    // Assume that it has expired...
+    return 0;
   }
 
 V_object
