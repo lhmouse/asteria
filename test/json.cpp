@@ -87,6 +87,11 @@ int main()
         assert std.json.parse("[0,1]") == [0,1];
         assert std.json.parse("[0,null,2]") == [0,null,2];
 
+        assert std.json.parse("\"\xF0\x9F\x98\x82\"") == "😂";
+        assert catch( std.json.parse("\"\x80\"") ) != null;
+        assert catch( std.json.parse("\"\xF8\x80\x80\x80\x80\"") ) != null;
+        assert catch( std.json.parse("\"\xFF\x80\x80\x80\x80\x80\x80\x80\"") ) != null;
+
         assert countof std.json.parse("{}") == 0;
         assert std.json.parse("{\"a\":1}").a == 1;
         assert std.json.parse("{\"c\":1,\"d\":2,}").c == 1;

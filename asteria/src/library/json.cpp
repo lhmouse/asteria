@@ -237,8 +237,13 @@ do_load_next(Parser_Context& ctx, const Unified_Source& usrc)
     if(is_within(ctx.c, 0x80, 0xBF))
       return do_err(ctx, "Invalid UTF-8 byte");
     else if(ASTERIA_UNEXPECT(ctx.c > 0x7F)) {
-      // Parse a multibyte Unicode character.
+      // Parse a multibyte Unicode character. Only sequences of two, three and
+      // four bytes exist, so reject anything else before shifting by the number
+      // of leading bits, which would otherwise be undefined.
       uint32_t u8len = lzcnt32((static_cast<uint32_t>(ctx.c) << 24) ^ UINT32_MAX);
+      if(u8len > 4)
+        return do_err(ctx, "Invalid UTF-8 sequence");
+
       ctx.c &= (1 << (7 - u8len)) - 1;
 
       char tbytes[4];
@@ -334,8 +339,8 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
         while(is_any(ctx.c, '_', '$') || is_within(ctx.c, 'A', 'Z')
               || is_within(ctx.c, 'a', 'z') || is_within(ctx.c, '0', '9'));
 
-        // If the end of input has been reached, `ctx.error` may be set. We will
-        // not return an error, so clear it.
+        // If the end of input has been reached, `ctx.eof` is set. Clear it, as
+        // the token has been terminated properly.
         ASTERIA_ASSERT(token.size() != 0);
         ctx.eof = false;
         break;
@@ -388,8 +393,8 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
           } while(is_within(ctx.c, '0', '9'));
         }
 
-        // If the end of input has been reached, `ctx.error` may be set. We will
-        // not return an error, so clear it.
+        // If the end of input has been reached, `ctx.eof` is set. Clear it, as
+        // the token has been terminated properly.
         ASTERIA_ASSERT(token.size() != 0);
         ctx.eof = false;
         break;
@@ -633,7 +638,9 @@ do_parse_from(Value& root, const Unified_Source& usrc)
     else if(is_any(token[0], '+', '-') || is_within(token[0], '0', '9')) {
       // number
       size_t n = numg.parse_DD(token.data(), token.size());
-      ASTERIA_ASSERT(n == token.size());
+      if(n != token.size())
+        return do_err(ctx, "Invalid number");
+
       numg.cast_D(pstor->open_real(), -DBL_MAX, DBL_MAX);
       if(numg.overflowed())
         return do_err(ctx, "Number value out of range");
