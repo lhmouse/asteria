@@ -337,7 +337,7 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
       fds[1].fd = in_w;
       fds[1].events = POLLOUT;
       fds[1].revents = 0;
-      if(::poll(fds, 2, 60000) < 0)
+      if(::poll(fds, 2, -1) < 0)
         ASTERIA_THROW((
             "Could not wait for data from process `$1` with $2",
             "[`poll()` failed: ${errno:full}]"),
