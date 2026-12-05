@@ -295,6 +295,8 @@ std_filesystem_glob(V_string pattern)
     V_array paths;
     ::glob_t gl = { };
     int gr = ::glob(pattern.safe_c_str(), GLOB_MARK | GLOB_NOSORT, nullptr, &gl);
+    unique_ptr<::glob_t, void (::glob_t*)> gp(&gl, ::globfree);
+
     if(gr == GLOB_NOMATCH)
       return paths;
     else if(gr != 0)
@@ -304,7 +306,6 @@ std_filesystem_glob(V_string pattern)
           pattern);
 
     // Convert them to strings.
-    unique_ptr<::glob_t, void (::glob_t*)> gp(&gl, ::globfree);
     paths.reserve(gl.gl_pathc);
     for(size_t k = 0;  k != gl.gl_pathc;  ++k)
       paths.emplace_back(V_string(gl.gl_pathv[k]));
