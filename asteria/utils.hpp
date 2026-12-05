@@ -151,21 +151,23 @@ struct Wrapped_Index
 
     constexpr Wrapped_Index(ptrdiff_t ssize, int64_t sindex) noexcept
       :
-        nappend(0), nprepend(0),
-        rindex(0)
+        nappend(0), nprepend(0), rindex(0)
       {
         ASTERIA_ASSERT(ssize >= 0);
 
-        if(sindex >= 0) {
-          ptrdiff_t last_sindex = ssize - 1;
-          this->nappend = static_cast<uint64_t>(max(last_sindex, sindex) - last_sindex);
+        if((sindex >= 0) && (sindex >= ssize))
+          this->nappend = static_cast<uint64_t>(sindex) + 1
+                          - static_cast<uint64_t>(ssize);
+        else if((sindex < 0) && (sindex < -ssize))
+          this->nprepend = static_cast<uint64_t>(-ssize)
+                           - static_cast<uint64_t>(sindex);
+
+        if(sindex >= 0)
           this->rindex = static_cast<size_t>(sindex);
-        }
-        else {
-          ptrdiff_t first_sindex = 0 - ssize;
-          this->nprepend = static_cast<uint64_t>(first_sindex - min(sindex, first_sindex));
-          this->rindex = static_cast<size_t>(sindex + ssize) + static_cast<size_t>(this->nprepend);
-        }
+        else
+          this->rindex = static_cast<size_t>(this->nprepend)
+                         + static_cast<size_t>(ssize)
+                         + static_cast<size_t>(sindex);
       }
   };
 
