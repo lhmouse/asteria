@@ -40,11 +40,20 @@ do_write_loop(int fd, const void* data, size_t size, const V_string& path)
     while(bp < ep) {
       ::ssize_t nwrtn = ::write(fd, bp, static_cast<size_t>(ep - bp));
       if(nwrtn < 0) {
+        if(errno == EINTR)
+          continue;
+
         ASTERIA_THROW((
             "Error writing file '$1'",
             "[`write()` failed: ${errno:full}]"),
             path);
       }
+      else if(nwrtn == 0)
+        ASTERIA_THROW((
+            "Error writing file '$1'",
+            "[`write()` returned 0]"),
+            path);
+
       bp += nwrtn;
     }
     return bp;
