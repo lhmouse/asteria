@@ -561,6 +561,9 @@ V_array
 std_array_generate(Global_Context& global, V_function generator, V_integer length)
   {
     V_array data;
+    if((length < 0) || (static_cast<uint64_t>(length) > data.max_size()))
+      ASTERIA_THROW(("Array length out of range (`$1`)"), length);
+
     data.reserve(static_cast<size_t>(length));
     Reference self;
     Reference_Stack stack;

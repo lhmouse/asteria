@@ -229,6 +229,10 @@ int main()
         assert std.array.reverse([0,1,2,3,4]) == [4,3,2,1,0];
 
         assert std.array.generate(func(x,v) = x + (v ?? 1), 10) == [1,2,4,7,11,16,22,29,37,46];
+        assert std.array.generate(func(x,v) = x, 0) == [];
+        assert catch( std.array.generate(func(x,v) = x, -1) ) != null;
+        assert catch( std.array.generate(func(x,v) = x, std.numeric.integer_min) ) != null;
+        assert catch( std.array.generate(func(x,v) = x, std.numeric.integer_max) ) != null;
 
         assert std.array.shuffle([1,2,3,4,5], 42) == std.array.shuffle([1,2,3,4,5], 42);
         assert std.array.sort(std.array.shuffle([1,2,3,4,5])) == [1,2,3,4,5];
