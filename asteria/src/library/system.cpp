@@ -206,7 +206,10 @@ std_system_call(V_string cmd, optV_array argv, optV_array envp)
     ::pid_t pid;
     char** out_argv = const_cast<char**>(cstrings.data());
     char** out_envp = envp ? const_cast<char**>(cstrings.data() + env_start) : ::environ;
-    if(::posix_spawnp(&pid, cmd.c_str(), nullptr, nullptr, out_argv, out_envp) != 0)
+
+    // `posix_spawnp()` returns an error number instead of setting `errno`.
+    errno = ::posix_spawnp(&pid, cmd.c_str(), nullptr, nullptr, out_argv, out_envp);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not spawn process `$1` with $2",
           "[`posix_spawnp()` failed: ${errno:full}]"),
@@ -233,8 +236,11 @@ optV_string
 std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string input)
   {
     // Initialize input and output actions for the new process.
+    // Note that functions in `posix_spawn_*()` families return an error number
+    // instead of setting `errno`, so the return value shall be stored in it.
     ::posix_spawn_file_actions_t st_actions;
-    if(::posix_spawn_file_actions_init(&st_actions) != 0)
+    errno = ::posix_spawn_file_actions_init(&st_actions);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not initialize file actions",
           "[`posix_spawn_file_actions_init()` failed: ${errno:full}]"));
@@ -254,12 +260,14 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
     out_r.reset(pipe_fds[0]);
     out_w.reset(pipe_fds[1]);
 
-    if(::posix_spawn_file_actions_addclose(actions, out_r) != 0)
+    errno = ::posix_spawn_file_actions_addclose(actions, out_r);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not set output file action",
           "[`posix_spawn_file_actions_addclose()` failed: ${errno:full}]"));
 
-    if(::posix_spawn_file_actions_adddup2(actions, out_w, STDOUT_FILENO) != 0)
+    errno = ::posix_spawn_file_actions_adddup2(actions, out_w, STDOUT_FILENO);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not set output file action",
           "[`posix_spawn_file_actions_adddup2()` failed: ${errno:full}]"));
@@ -272,12 +280,14 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
     in_r.reset(pipe_fds[0]);
     in_w.reset(pipe_fds[1]);
 
-    if(::posix_spawn_file_actions_adddup2(actions, in_r, STDIN_FILENO) != 0)
+    errno = ::posix_spawn_file_actions_adddup2(actions, in_r, STDIN_FILENO);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not set input file action",
           "[`posix_spawn_file_actions_adddup2()` failed: ${errno:full}]"));
 
-    if(::posix_spawn_file_actions_addclose(actions, in_w) != 0)
+    errno = ::posix_spawn_file_actions_addclose(actions, in_w);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not set input file action",
           "[`posix_spawn_file_actions_addclose()` failed: ${errno:full}]"));
@@ -300,8 +310,9 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
     // Launch the program.
     ::pid_t pid;
     char** out_envp = envp ? const_cast<char**>(cstrings.data() + env_start) : ::environ;
-    if(::posix_spawnp(&pid, cmd.c_str(), actions, nullptr,
-                      const_cast<char**>(cstrings.data()), out_envp) != 0)
+    errno = ::posix_spawnp(&pid, cmd.c_str(), actions, nullptr,
+                           const_cast<char**>(cstrings.data()), out_envp);
+    if(errno != 0)
       ASTERIA_THROW((
           "Could not spawn process `$1` with $2",
           "[`posix_spawnp()` failed: ${errno:full}]"),
