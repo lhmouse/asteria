@@ -763,6 +763,12 @@ class cow_vector
     cow_vector&
     pop_back(size_type n = 1)
       {
+        ASTERIA_ASSERT_MSG(n <= this->size(), "no enough elements to pop");
+
+        // If the vector is empty, `n` must be zero, so there is nothing to do.
+        if(this->empty())
+          return *this;
+
         this->mut_data();
         this->m_sth.pop_n_unchecked(n);
         return *this;
