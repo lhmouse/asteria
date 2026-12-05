@@ -138,22 +138,19 @@ do_match(const char*& rptr_out, const char* cstr, size_t len)
 template<uint32_t N, uint32_t S>
 inline
 bool
-do_match(const char*& rptr_out, uint32_t& add_to_value,
-      const char (&cstrs)[N][S], int limit)
+do_match(const char*& rptr_out, uint32_t& add_to, const char (&cstrs)[N][S], size_t limit)
   {
     // If a previous match has failed, don't do anything.
     if(rptr_out == nullptr)
       return false;
 
-    for(uint32_t k = 0;  k != N;  ++k) {
-      size_t len = (limit >= 0) ? static_cast<uint32_t>(limit) : ::strlen(cstrs[k]);
-      if(::memcmp(rptr_out, cstrs[k], len) == 0) {
+    for(uint32_t k = 0;  k != N;  ++k)
+      if(::strncmp(rptr_out, cstrs[k], limit) == 0) {
         // A match has been found, so move the read pointer past it.
-        rptr_out += len;
-        add_to_value += k;
+        rptr_out += limit;
+        add_to += k;
         return true;
       }
-    }
 
     // No match has been found, so mark this as a failure.
     rptr_out = nullptr;
