@@ -255,8 +255,7 @@ class array
     value_type*
     mut_ptr(size_type pos)
       {
-        return (pos < this->size())
-                 ? (this->mut_data() + pos) : nullptr;
+        return (pos < this->size()) ? (this->mut_data() + pos) : nullptr;
       }
 
     // N.B. This is a non-standard extension.
