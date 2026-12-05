@@ -183,98 +183,94 @@ std_filesystem_remove_recursive(V_string path)
       stack.pop_back();
 
       // Process this element.
-      switch(elem.disp)
-        {
-        case rm_disp_rmdir:
-          {
-            // This is an empty directory. Remove it.
-            if(::rmdir(elem.path.c_str()) == 0) {
-              nremoved++;
-              break;
-            }
-
-            // Hmm... avoid TOCTTOU errors.
-            if(errno == ENOENT)
-              break;
-
-            ASTERIA_THROW((
-                "Could not remove directory '$1'",
-                "[`rmdir()` failed: ${errno:full}]"),
-                elem.path);
-          }
-
-        case rm_disp_unlink:
-          {
-            // This is a non-directory. Unlink it.
-            if(::unlink(elem.path.c_str()) == 0) {
-              nremoved++;
-              break;
-            }
-
-            // Hmm... avoid TOCTTOU errors.
-            if(errno == ENOENT)
-              break;
-
-            ASTERIA_THROW((
-                "Could not remove file '$1'",
-                "[`unlink()` failed: ${errno:full}]"),
-                elem.path);
-          }
-
-        case rm_disp_expand:
-          {
-            // This is a subdirectory that has not been expanded.
-            // Push the directory itself. Since elements are maintained in LIFO order,
-            // only when this element is encountered for a second time, will all of its
-            // children have been removed.
-            stack.push_back({ rm_disp_rmdir, elem.path });
-
-            // Open the directory for listing.
-            unique_posix_dir dp(::opendir(elem.path.c_str()));
-            if(!dp)
-              ASTERIA_THROW((
-                  "Could not open directory '$1'",
-                  "[`opendir()` failed: ${errno:full}]"),
-                  elem.path);
-
-            // Append all entries.
-            while(auto next = ::readdir(dp)) {
-              // Skip special entries.
-              if(::strcmp(next->d_name, ".") == 0)
-                continue;
-
-              if(::strcmp(next->d_name, "..") == 0)
-                continue;
-
-              // Get the name and type of this entry.
-              RM_Element enext = { rm_disp_unlink, elem.path + '/' + next->d_name };
-  #ifdef _DIRENT_HAVE_D_TYPE
-              if(next->d_type != DT_UNKNOWN) {
-                // Get the file type if it is available immediately.
-                if(next->d_type == DT_DIR)
-                  enext.disp = rm_disp_expand;
-              }
-              else
-  #endif
-              {
-                // If the file type is unknown, ask for it.
-                struct stat stb;
-                if(::lstat(enext.path.c_str(), &stb) != 0)
-                  ASTERIA_THROW((
-                      "Could not get information about '$1'",
-                      "[`lstat()` failed: ${errno:full}]"),
-                      enext.path);
-
-                // Check whether the child path denotes a directory.
-                if(S_ISDIR(stb.st_mode))
-                  enext.disp = rm_disp_expand;
-              }
-
-              // Append this entry.
-              stack.push_back(move(enext));
-            }
+      switch(elem.disp) {
+        case rm_disp_rmdir: {
+          // This is an empty directory. Remove it.
+          if(::rmdir(elem.path.c_str()) == 0) {
+            nremoved++;
             break;
           }
+
+          // Hmm... avoid TOCTTOU errors.
+          if(errno == ENOENT)
+            break;
+
+          ASTERIA_THROW((
+              "Could not remove directory '$1'",
+              "[`rmdir()` failed: ${errno:full}]"),
+              elem.path);
+        }
+
+        case rm_disp_unlink: {
+          // This is a non-directory. Unlink it.
+          if(::unlink(elem.path.c_str()) == 0) {
+            nremoved++;
+            break;
+          }
+
+          // Hmm... avoid TOCTTOU errors.
+          if(errno == ENOENT)
+            break;
+
+          ASTERIA_THROW((
+              "Could not remove file '$1'",
+              "[`unlink()` failed: ${errno:full}]"),
+              elem.path);
+        }
+
+        case rm_disp_expand: {
+          // This is a subdirectory that has not been expanded.
+          // Push the directory itself. Since elements are maintained in LIFO order,
+          // only when this element is encountered for a second time, will all of its
+          // children have been removed.
+          stack.push_back({ rm_disp_rmdir, elem.path });
+
+          // Open the directory for listing.
+          unique_posix_dir dp(::opendir(elem.path.c_str()));
+          if(!dp)
+            ASTERIA_THROW((
+                "Could not open directory '$1'",
+                "[`opendir()` failed: ${errno:full}]"),
+                elem.path);
+
+          // Append all entries.
+          while(auto next = ::readdir(dp)) {
+            // Skip special entries.
+            if(::strcmp(next->d_name, ".") == 0)
+              continue;
+
+            if(::strcmp(next->d_name, "..") == 0)
+              continue;
+
+            // Get the name and type of this entry.
+            RM_Element enext = { rm_disp_unlink, elem.path + '/' + next->d_name };
+#ifdef _DIRENT_HAVE_D_TYPE
+            if(next->d_type != DT_UNKNOWN) {
+              // Get the file type if it is available immediately.
+              if(next->d_type == DT_DIR)
+                enext.disp = rm_disp_expand;
+            }
+            else
+#endif
+            {
+              // If the file type is unknown, ask for it.
+              struct stat stb;
+              if(::lstat(enext.path.c_str(), &stb) != 0)
+                ASTERIA_THROW((
+                    "Could not get information about '$1'",
+                    "[`lstat()` failed: ${errno:full}]"),
+                    enext.path);
+
+              // Check whether the child path denotes a directory.
+              if(S_ISDIR(stb.st_mode))
+                enext.disp = rm_disp_expand;
+            }
+
+            // Append this entry.
+            stack.push_back(move(enext));
+          }
+          break;
+        }
 
         default:
           ASTERIA_ASSERT(false);

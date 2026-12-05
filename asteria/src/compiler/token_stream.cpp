@@ -216,8 +216,7 @@ do_accept_numeric_literal(cow_vector<Token>& tokens, Text_Reader& reader)
     uint8_t expch = 'e';
 
     // Look for an explicit sign symbol.
-    switch(reader.peek(tlen))
-      {
+    switch(reader.peek(tlen)) {
       case '+':
         tstr = &"+";
         tlen += 1;
@@ -228,46 +227,43 @@ do_accept_numeric_literal(cow_vector<Token>& tokens, Text_Reader& reader)
         tlen += 1;
         sign = -1;
         break;
-      }
+    }
 
     // If a sign symbol exists in a context where an infix operator is allowed, it is
     // treated as the latter.
     if((tlen != 0) && do_may_infix_operators_follow(tokens))
       return false;
 
-    switch(reader.peek(tlen))
-      {
+    switch(reader.peek(tlen)) {
       case 'n':
-      case 'N':
-        {
-          if(do_cmask_length(tlen, reader, cmask_name) != 3)
-            return false;
+      case 'N': {
+        if(do_cmask_length(tlen, reader, cmask_name) != 3)
+          return false;
 
-          // `nan` or `NaN`
-          const char* sptr = reader.data() + tlen - 3;
-          if((sptr[1] != 'a') || (sptr[2] != sptr[0]))
-            return false;
+        // `nan` or `NaN`
+        const char* sptr = reader.data() + tlen - 3;
+        if((sptr[1] != 'a') || (sptr[2] != sptr[0]))
+          return false;
 
-          Token::S_real_literal xtoken;
-          xtoken.val = ::std::copysign(::std::numeric_limits<V_real>::quiet_NaN(), sign);
-          return do_push_token(tokens, reader, tlen, move(xtoken));
-        }
+        Token::S_real_literal xtoken;
+        xtoken.val = ::std::copysign(::std::numeric_limits<V_real>::quiet_NaN(), sign);
+        return do_push_token(tokens, reader, tlen, move(xtoken));
+      }
 
       case 'i':
-      case 'I':
-        {
-          if(do_cmask_length(tlen, reader, cmask_name) != 8)
-            return false;
+      case 'I': {
+        if(do_cmask_length(tlen, reader, cmask_name) != 8)
+          return false;
 
-          // `infinity` or `Infinity`
-          const char* sptr = reader.data() + tlen - 8;
-          if(::memcmp(sptr + 1, "nfinity", 7) != 0)
-            return false;
+        // `infinity` or `Infinity`
+        const char* sptr = reader.data() + tlen - 8;
+        if(::memcmp(sptr + 1, "nfinity", 7) != 0)
+          return false;
 
-          Token::S_real_literal xtoken;
-          xtoken.val = ::std::copysign(::std::numeric_limits<V_real>::infinity(), sign);
-          return do_push_token(tokens, reader, tlen, move(xtoken));
-        }
+        Token::S_real_literal xtoken;
+        xtoken.val = ::std::copysign(::std::numeric_limits<V_real>::infinity(), sign);
+        return do_push_token(tokens, reader, tlen, move(xtoken));
+      }
 
       case '0':
         tstr += reader.peek(tlen);
@@ -297,7 +293,7 @@ do_accept_numeric_literal(cow_vector<Token>& tokens, Text_Reader& reader)
 
       default:
         return false;
-      }
+    }
 
     // Accept the longest string composing the integral part.
     do_collect_digits(tstr, tlen, reader, mmask);
@@ -552,8 +548,7 @@ do_accept_string_literal(cow_vector<Token>& tokens, Text_Reader& reader, char he
       char32_t cp;
 
       // Translate it.
-      switch(next)
-        {
+      switch(next) {
         case '\'':
         case '\"':
         case '\\':
@@ -646,7 +641,7 @@ do_accept_string_literal(cow_vector<Token>& tokens, Text_Reader& reader, char he
         default:
           throw Compiler_Error(xtc_status,
                     compiler_status_escape_sequence_unknown, reader.tell());
-        }
+      }
     }
 
     Token::S_string_literal xtoken = { reader.intern_string(move(val)) };

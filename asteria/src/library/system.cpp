@@ -561,8 +561,7 @@ std_system_load_conf(V_string path)
         while(is_any_of(ch, { '/', ' ', '\t', '\r', '\n', '\v', '\f' })) {
           if(ch == '/') {
             do_load_next();
-            switch(ch)
-              {
+            switch(ch) {
               case '/':
                 // line comment
                 for(;;) {
@@ -592,7 +591,7 @@ std_system_load_conf(V_string path)
 
               default:
                 ASTERIA_THROW(("Invalid character at '$1:$2:$3'"), path, tok_ln, tok_col);
-              }
+            }
           }
 
           tok_ln = next_ln;
@@ -602,8 +601,7 @@ std_system_load_conf(V_string path)
             return;
         }
 
-        switch(ch)
-          {
+        switch(ch) {
           case '[':
           case ']':
           case '{':
@@ -776,8 +774,7 @@ std_system_load_conf(V_string path)
                 if(ch < 0)
                   ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"), path, ch_ln, ch_col);
 
-                switch(ch)
-                  {
+                switch(ch) {
                   case '\\':
                   case '\"':
                   case '/':
@@ -803,112 +800,110 @@ std_system_load_conf(V_string path)
                     ch = '\t';
                     break;
 
-                  case 'u':
-                    {
-                      // Read the first UTF-16 code unit.
-                      int utf_ch = 0;
+                  case 'u': {
+                    // Read the first UTF-16 code unit.
+                    int utf_ch = 0;
+                    for(uint32_t k = 0;  k != 4;  ++k) {
+                      do_load_next();
+                      if(ch < 0)
+                        ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
+                                      path, ch_ln, ch_col);
+
+                      utf_ch <<= 4;
+                      if((ch >= '0') && (ch <= '9'))
+                        utf_ch |= ch - '0';
+                      else if((ch >= 'A') && (ch <= 'F'))
+                        utf_ch |= ch - 'A' + 10;
+                      else if((ch >= 'a') && (ch <= 'f'))
+                        utf_ch |= ch - 'a' + 10;
+                      else
+                        ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
+                                      path, ch_ln, ch_col);
+                    }
+
+                    if((utf_ch >= 0xDC00) && (utf_ch <= 0xDFFF))
+                      ASTERIA_THROW(("Dangling UTF-16 trailing surrogate at '$1:$2:$3'"),
+                                    path, ch_ln, ch_col);
+
+                    if((utf_ch >= 0xD800) && (utf_ch <= 0xDBFF)) {
+                      // Look for the trailing surrogate, which must also be a
+                      // UTF-16 escape sequence.
+                      do_load_next();
+                      if(ch != '\\')
+                        ASTERIA_THROW(("Missing UTF-16 trailing surrogate at '$1:$2:$3'"),
+                                      path, ch_ln, ch_col);
+
+                      do_load_next();
+                      if(ch != 'u')
+                        ASTERIA_THROW(("Missing UTF-16 trailing surrogate at '$1:$2:$3'"),
+                                      path, ch_ln, ch_col);
+
+                      int ts_ch = 0;
                       for(uint32_t k = 0;  k != 4;  ++k) {
                         do_load_next();
                         if(ch < 0)
                           ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
                                         path, ch_ln, ch_col);
 
-                        utf_ch <<= 4;
+                        ts_ch <<= 4;
                         if((ch >= '0') && (ch <= '9'))
-                          utf_ch |= ch - '0';
+                          ts_ch |= ch - '0';
                         else if((ch >= 'A') && (ch <= 'F'))
-                          utf_ch |= ch - 'A' + 10;
+                          ts_ch |= ch - 'A' + 10;
                         else if((ch >= 'a') && (ch <= 'f'))
-                          utf_ch |= ch - 'a' + 10;
+                          ts_ch |= ch - 'a' + 10;
                         else
                           ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
                                         path, ch_ln, ch_col);
                       }
 
-                      if((utf_ch >= 0xDC00) && (utf_ch <= 0xDFFF))
-                        ASTERIA_THROW(("Dangling UTF-16 trailing surrogate at '$1:$2:$3'"),
+                      if((ts_ch < 0xDC00) || (ts_ch > 0xDFFF))
+                        ASTERIA_THROW(("Invalid UTF-16 trailing surrogate at '$1:$2:$3'"),
                                       path, ch_ln, ch_col);
 
-                      if((utf_ch >= 0xD800) && (utf_ch <= 0xDBFF)) {
-                        // Look for the trailing surrogate, which must also be a
-                        // UTF-16 escape sequence.
-                        do_load_next();
-                        if(ch != '\\')
-                          ASTERIA_THROW(("Missing UTF-16 trailing surrogate at '$1:$2:$3'"),
-                                        path, ch_ln, ch_col);
-
-                        do_load_next();
-                        if(ch != 'u')
-                          ASTERIA_THROW(("Missing UTF-16 trailing surrogate at '$1:$2:$3'"),
-                                        path, ch_ln, ch_col);
-
-                        int ts_ch = 0;
-                        for(uint32_t k = 0;  k != 4;  ++k) {
-                          do_load_next();
-                          if(ch < 0)
-                            ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
-                                          path, ch_ln, ch_col);
-
-                          ts_ch <<= 4;
-                          if((ch >= '0') && (ch <= '9'))
-                            ts_ch |= ch - '0';
-                          else if((ch >= 'A') && (ch <= 'F'))
-                            ts_ch |= ch - 'A' + 10;
-                          else if((ch >= 'a') && (ch <= 'f'))
-                            ts_ch |= ch - 'a' + 10;
-                          else
-                            ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
-                                          path, ch_ln, ch_col);
-                        }
-
-                        if((ts_ch < 0xDC00) || (ts_ch > 0xDFFF))
-                          ASTERIA_THROW(("Invalid UTF-16 trailing surrogate at '$1:$2:$3'"),
-                                        path, ch_ln, ch_col);
-
-                        utf_ch = 0x10000 + ((utf_ch - 0xD800) << 10) + (ts_ch - 0xDC00);
-                      }
-
-                      ch = utf_ch;
+                      utf_ch = 0x10000 + ((utf_ch - 0xD800) << 10) + (ts_ch - 0xDC00);
                     }
+
+                    ch = utf_ch;
                     break;
+                  }
 
-                  case 'U':
-                    {
-                      // Read a UTF-32 code unit.
-                      int utf_ch = 0;
-                      for(uint32_t k = 0;  k != 6;  ++k) {
-                        do_load_next();
-                        if(ch < 0)
-                          ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
-                                        path, ch_ln, ch_col);
-
-                        utf_ch <<= 4;
-                        if((ch >= '0') && (ch <= '9'))
-                          utf_ch |= ch - '0';
-                        else if((ch >= 'A') && (ch <= 'F'))
-                          utf_ch |= ch - 'A' + 10;
-                        else if((ch >= 'a') && (ch <= 'f'))
-                          utf_ch |= ch - 'a' + 10;
-                        else
-                          ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
-                                        path, ch_ln, ch_col);
-                      }
-
-                      if(utf_ch >= 0x10FFFF)
-                        ASTERIA_THROW(("Invalid UTF-32 character at '$1:$2:$3'"),
+                  case 'U': {
+                    // Read a UTF-32 code unit.
+                    int utf_ch = 0;
+                    for(uint32_t k = 0;  k != 6;  ++k) {
+                      do_load_next();
+                      if(ch < 0)
+                        ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
                                       path, ch_ln, ch_col);
 
-                      if((utf_ch >= 0xD800) && (utf_ch <= 0xDFFF))
-                        ASTERIA_THROW(("Dangling UTF-16 surrogate at '$1:$2:$3'"),
+                      utf_ch <<= 4;
+                      if((ch >= '0') && (ch <= '9'))
+                        utf_ch |= ch - '0';
+                      else if((ch >= 'A') && (ch <= 'F'))
+                        utf_ch |= ch - 'A' + 10;
+                      else if((ch >= 'a') && (ch <= 'f'))
+                        utf_ch |= ch - 'a' + 10;
+                      else
+                        ASTERIA_THROW(("Incomplete escape sequence at '$1:$2:$3'"),
                                       path, ch_ln, ch_col);
-
-                      ch = utf_ch;
                     }
+
+                    if(utf_ch >= 0x10FFFF)
+                      ASTERIA_THROW(("Invalid UTF-32 character at '$1:$2:$3'"),
+                                    path, ch_ln, ch_col);
+
+                    if((utf_ch >= 0xD800) && (utf_ch <= 0xDFFF))
+                      ASTERIA_THROW(("Dangling UTF-16 surrogate at '$1:$2:$3'"),
+                                    path, ch_ln, ch_col);
+
+                    ch = utf_ch;
                     break;
+                  }
 
                   default:
                     ASTERIA_THROW(("Invalid escape sequence at '$1:$2:$3'"), path, ch_ln, ch_col);
-                  }
+                }
               }
 
               // Move the unescaped character into the token.
@@ -929,7 +924,7 @@ std_system_load_conf(V_string path)
 
           default:
             ASTERIA_THROW(("Invalid character at '$1:$2:$3'"), path, tok_ln, tok_col);
-          }
+        }
       };
 
     // Break deep recursion with a handwritten stack.

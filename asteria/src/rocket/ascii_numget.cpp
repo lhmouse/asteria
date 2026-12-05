@@ -1279,8 +1279,7 @@ void
 ascii_numget::
 cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
   {
-    switch(this->m_cls)
-      {
+    switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
         this->m_ovfl = true;
@@ -1374,7 +1373,7 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
 
         ASTERIA_ASSERT(value != 0);
         break;
-      }
+    }
 
     this->m_ovfl |= do_is_value_out_of_range(value, min, max);
   }
@@ -1383,8 +1382,7 @@ void
 ascii_numget::
 cast_I(int64_t& value, int64_t min, int64_t max) noexcept
   {
-    switch(this->m_cls)
-      {
+    switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
         this->m_ovfl = true;
@@ -1481,7 +1479,7 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
         value = static_cast<int64_t>((bits - umax + INT64_MAX) ^ INT64_MAX ^ umax);
         ASTERIA_ASSERT(value != 0);
         break;
-      }
+    }
 
     this->m_ovfl |= do_is_value_out_of_range(value, min, max);
   }
@@ -1490,8 +1488,7 @@ void
 ascii_numget::
 cast_F(float& value, float min, float max) noexcept
   {
-    switch(this->m_cls)
-      {
+    switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
         this->m_ovfl = true;
@@ -1666,7 +1663,7 @@ cast_F(float& value, float min, float max) noexcept
         ::memcpy(&value, &bits, sizeof(float));
         ASTERIA_ASSERT(value != 0);
         break;
-      }
+    }
 
     this->m_ovfl |= do_is_value_out_of_range(value, min, max);
   }
@@ -1675,8 +1672,7 @@ void
 ascii_numget::
 cast_D(double& value, double min, double max) noexcept
   {
-    switch(this->m_cls)
-      {
+    switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
         this->m_ovfl = true;
@@ -1849,7 +1845,7 @@ cast_D(double& value, double min, double max) noexcept
         ::memcpy(&value, &bits, sizeof(double));
         ASTERIA_ASSERT(value != 0);
         break;
-      }
+    }
 
     this->m_ovfl |= do_is_value_out_of_range(value, min, max);
   }

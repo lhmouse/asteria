@@ -1277,8 +1277,7 @@ inline
 bool
 do_is_special_class(const char*& str_out, uint32_t& len_out, const frexp& frx)
   {
-    switch(frx.cls)
-      {
+    switch(frx.cls) {
       case fpclass_zero:
         str_out = s_small_decimals[0] + (1U - frx.sign);
         len_out = 1U + frx.sign;
@@ -1300,7 +1299,7 @@ do_is_special_class(const char*& str_out, uint32_t& len_out, const frexp& frx)
 
       default:
         ASTERIA_ASSERT(false);
-      }
+    }
   }
 
 inline

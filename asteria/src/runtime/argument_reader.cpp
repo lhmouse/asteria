@@ -527,8 +527,7 @@ throw_no_matching_function_call() const
     cow_string caller;
     caller << this->m_name << "(";
     uint32_t off = this->m_stack.size() - 1;
-    switch(this->m_stack.size())
-      {
+    switch(this->m_stack.size()) {
         do {
           caller << ", ";  // fallthrough
       default:
@@ -536,7 +535,7 @@ throw_no_matching_function_call() const
         } while(--off != UINT32_MAX);  // fallthrough
       case 0:
         break;
-      }
+    }
     caller << ")";
 
     // Get the width of the overload number column.

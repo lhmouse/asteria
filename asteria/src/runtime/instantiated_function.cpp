@@ -69,8 +69,7 @@ invoke_ptc_aware(Reference& self, Global_Context& global,
     fctx.on_scope_exit_normal();
 
     // Move the result into `self`, if any.
-    switch(status)
-      {
+    switch(status) {
       case air_status_next:
       case air_status_return_void:
         self.set_void();

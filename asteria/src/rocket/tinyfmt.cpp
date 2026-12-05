@@ -29,8 +29,7 @@ do_putmbn_common(basic_tinyfmt<xwcharT>& fmt, xmbrtowcT&& xmbrtowc, const char* 
       xwcharT wc;
       int mblen = static_cast<int>(xmbrtowc(&wc, sptr, MB_LEN_MAX, &mbst));
 
-      switch(mblen)
-        {
+      switch(mblen) {
         case -3:
           // trailing surrogate written; no input consumed
           wtemp.push_back(wc);
@@ -55,7 +54,7 @@ do_putmbn_common(basic_tinyfmt<xwcharT>& fmt, xmbrtowcT&& xmbrtowc, const char* 
           wtemp.push_back(wc);
           sptr += static_cast<unsigned>(mblen);
           break;
-        }
+      }
 
       if(wtemp.size() != wtemp.capacity())
         continue;

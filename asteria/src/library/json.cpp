@@ -306,8 +306,7 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
         return;
     }
 
-    switch(ctx.c)
-      {
+    switch(ctx.c) {
       case '[':
       case ']':
       case '{':
@@ -439,8 +438,7 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
               return do_err(ctx, "Incomplete escape sequence");
             }
 
-            switch(next)
-              {
+            switch(next) {
               case '\\':
               case '\"':
               case '/':
@@ -467,15 +465,40 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
                 ctx.c = '\t';
                 break;
 
-              case 'u':
-                {
-                  // Read the first UTF-16 code unit.
-                  char temp[16];
-                  if(usrc.getn(temp, 4) != 4)
-                    return do_err(ctx, "Invalid escape sequence");
+              case 'u': {
+                // Read the first UTF-16 code unit.
+                char temp[16];
+                if(usrc.getn(temp, 4) != 4)
+                  return do_err(ctx, "Invalid escape sequence");
 
+                ctx.c = 0;
+                for(uint32_t k = 0;  k != 4;  ++k) {
+                  ctx.c <<= 4;
+                  int c = static_cast<uint8_t>(temp[k]);
+                  if(is_within(c, '0', '9'))
+                    ctx.c |= c - '0';
+                  else if(is_within(c, 'A', 'F'))
+                    ctx.c |= c - 'A' + 10;
+                  else if(is_within(c, 'a', 'f'))
+                    ctx.c |= c - 'a' + 10;
+                  else
+                    return do_err(ctx, "Invalid hexadecimal digit");
+                }
+
+                if(is_within(ctx.c, 0xDC00, 0xDFFF))
+                  return do_err(ctx, "Dangling UTF-16 trailing surrogate");
+                else if(is_within(ctx.c, 0xD800, 0xDBFF)) {
+                  // The character was a UTF-16 leading surrogate. Now look for
+                  // a trailing one, which must be another `\uXXXX` sequence.
+                  if(usrc.getn(temp, 6) != 6)
+                    return do_err(ctx, "Missing UTF-16 trailing surrogate");
+
+                  if((temp[0] != '\\') || (temp[1] != 'u'))
+                    return do_err(ctx, "Missing UTF-16 trailing surrogate");
+
+                  int ls_value = ctx.c - 0xD800;
                   ctx.c = 0;
-                  for(uint32_t k = 0;  k != 4;  ++k) {
+                  for(uint32_t k = 2;  k != 6;  ++k) {
                     ctx.c <<= 4;
                     int c = static_cast<uint8_t>(temp[k]);
                     if(is_within(c, '0', '9'))
@@ -488,43 +511,17 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
                       return do_err(ctx, "Invalid hexadecimal digit");
                   }
 
-                  if(is_within(ctx.c, 0xDC00, 0xDFFF))
-                    return do_err(ctx, "Dangling UTF-16 trailing surrogate");
-                  else if(is_within(ctx.c, 0xD800, 0xDBFF)) {
-                    // The character was a UTF-16 leading surrogate. Now look for
-                    // a trailing one, which must be another `\uXXXX` sequence.
-                    if(usrc.getn(temp, 6) != 6)
-                      return do_err(ctx, "Missing UTF-16 trailing surrogate");
+                  if(!is_within(ctx.c, 0xDC00, 0xDFFF))
+                    return do_err(ctx, "Missing UTF-16 trailing surrogate");
 
-                    if((temp[0] != '\\') || (temp[1] != 'u'))
-                      return do_err(ctx, "Missing UTF-16 trailing surrogate");
-
-                    int ls_value = ctx.c - 0xD800;
-                    ctx.c = 0;
-                    for(uint32_t k = 2;  k != 6;  ++k) {
-                      ctx.c <<= 4;
-                      int c = static_cast<uint8_t>(temp[k]);
-                      if(is_within(c, '0', '9'))
-                        ctx.c |= c - '0';
-                      else if(is_within(c, 'A', 'F'))
-                        ctx.c |= c - 'A' + 10;
-                      else if(is_within(c, 'a', 'f'))
-                        ctx.c |= c - 'a' + 10;
-                      else
-                        return do_err(ctx, "Invalid hexadecimal digit");
-                    }
-
-                    if(!is_within(ctx.c, 0xDC00, 0xDFFF))
-                      return do_err(ctx, "Missing UTF-16 trailing surrogate");
-
-                    ctx.c = 0x10000 + (ls_value << 10) + (ctx.c - 0xDC00);
-                  }
+                  ctx.c = 0x10000 + (ls_value << 10) + (ctx.c - 0xDC00);
                 }
                 break;
+              }
 
               default:
                 return do_err(ctx, "Invalid escape sequence");
-              }
+            }
           }
 
           // Move the unescaped character into the token.
@@ -547,7 +544,7 @@ do_token(cow_string& token, Parser_Context& ctx, const Unified_Source& usrc)
 
       default:
         return do_err(ctx, "Invalid character");
-      }
+    }
   }
 
 void
@@ -749,16 +746,14 @@ do_escape_string_utf16(const Unified_Sink& usink, const cow_string& str)
         break;
 
       int next = static_cast<uint8_t>(*(bptr ++));
-      switch(next)
-        {
+      switch(next) {
         case '\\':
         case '\"':
-        case '/':
-          {
-            char temp[2] = { '\\', *tptr };
-            usink.putn(temp, 2);
-          }
+        case '/': {
+          char temp[2] = { '\\', *tptr };
+          usink.putn(temp, 2);
           break;
+        }
 
         case '\b':
           usink.putn("\\b", 2);
@@ -825,7 +820,7 @@ do_escape_string_utf16(const Unified_Sink& usink, const cow_string& str)
               bptr = tptr;
             }
           }
-        }
+      }
     }
   }
 
@@ -846,8 +841,7 @@ do_print_to(const Unified_Sink& usink, Indent& indent, const Value& root)
     const Value* pstor = &root;
 
   do_unpack_loop_:
-    switch(static_cast<uint32_t>(pstor->type()))
-      {
+    switch(static_cast<uint32_t>(pstor->type())) {
       case type_null:
         usink.putn("null", 4);
         break;
@@ -922,7 +916,7 @@ do_print_to(const Unified_Sink& usink, Indent& indent, const Value& root)
       default:
         // invalid; nullified
         usink.putn("null", 4);
-      }
+    }
 
     while(!stack.empty()) {
       auto& frm = stack.mut_back();

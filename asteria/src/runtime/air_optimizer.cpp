@@ -76,8 +76,7 @@ create_function(const Source_Location& sloc, const cow_string& name)
       // to form a function signature.
       func << "(";
       uint32_t off = 0;
-      switch(this->m_params.size())
-        {
+      switch(this->m_params.size()) {
           do {
             func << ", ";  // fallthrough
         default:
@@ -85,7 +84,7 @@ create_function(const Source_Location& sloc, const cow_string& name)
           } while(++off != this->m_params.size());  // fallthrough
         case 0:
           break;
-        }
+      }
       func << ")";
     }
 

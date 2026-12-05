@@ -232,8 +232,7 @@ class basic_tinyfmt_str
     seek(int64_t off, seek_dir dir) override
       {
         int64_t orig;
-        switch(dir)
-          {
+        switch(dir) {
           case tinyfmt_base::seek_set:
             orig = 0;
             break;
@@ -250,7 +249,7 @@ class basic_tinyfmt_str
             noadl::sprintf_and_throw<invalid_argument>(
                 "tinyfmt_str: seek direction `%d` not valid",
                 static_cast<int>(dir));
-          }
+        }
 
         bool ovr = false;
         int64_t targ = noadl::addm(orig, off, &ovr);

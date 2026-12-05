@@ -103,8 +103,7 @@ write_log_to_stderr(const char* file, long line, const char* func, cow_string&& 
 
     // Neutralize control characters: ['\x00','\x1F'] and '\x7F'.
     for(char c : msg)
-      switch(c)
-        {
+      switch(c) {
         case '\x00':  data += "[NUL]";       break;
         case '\x01':  data += "[SOH]";       break;
         case '\x02':  data += "[STX]";       break;
@@ -139,7 +138,7 @@ write_log_to_stderr(const char* file, long line, const char* func, cow_string&& 
         case '\x1F':  data += "[US]";        break;
         case '\x7F':  data += "[DEL]";       break;
         default:      data += c;             break;
-        }
+      }
 
     // Remove trailing space characters.
     data.erase(data.rfind_not_of(" \f\n\r\t\v") + 1);

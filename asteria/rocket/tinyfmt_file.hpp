@@ -121,8 +121,7 @@ class basic_tinyfmt_file
         char mstr[8] = "";
         size_t ml = 0;
 
-        switch(static_cast<uint32_t>(mode & tinyfmt_base::open_read_write))
-          {
+        switch(static_cast<uint32_t>(mode & tinyfmt_base::open_read_write)) {
           case tinyfmt_base::open_read:
             flags = O_RDONLY;
             mstr[ml++] = 'r';
@@ -143,7 +142,7 @@ class basic_tinyfmt_file
             noadl::sprintf_and_throw<invalid_argument>(
                 "basic_tinyfmt_file: no access specified (path `%s`, mode `%u`)",
                 path, mode);
-          }
+        }
 
         if(mode & tinyfmt_base::open_binary) {
 #ifdef _O_BINARY

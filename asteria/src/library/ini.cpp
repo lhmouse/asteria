@@ -35,8 +35,7 @@ do_format_key(tinyfmt& fmt, const cow_string& key)
 bool
 do_format_check_scalar(const Value& value)
   {
-    switch(value.type())
-      {
+    switch(value.type()) {
       case type_null:
       case type_boolean:
       case type_integer:
@@ -44,24 +43,23 @@ do_format_check_scalar(const Value& value)
         // These values are always convertible to strings.
         return true;
 
-      case type_string:
-        {
-          // Verify the string, as we will have to write it verbatim later.
-          const auto& str = value.as_string();
-          if(str.empty())
-            return true;
-
-          if(str.find_of(s_reject) != cow_string::npos)
-            ASTERIA_THROW(("Value contains invalid characters: $1"), str);
-
-          if(str.find_of(s_space) == 0)
-            ASTERIA_THROW(("Value shall not begin with a space: $1"), str);
-
-          if(str.rfind_of(s_space) == str.size() - 1)
-            ASTERIA_THROW(("Value shall not end with a space: $1"), str);
-
+      case type_string: {
+        // Verify the string, as we will have to write it verbatim later.
+        const auto& str = value.as_string();
+        if(str.empty())
           return true;
-        }
+
+        if(str.find_of(s_reject) != cow_string::npos)
+          ASTERIA_THROW(("Value contains invalid characters: $1"), str);
+
+        if(str.find_of(s_space) == 0)
+          ASTERIA_THROW(("Value shall not begin with a space: $1"), str);
+
+        if(str.rfind_of(s_space) == str.size() - 1)
+          ASTERIA_THROW(("Value shall not end with a space: $1"), str);
+
+        return true;
+      }
 
       case type_opaque:
       case type_function:
@@ -72,7 +70,7 @@ do_format_check_scalar(const Value& value)
 
       default:
         ASTERIA_TERMINATE(("Corrupted enumeration `$1`"), value.type());
-      }
+    }
   }
 
 void
