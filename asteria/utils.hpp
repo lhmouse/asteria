@@ -79,9 +79,8 @@ void
 bcopy(objectT& __restrict dst, const sourceT& __restrict src) noexcept
   {
     static_assert(sizeof(objectT) == sizeof(sourceT), "size mismatch");
-    using bytes = char [sizeof(objectT)];
-    ::memcpy(reinterpret_cast<bytes&>(dst), reinterpret_cast<const bytes&>(src),
-             sizeof(objectT));
+    using B = char [sizeof(objectT)];
+    ::memcpy(reinterpret_cast<B&>(dst), reinterpret_cast<const B&>(src), sizeof(objectT));
   }
 
 template<typename objectT>
@@ -89,8 +88,8 @@ ASTERIA_ALWAYS_INLINE
 void
 bfill(objectT& dst, unsigned char value) noexcept
   {
-    using bytes = char [sizeof(objectT)];
-    ::memset(reinterpret_cast<bytes&>(dst), value, sizeof(objectT));
+    using B = char [sizeof(objectT)];
+    ::memset(reinterpret_cast<B&>(dst), value, sizeof(objectT));
   }
 
 // C character types
