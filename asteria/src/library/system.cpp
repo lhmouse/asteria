@@ -392,56 +392,69 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
 void
 std_system_daemonize()
   {
-    // Create a socket for overwriting standard streams in child
-    // processes later.
-    unique_posix_fd tfd(::socket(AF_UNIX, SOCK_STREAM, 0));
-    if(tfd == -1)
-      ASTERIA_THROW((
-          "Could not create blackhole stream",
-          "[`socket()` failed: ${errno:full}]"));
-
-    // Create the CHILD process and wait.
+    //  PARENT            CHILD             GRANDCHILD
+    // --------------------------------------------------
+    //  fork()
+    //    |   \---------> setsid()
+    //    |               fork()
+    //    |                 |   \---------> detached ...
+    //    |                 v
+    //    v               _Exit()
+    //  waitpid() <------/
+    //  _Exit()
+    // --------------------------------------------------
+    //
+    // First fork: Spawn the CHILD process.
     ::pid_t cpid = ::fork();
     if(cpid == -1)
       ASTERIA_THROW((
           "Could not create child process",
           "[`fork()` failed: ${errno:full}]"));
-
-    if(cpid != 0) {
-      // Wait for the CHILD process and forward its exit code.
-      int wstatus;
-      for(;;)
-        if(::waitpid(cpid, &wstatus, 0) != cpid)
+    else if(cpid != 0)
+      for(;;) {
+        // The PARENT shall always wait for the CHILD and forward its exit status.
+        int wstatus;
+        ::pid_t wpid = ::waitpid(cpid, &wstatus, 0);
+        if((wpid < 0) && (errno == EINTR))
           continue;
+
+        if(wpid < 0)
+          ASTERIA_TERMINATE((
+              "Could not await child process `$1`",
+              "[`waitpid()` failed: ${errno:full}]"),
+              cpid);
         else if(WIFEXITED(wstatus))
           ::_Exit(WEXITSTATUS(wstatus));
         else if(WIFSIGNALED(wstatus))
           ::_Exit(128 + WTERMSIG(wstatus));
-    }
+      }
 
-    // The CHILD shall create a new session and become its leader. This
-    // ensures that a later GRANDCHILD will not be a session leader and
-    // will not unintentionally gain a controlling terminal.
+    // The CHILD shall create a new session and become its leader. This ensures
+    // that a later GRANDCHILD will not be a session leader and will not gain a
+    // controlling terminal unintentionally.
     ::setsid();
 
-    // Create the GRANDCHILD process.
+    // Second fork: Spawn the GRANDCHILD process.
     cpid = ::fork();
     if(cpid == -1)
       ASTERIA_TERMINATE((
           "Could not create grandchild process",
           "[`fork()` failed: ${errno:full}]"));
-
-    if(cpid != 0) {
-      // Exit so the PARENT process will continue.
+    else if(cpid != 0)
       ::_Exit(0);
-    }
 
-    // Close standard streams in the GRANDCHILD. Errors are ignored.
-    // The GRANDCHILD shall continue execution.
-    ::shutdown(tfd, SHUT_RDWR);
-    (void)! ::dup2(tfd, STDIN_FILENO);
-    (void)! ::dup2(tfd, STDOUT_FILENO);
-    (void)! ::dup2(tfd, STDERR_FILENO);
+    // The GRANDCHILD shall continue execution, with standard streams closed,
+    // as it will be detached from the CHILD. An attempt to write data to these
+    // streams shall fail.
+    unique_posix_fd null_fd(::socket(AF_UNIX, SOCK_STREAM, 0));
+    if(null_fd == -1)
+      ASTERIA_TERMINATE((
+          "Could not create null socket",
+          "[`socket()` failed: ${errno:full}]"));
+
+    (void)! ::dup2(null_fd, STDIN_FILENO);
+    (void)! ::dup2(null_fd, STDOUT_FILENO);
+    (void)! ::dup2(null_fd, STDERR_FILENO);
   }
 
 V_real
