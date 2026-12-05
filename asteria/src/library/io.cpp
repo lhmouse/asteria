@@ -20,18 +20,19 @@ enum IOF_Mode : uint8_t
 class IOF_Sentry
   {
   private:
-    ::FILE* m_fp;
+    unique_ptr<::FILE, void (::FILE*)> m_fp;
 
   public:
     IOF_Sentry(::FILE* sentry, IOF_Mode mode)
       :
-        m_fp(sentry)
+        m_fp(nullptr, ::funlockfile)
       {
+        ::flockfile(sentry);
+        this->m_fp.reset(sentry);
+
         int orient_req = (mode & 0b01) ? +1 : -1;
         char mode_req[4] = "?b";
         mode_req[0] = (mode & 0b10) ? 'w' : 'r';
-
-        ::flockfile(this->m_fp);
 
         if((::fwide(this->m_fp, orient_req) ^ orient_req) < 0) {
           // Clear the current orientation.
@@ -50,15 +51,10 @@ class IOF_Sentry
         }
 
         // Check for earlier errors.
-        if(::ferror(sentry))
+        if(::ferror(this->m_fp))
           ASTERIA_THROW((
               "Standard stream error (mode `$2`, error bit set)"),
               mode_req);
-      }
-
-    ~IOF_Sentry()
-      {
-        ::funlockfile(this->m_fp);
       }
 
     operator
