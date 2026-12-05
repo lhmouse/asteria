@@ -275,6 +275,7 @@ class PCRE2_Error
   public:
     explicit PCRE2_Error(int err) noexcept
       {
+        ::strcpy(this->m_buf, "<unknown error>");
         ::pcre2_get_error_message(err, reinterpret_cast<uint8_t*>(this->m_buf), sizeof(m_buf));
       }
 
