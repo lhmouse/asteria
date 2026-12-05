@@ -12,96 +12,93 @@ namespace asteria {
 V_real
 std_math_exp(V_real y)
   {
-    return ::exp(y);
+    return ::std::exp(y);
   }
 
 V_real
 std_math_exp(V_real base, V_real y)
   {
     if(base == 2.7182818284590452353602874713527)
-      return ::exp(y);
-
-    if(base == 2)
-      return ::exp2(y);
-
-    return ::pow(base, y);
+      return ::std::exp(y);
+    else if(base == 2)
+      return ::std::exp2(y);
+    else
+      return ::std::pow(base, y);
   }
 
 V_real
 std_math_log(V_real x)
   {
-    return ::log(x);
+    return ::std::log(x);
   }
 
 V_real
 std_math_log(V_real base, V_real x)
   {
     if(base == 2.7182818284590452353602874713527)
-      return ::log(x);
-
-    if(base == 2)
-      return ::log2(x);
-
-    if(base == 10)
-      return ::log10(x);
-
-    auto r = ::log2(base);
-    return ::std::isgreater(r, 1) ? ::log2(x) / r
-             : ::std::numeric_limits<double>::quiet_NaN();
+      return ::std::log(x);
+    else if(base == 2)
+      return ::std::log2(x);
+    else if(base == 10)
+      return ::std::log10(x);
+    else if(::std::isgreater(base, 0))
+      return ::std::log2(x) / ::std::log2(base);
+    else
+      return ::std::numeric_limits<V_real>::quiet_NaN();
   }
 
 V_real
 std_math_expm1(V_real y)
   {
-    return ::expm1(y);
+    return ::std::expm1(y);
   }
 
 V_real
 std_math_log1p(V_real x)
   {
-    return ::log1p(x);
+    return ::std::log1p(x);
   }
 
 V_real
 std_math_sin(V_real x)
   {
-    return ::sin(x);
+    return ::std::sin(x);
   }
 
 V_real
 std_math_cos(V_real x)
   {
-    return ::cos(x);
+    return ::std::cos(x);
   }
 
 V_real
 std_math_tan(V_real x)
   {
-    return ::tan(x);
+    return ::std::tan(x);
   }
 
 V_real
 std_math_asin(V_real x)
   {
-    return ::asin(x);
+    return ::std::asin(x);
   }
 
 V_real
 std_math_acos(V_real x)
   {
-    return ::acos(x);
+    return ::std::acos(x);
   }
 
 V_real
 std_math_atan(V_real x)
   {
-    return ::atan(x);
+    return ::std::atan(x);
   }
 
 V_real
 std_math_atan2(V_real y, V_real x)
   {
-    return ::atan2(y, x);
+    return ::std::atan2(y, x);
   }
 
 V_real
@@ -110,68 +107,68 @@ std_math_hypot(cow_vector<Value> values)
     V_real len = 0;
     for(const auto& val : values)
       if(!val.is_null())
-        len = ::hypot(len, val.as_real());
+        len = ::std::hypot(len, val.as_real());
     return len;
   }
 
 V_real
 std_math_sinh(V_real x)
   {
-    return ::sinh(x);
+    return ::std::sinh(x);
   }
 
 V_real
 std_math_cosh(V_real x)
   {
-    return ::cosh(x);
+    return ::std::cosh(x);
   }
 
 V_real
 std_math_tanh(V_real x)
   {
-    return ::tanh(x);
+    return ::std::tanh(x);
   }
 
 V_real
 std_math_asinh(V_real x)
   {
-    return ::asinh(x);
+    return ::std::asinh(x);
   }
 
 V_real
 std_math_acosh(V_real x)
   {
-    return ::acosh(x);
+    return ::std::acosh(x);
   }
 
 V_real
 std_math_atanh(V_real x)
   {
-    return ::atanh(x);
+    return ::std::atanh(x);
   }
 
 V_real
 std_math_erf(V_real x)
   {
-    return ::erf(x);
+    return ::std::erf(x);
   }
 
 V_real
 std_math_cerf(V_real x)
   {
-    return ::erfc(x);
+    return ::std::erfc(x);
   }
 
 V_real
 std_math_gamma(V_real x)
   {
-    return ::tgamma(x);
+    return ::std::tgamma(x);
   }
 
 V_real
 std_math_lgamma(V_real x)
   {
-    return ::lgamma(x);
+    return ::std::lgamma(x);
   }
 
 void

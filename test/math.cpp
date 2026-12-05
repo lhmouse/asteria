@@ -48,6 +48,16 @@ int main()
         assert __isnan std.math.log(10, -1);
         assert __isnan std.math.log(0, 10);
 
+        // Bases other than `e`, 2 and 10, including those in `(0,1)`.
+        assert std.math.log(0.5, 8) == -3;
+        assert std.math.log(0.5, 0.25) == 2;
+        assert std.math.log(0.25, 2) == -0.5;
+        assert std.math.log(4, 2) == 0.5;
+        assert lt_1ups(std.math.log(1.5, 2.25), 2);
+        assert std.math.log(0.5, 0) == infinity;
+        assert __isnan std.math.log(0.5, -1);
+        assert __isnan std.math.log(-2, 4);
+
         assert std.math.expm1(0) == 0;
         assert lt_1ups(std.math.expm1(1), 1.7182818284590452);
 
