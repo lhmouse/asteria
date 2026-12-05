@@ -46,7 +46,7 @@ do_deallocate_list(free_block* head) noexcept
     free_block* next;
     for(free_block* p = head;  p != nullptr;  p = next) {
       next = p->next;
-      ::operator delete(p);
+      ::operator delete(p, p->size);
     }
   }
 
