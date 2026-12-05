@@ -299,9 +299,9 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
 
     // Launch the program.
     ::pid_t pid;
+    char** out_envp = envp ? const_cast<char**>(cstrings.data() + env_start) : ::environ;
     if(::posix_spawnp(&pid, cmd.c_str(), actions, nullptr,
-                      const_cast<char**>(cstrings.data()),
-                      const_cast<char**>(cstrings.data() + env_start)) != 0)
+                      const_cast<char**>(cstrings.data()), out_envp) != 0)
       ASTERIA_THROW((
           "Could not spawn process `$1` with $2",
           "[`posix_spawnp()` failed: ${errno:full}]"),

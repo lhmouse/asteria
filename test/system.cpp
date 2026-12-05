@@ -47,6 +47,16 @@ int main()
         assert std.system.pipe('printf', [ '%s %d', 'hello', '123' ]) == "hello 123";
         assert std.system.pipe('tr', [ 'aeiou', '12345' ], 'abcdef') == '1bcd2f';
 
+        // `pipe()` shall inherit the environment of the current process when
+        // `envp` is absent, just like `call()` does.
+        var env_names = std.array.copy_keys(std.system.get_environment_variables());
+        assert countof env_names > 0;
+        assert std.string.find(std.system.pipe('env'), env_names[0] + '=') != null;
+
+        // An environment that is explicitly given shall be used instead.
+        assert std.system.pipe('env', [], [ 'FOO=bar' ], '') == "FOO=bar\n";
+        assert std.system.pipe('env', [], [], '') == '';
+
         var o = std.system.load_conf(std.string.pcre_replace(__file, '/[^/]*$', '/sample.conf'));
         assert o.key == "value";
         assert o["keys may be quoted"] == 'no need to escape \ in single quotes';
