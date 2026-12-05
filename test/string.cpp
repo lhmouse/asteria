@@ -289,6 +289,15 @@ int main()
         assert std.string.utf8_validate("\xC0\x80\x61") == false;
         assert std.string.utf8_validate("\xFF\xFE\x62") == false;
 
+        // Continuation bytes shall be within [0x80,0xC0).
+        assert std.string.utf8_validate("\xC3\xA8") == true;
+        assert std.string.utf8_validate("\xC3") == false;
+        assert std.string.utf8_validate("\xC3\x28") == false;
+        assert std.string.utf8_validate("\xC3\xC3\xA8") == false;
+        assert std.string.utf8_validate("\xE4\xB8\x28") == false;
+        assert std.string.utf8_validate("\xE4\x28\xB8") == false;
+        assert std.string.utf8_validate("\xF0\x90\x80\x28") == false;
+
         assert std.string.utf8_encode(30002) == "甲";
         assert catch( std.string.utf8_encode(0xFFFFFF) ) != null;
         assert std.string.utf8_encode(0xFFFFFF, true) == "\uFFFD";
@@ -301,6 +310,11 @@ int main()
         assert std.string.utf8_decode("\xC0\x80\x61", true) == [ 192, 128, 97 ];
         assert catch( std.string.utf8_decode("\xFF\xFE\x62") ) != null;
         assert std.string.utf8_decode("\xFF\xFE\x62", true) == [ 255, 254, 98 ];
+
+        // An invalid continuation byte shall not be absorbed silently.
+        assert catch( std.string.utf8_decode("\xC3\x28") ) != null;
+        assert std.string.utf8_decode("\xC3\x28", true) == [ 195, 40 ];
+        assert std.string.utf8_decode("\xE4\xB8\x28", true) == [ 228, 184, 40 ];
 
         assert std.string.format("1$$2") == "1$2";
         assert std.string.format("hello $1 $2", "world", '!') == "hello world !";

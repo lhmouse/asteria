@@ -267,7 +267,7 @@ utf8_decode(char32_t& cp, const char*& pos, size_t avail) noexcept
 
     // Accumulate trailing code units.
     for(size_t i = 1;  i < u8len;  ++i)
-      if((static_cast<uint8_t>(*pos) >= 0x80U) || (static_cast<uint8_t>(*pos) < 0xC0U))
+      if(static_cast<uint8_t>(*pos) - 0x80U < 0x40U)
         cp = (cp << 6) | (static_cast<uint8_t>(*(pos++)) & 0x3FU);
       else
         return false;
