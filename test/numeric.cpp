@@ -22,6 +22,7 @@ int main()
         assert std.numeric.abs(+nan) <=> 0 == "[unordered]";
         assert std.numeric.abs(-nan) <=> 0 == "[unordered]";
         assert typeof std.numeric.abs(42.5) == "real";
+        assert catch( std.numeric.abs(std.numeric.integer_min) ) != null;
 
         assert std.numeric.sign(+42) ==  false;
         assert std.numeric.sign(-42) == true;
@@ -70,6 +71,11 @@ int main()
         assert std.numeric.is_nan(-nan) == true;
         assert std.numeric.is_nan(+0.0 / 0);
         assert std.numeric.is_nan(+0.0 / 0);
+
+        // Functions accepting numbers only reject other types.
+        assert catch( std.numeric.is_finite("x") ) != null;
+        assert catch( std.numeric.is_infinity("x") ) != null;
+        assert catch( std.numeric.is_nan("x") ) != null;
 
         assert std.numeric.max() == null;
         assert std.numeric.max(1) == 1;
@@ -129,6 +135,11 @@ int main()
         assert std.numeric.clamp(3, 2, 2) == 2;
         assert std.numeric.clamp(1, 2.5, 2.5) == 2.5;
         assert std.numeric.clamp(3, 2.5, 2.5) == 2.5;
+
+        // NaN operands are not comparable and cause an exception.
+        assert catch( std.numeric.clamp(nan, 1, 2) ) != null;
+        assert catch( std.numeric.clamp(1, nan, 2) ) != null;
+        assert catch( std.numeric.clamp(1, 1, nan) ) != null;
 
         assert std.numeric.round(42) == 42;
         assert typeof std.numeric.round(42) == "integer";
@@ -218,6 +229,16 @@ int main()
         assert std.numeric.itrunc(-42.5) == -42;
         assert typeof std.numeric.itrunc(-42.5) == "integer";
 
+        // Conversions to integer throw when the value is not representable.
+        assert catch( std.numeric.iround(+infinity) ) != null;
+        assert catch( std.numeric.iround(nan) ) != null;
+        assert catch( std.numeric.ifloor(-infinity) ) != null;
+        assert catch( std.numeric.ifloor(nan) ) != null;
+        assert catch( std.numeric.iceil(+infinity) ) != null;
+        assert catch( std.numeric.iceil(nan) ) != null;
+        assert catch( std.numeric.itrunc(-infinity) ) != null;
+        assert catch( std.numeric.itrunc(nan) ) != null;
+
         assert std.numeric.random() >= 0.0;
         assert std.numeric.random() <  1.0;
         assert typeof std.numeric.random() == "real";
@@ -227,11 +248,15 @@ int main()
         assert std.numeric.random(-1.5) <= -0.0;
         assert std.numeric.random(-1.5) >  -1.5;
         assert typeof std.numeric.random(-1.5) == "real";
+        assert catch( std.numeric.random(0) ) != null;
+        assert catch( std.numeric.random(+infinity) ) != null;
+        assert catch( std.numeric.random(nan) ) != null;
 
         assert std.numeric.remainder(+6.0, +3.5) == -1.0;
         assert std.numeric.remainder(-6.0, +3.5) == +1.0;
         assert std.numeric.remainder(+6.0, -3.5) == -1.0;
         assert std.numeric.remainder(-6.0, -3.5) == +1.0;
+        assert __isnan std.numeric.remainder(1, 0);
 
         assert std.numeric.frexp(0) == [0.0,0];
         assert std.numeric.frexp(1) == [0.5,1];
@@ -249,6 +274,8 @@ int main()
         assert std.numeric.ldexp(1, -0x1p40) == 0;
         assert std.numeric.ldexp(infinity, -1) == infinity;
         assert __isnan std.numeric.ldexp(nan, -1);
+        assert std.numeric.ldexp(1, std.numeric.integer_max) == +infinity;
+        assert std.numeric.ldexp(1, std.numeric.integer_min) == 0;
 
         assert std.numeric.rotl(12, 0b1111111101111011111, -40) == 0b111110111101;
         assert std.numeric.rotl(12, 0b1111111101111011111, -28) == 0b111110111101;
@@ -285,6 +312,10 @@ int main()
         assert std.numeric.rotr(12, 0b1111111101111011111,  40) == 0b111110111101;
         assert std.numeric.rotr(0, 0b1111111101111011111, 40) == 0;
         assert std.numeric.rotr(64, 0x76543210ABCDEF98, 12) == -0x6789ABCDEF54322;
+        assert catch( std.numeric.rotl(-1, 1, 1) ) != null;
+        assert catch( std.numeric.rotl(65, 1, 1) ) != null;
+        assert catch( std.numeric.rotr(-1, 1, 1) ) != null;
+        assert catch( std.numeric.rotr(65, 1, 1) ) != null;
 
         assert std.numeric.format(+1234) == "1234";
         assert std.numeric.format(+0) == "0";
@@ -334,6 +365,9 @@ int main()
         assert std.numeric.format(-0x0.0123C, 16,  2) == "-0x1.23Cp-08";
         assert std.numeric.format(+0x123.C, 10, 10) == "2.9175e+02";
         assert std.numeric.format(-0x123.C, 10, 10) == "-2.9175e+02";
+        assert catch( std.numeric.format(1, 3) ) != null;
+        assert catch( std.numeric.format(1, 2, 10) ) != null;
+        assert catch( std.numeric.format(1, 10, 2) ) != null;
 
         assert std.numeric.parse(" 1234") == +1234;
         assert typeof std.numeric.parse(" 1234") == "integer";
@@ -415,6 +449,10 @@ int main()
         assert std.numeric.parse("0x100000000000009000000") == 0x1.0p80 + 0x1.0p28;
         assert std.numeric.parse("0x100000000000008000001") == 0x1.0p80 + 0x1.0p28;
         assert std.numeric.parse("0x100000000000008000000") == 0x1.0p80;
+        assert catch( std.numeric.parse("") ) != null;
+        assert catch( std.numeric.parse("  ") ) != null;
+        assert catch( std.numeric.parse("0x") ) != null;
+        assert catch( std.numeric.parse("1.2.3") ) != null;
 
         assert std.numeric.pack_i8(0x1234) == "\x34";
         assert std.numeric.pack_i8([ 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF ]) == "\x01\x23\x45\x67\x89\xAB\xCD\xEF";
@@ -459,6 +497,11 @@ int main()
         assert std.numeric.pack_f64le(1.1) == "\x9A\x99\x99\x99\x99\x99\xF1\x3F";
         assert std.numeric.pack_f64le([ 1.1, 1.3 ]) == "\x9A\x99\x99\x99\x99\x99\xF1\x3F\xCD\xCC\xCC\xCC\xCC\xCC\xF4\x3F";
         assert std.numeric.unpack_f64le("\x9A\x99\x99\x99\x99\x99\xF1\x3F\xCD\xCC\xCC\xCC\xCC\xCC\xF4\x3F") == [ 1.1, 1.3 ];
+
+        assert std.numeric.pack_i8([]) == "";
+        assert std.numeric.unpack_i8("") == [];
+        assert catch( std.numeric.unpack_i32be("abc") ) != null;
+        assert catch( std.numeric.unpack_f64le("abc") ) != null;
 
 ///////////////////////////////////////////////////////////////////////////////
       )__");
