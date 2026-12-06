@@ -31,10 +31,7 @@ class Random_Engine
         uint32_t randc;
       };
 
-    union {
-      unsigned char m_ctx_init[sizeof(randctx)];
-      randctx m_ctx;
-    };
+    randctx m_ctx;
 
   public:
     // Creates a PRNG from some external entropy source. It is not necessary
@@ -49,6 +46,10 @@ class Random_Engine
     Random_Engine(const Random_Engine&) = delete;
     Random_Engine& operator=(const Random_Engine&) & = delete;
     ~Random_Engine();
+
+    // Regenerate the internal buffer from some external entropy source.
+    void
+    reseed() noexcept;
 
     // Gets a random 32-bit number.
     uint32_t

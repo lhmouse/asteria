@@ -11,17 +11,26 @@ namespace asteria {
 Random_Engine::
 Random_Engine() noexcept
   {
-    if(::RAND_bytes(this->m_ctx_init, sizeof(this->m_ctx_init)) != 1)
-      ASTERIA_TERMINATE((
-          "Could not generate random seed: $1"),
-          ::ERR_reason_error_string(::ERR_peek_error()));
-
-    this->m_ctx.randcnt = 256;
+    this->reseed();
   }
 
 Random_Engine::
 ~Random_Engine()
   {
+  }
+
+void
+Random_Engine::
+reseed() noexcept
+  {
+    if(::RAND_bytes(reinterpret_cast<uint8_t*>(this->m_ctx.randmem),
+                    sizeof(this->m_ctx) - offsetof(randctx, randmem)) != 1)
+      ASTERIA_TERMINATE((
+          "Could not generate random seed: $1"),
+          ::ERR_reason_error_string(::ERR_peek_error()));
+
+    this->do_isaac();
+    this->m_ctx.randcnt = 256;
   }
 
 void
