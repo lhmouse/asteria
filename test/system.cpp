@@ -7,6 +7,10 @@ using namespace ::asteria;
 
 int main()
   {
+    // Set a variable in the parent process. It shall not be inherited by a
+    // child process if an explicit environment is given to `pipe()`.
+    ::setenv("ASTERIA_TEST_CHILD_ENV", "parent", 1);
+
     Simple_Script code;
     code.reload_string(
       &__FILE__, __LINE__, &R"__(
@@ -54,8 +58,26 @@ int main()
         assert std.string.find(std.system.pipe('env'), env_names[0] + '=') != null;
 
         // An environment that is explicitly given shall be used instead.
-        assert std.system.pipe('env', [], [ 'FOO=bar' ], '') == "FOO=bar\n";
-        assert std.system.pipe('env', [], [], '') == '';
+        // The variable set by the harness must not leak into the child.
+        var out_1 = std.system.pipe('env', [], [ 'FOO=bar' ], '');
+        assert std.string.find(out_1, 'FOO=bar') != null;
+        assert std.string.find(out_1, 'ASTERIA_TEST_CHILD_ENV=') == null;
+
+        var out_2 = std.system.pipe('env', [], [], '');
+        assert std.string.find(out_2, 'ASTERIA_TEST_CHILD_ENV=') == null;
+
+        // The MSYS and Cygwin runtimes add required variables (such as
+        // `MSYSTEM`, `SYSTEMROOT` and `WINDIR`) to the environment of every
+        // child process, so the output cannot be compared exactly there.
+        const os_name = std.string.to_lower(std.system.get_properties().os);
+        if(std.string.compare(os_name, "msys", 4) == 0 ||
+           std.string.compare(os_name, "cygwin", 6) == 0) {
+          std.debug.logf("explicit child environment is modified by the MSYS/Cygwin runtime");
+        }
+        else {
+          assert out_1 == "FOO=bar\n";
+          assert out_2 == '';
+        }
 
         var o = std.system.load_conf(std.string.pcre_replace(__file, '/[^/]*$', '/sample.conf'));
         assert o.key == "value";
