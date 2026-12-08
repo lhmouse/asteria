@@ -105,7 +105,7 @@ std_system_random_uuid_v4()
       ASTERIA_THROW((
           "Could not generate random bytes: $1",
           "[`RAND_priv_bytes()` failed]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     // Set the version to 4.
     bytes[6] &= 0x0F;
@@ -140,7 +140,7 @@ std_system_random_uuid_v7()
       ASTERIA_THROW((
           "Could not generate random bytes: $1",
           "[`RAND_priv_bytes()` failed]"),
-          ::ERR_error_string(::ERR_get_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_get_error()));
 
     // Get the number of milliseconds since 1970-01-01T00:00:00Z.
     struct timespec ts;

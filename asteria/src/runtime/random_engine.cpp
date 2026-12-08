@@ -27,7 +27,7 @@ reseed() noexcept
                     sizeof(this->m_ctx) - offsetof(randctx, randmem)) != 1)
       ASTERIA_TERMINATE((
           "Could not generate random seed: $1"),
-          ::ERR_error_string(::ERR_peek_error(), nullptr));
+          ::ERR_reason_error_string(::ERR_peek_error()));
 
     this->do_isaac();
     this->m_ctx.randcnt = 256;
