@@ -157,11 +157,16 @@ int main()
 
         assert std.filesystem.remove(cname) == 1;
 
-        // Verify that `random_uuid()` generates valid RFC 4122 version-4 UUIDs.
-        // The format is `xxxxxxxx-xxxx-4xxx-Vxxx-xxxxxxxxxxxx` where V must be
-        // one of 8, 9, a, or b (the RFC 4122 variant field, bits `10xx`).
+        // Verify that `random_uuid()` and `random_uuid_v4()` generate valid
+        // RFC 4122 version-4 UUIDs. The format is
+        // `xxxxxxxx-xxxx-4xxx-Vxxx-xxxxxxxxxxxx` where V must be one of 8, 9,
+        // a, or b (the RFC 4122 variant field, bits `10xx`).
         var uuid = std.system.random_uuid();
         assert std.string.pcre_find(uuid, "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") != null;
+
+        var uuid2 = std.system.random_uuid_v4();
+        assert std.string.pcre_find(uuid2, "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") != null;
+        assert uuid != uuid2;
 
 ///////////////////////////////////////////////////////////////////////////////
       )__");

@@ -5,17 +5,17 @@
 #include "../../library/system.hpp"
 #include "../../runtime/argument_reader.hpp"
 #include "../../runtime/binding_generator.hpp"
-#include "../../runtime/global_context.hpp"
-#include "../../runtime/random_engine.hpp"
 #include "../../rocket/ascii_numget.hpp"
 #include "../../rocket/unique_posix_fd.hpp"
 #include "../../utils.hpp"
+#include <array>
 #include <spawn.h>  // ::posix_spawnp()
 #include <poll.h>  // ::poll()
 #include <sys/wait.h>  // ::waitpid()
 #include <sys/utsname.h>  // ::uname()
 #include <sys/socket.h>  // ::socket()
 #include <openssl/rand.h>
+#include <openssl/err.h>
 #include <time.h>  // ::clock_gettime()
 extern "C" char** environ;
 namespace asteria {
@@ -98,66 +98,38 @@ std_system_get_properties()
   }
 
 V_string
-std_system_random_uuid_v4(Global_Context& global)
+std_system_random_uuid_v4()
   {
-    // Generate bytes.
-    const auto prng = global.random_engine();
-    uint32_t w0 = prng->bump();
-    uint32_t w1 = prng->bump();
-    uint32_t w2 = prng->bump();
-    uint32_t w3 = prng->bump();
+    ::std::array<unsigned char, 16> bytes;
+    if(::RAND_priv_bytes(bytes.data(), 16) != 1)
+      ASTERIA_THROW((
+          "Could not generate random bytes: $1",
+          "[`RAND_priv_bytes()` failed]"),
+          ::ERR_error_string(::ERR_get_error(), nullptr));
 
-    auto y = [](uint32_t word, unsigned index)
-      {
-        int value = static_cast<int>(word >> index * 4) & 0x0F;
-        int shift_to_digit = 0x30 - (((9 - value) & -0x2700) >> 8);
-        return static_cast<char>(value + shift_to_digit);
-      };
+    // Set the version to 4.
+    bytes[6] &= 0x0F;
+    bytes[6] |= 0x40;
 
-    // `xxxxxxxx-xxxx-4xxx-Vxxx-xxxxxxxxxxxx`
-    //            1         2         3
-    //  01234567 9012 4567 9012 4567 9012345
-    char temp[36];
-    char* wptr = temp;
+    // Set the variant to `8` through `B`.
+    bytes[8] &= 0x3F;
+    bytes[8] |= 0x80;
 
-    *(wptr ++) = y(w0, 0);
-    *(wptr ++) = y(w0, 1);
-    *(wptr ++) = y(w0, 2);
-    *(wptr ++) = y(w0, 3);
-    *(wptr ++) = y(w0, 4);
-    *(wptr ++) = y(w0, 5);
-    *(wptr ++) = y(w0, 6);
-    *(wptr ++) = y(w0, 7);
-    *(wptr ++) =   '-';
-    *(wptr ++) = y(w1, 0);
-    *(wptr ++) = y(w1, 1);
-    *(wptr ++) = y(w1, 2);
-    *(wptr ++) = y(w1, 3);
-    *(wptr ++) =   '-';
-    *(wptr ++) =   '4';
-    *(wptr ++) = y(w1, 5);
-    *(wptr ++) = y(w1, 6);
-    *(wptr ++) = y(w1, 7);
-    *(wptr ++) =   '-';
-    *(wptr ++) = y(8 | (w2 & 3), 0);
-    *(wptr ++) = y(w2, 1);
-    *(wptr ++) = y(w2, 2);
-    *(wptr ++) = y(w2, 3);
-    *(wptr ++) =   '-';
-    *(wptr ++) = y(w2, 4);
-    *(wptr ++) = y(w2, 5);
-    *(wptr ++) = y(w2, 6);
-    *(wptr ++) = y(w2, 7);
-    *(wptr ++) = y(w3, 0);
-    *(wptr ++) = y(w3, 1);
-    *(wptr ++) = y(w3, 2);
-    *(wptr ++) = y(w3, 3);
-    *(wptr ++) = y(w3, 4);
-    *(wptr ++) = y(w3, 5);
-    *(wptr ++) = y(w3, 6);
-    *(wptr ++) = y(w3, 7);
+    // Format the UUID.
+    V_string str;
+    auto siter = str.insert(str.end(), 36, '-');
+    for(uint32_t windex = 0;  windex != 8;  windex ++) {
+      if((windex >= 2) && (windex <= 5))
+        siter ++;
 
-    return V_string(temp, wptr);
+      uint32_t word = load_be<uint16_t>(bytes.data() + windex * 2);
+      for(uint32_t k = 0;  k != 4;  k++) {
+        int value = word >> 12 & 0x0F;
+        word <<= 4;
+        *(siter ++) = static_cast<char>(value + 0x30 - (((9 - value) & -0x2700) >> 8));
+      }
+    }
+    return str;
   }
 
 V_integer
@@ -1174,11 +1146,11 @@ create_bindings_system(V_object& result, API_Version /*version*/)
       ASTERIA_BINDING(
         Value,
         "std.system.random_uuid_v4", "",
-        Global_Context& global, Argument_Reader&& reader)
+        Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return std_system_random_uuid_v4(global);
+          return std_system_random_uuid_v4();
 
         reader.throw_no_matching_function_call();
       });
@@ -1187,11 +1159,11 @@ create_bindings_system(V_object& result, API_Version /*version*/)
       ASTERIA_BINDING(
         Value,
         "std.system.random_uuid", "",
-        Global_Context& global, Argument_Reader&& reader)
+        Argument_Reader&& reader)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return std_system_random_uuid_v4(global);  // compatibility alias
+          return std_system_random_uuid_v4();  // compatibility alias
 
         reader.throw_no_matching_function_call();
       });

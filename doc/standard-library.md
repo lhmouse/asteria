@@ -370,8 +370,9 @@ variable. Individual components are categorized into sub-objects.
 
 * Generates a random version-4 UUID in its canonical form
   `xxxxxxxx-xxxx-Mxxx-Nxxx-xxxxxxxxxxxx`, where `M` is always `4` (UUID
-  version) and `N` is any of `8`-`f` (UUID variant), and the others are
-  random bits. Hexadecimal digits above nine are encoded in lowercase.
+  version) and `N` is any of `8`-`b` (RFC 4122 variant, bits `10xx`), and the
+  others are random bits. Hexadecimal digits above nine are encoded in
+  lowercase.
 
 * Returns a UUID as a string of 36 characters, without braces.
 
