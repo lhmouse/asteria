@@ -98,7 +98,7 @@ std_system_get_properties()
   }
 
 V_string
-std_system_random_uuid(Global_Context& global)
+std_system_random_uuid_v4(Global_Context& global)
   {
     // Generate bytes.
     const auto prng = global.random_engine();
@@ -1170,6 +1170,19 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.throw_no_matching_function_call();
       });
 
+    result.insert_or_assign(&"random_uuid_v4",
+      ASTERIA_BINDING(
+        Value,
+        "std.system.random_uuid_v4", "",
+        Global_Context& global, Argument_Reader&& reader)
+      {
+        reader.start_overload();
+        if(reader.end_overload())
+          return std_system_random_uuid_v4(global);
+
+        reader.throw_no_matching_function_call();
+      });
+
     result.insert_or_assign(&"random_uuid",
       ASTERIA_BINDING(
         Value,
@@ -1178,7 +1191,7 @@ create_bindings_system(V_object& result, API_Version /*version*/)
       {
         reader.start_overload();
         if(reader.end_overload())
-          return std_system_random_uuid(global);
+          return std_system_random_uuid_v4(global);  // compatibility alias
 
         reader.throw_no_matching_function_call();
       });

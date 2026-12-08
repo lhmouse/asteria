@@ -18,16 +18,17 @@ variable. Individual components are categorized into sub-objects.
    2. [`std.system.get_environment_variable(name)`](#stdsystemget_environment_variablename)
    3. [`std.system.get_environment_variables()`](#stdsystemget_environment_variables)
    4. [`std.system.get_properties()`](#stdsystemget_properties)
-   5. [`std.system.random_uuid()`](#stdsystemrandom_uuid)
-   6. [`std.system.get_pid()`](#stdsystemget_pid)
-   7. [`std.system.get_ppid()`](#stdsystemget_ppid)
-   8. [`std.system.get_uid()`](#stdsystemget_uid)
-   9. [`std.system.get_euid()`](#stdsystemget_euid)
-   10. [`std.system.call(cmd, [argv, [envp]])`](#stdsystemcallcmd-argv-envp)
-   11. [`std.system.pipe(cmd, [argv, [envp]], [input])`](#stdsystempipecmd-argv-envp-input)
-   12. [`std.system.daemonize()`](#stdsystemdaemonize)
-   13. [`std.system.sleep(duration)`](#stdsystemsleepduration)
-   14. [`std.system.load_conf(path)`](#stdsystemload_confpath)
+   5. [`std.system.random_uuid_v4()`](#stdsystemrandom_uuid_v4)
+   6. [`std.system.random_uuid()`](#stdsystemrandom_uuid)
+   7. [`std.system.get_pid()`](#stdsystemget_pid)
+   8. [`std.system.get_ppid()`](#stdsystemget_ppid)
+   9. [`std.system.get_uid()`](#stdsystemget_uid)
+   10. [`std.system.get_euid()`](#stdsystemget_euid)
+   11. [`std.system.call(cmd, [argv, [envp]])`](#stdsystemcallcmd-argv-envp)
+   12. [`std.system.pipe(cmd, [argv, [envp]], [input])`](#stdsystempipecmd-argv-envp-input)
+   13. [`std.system.daemonize()`](#stdsystemdaemonize)
+   14. [`std.system.sleep(duration)`](#stdsystemsleepduration)
+   15. [`std.system.load_conf(path)`](#stdsystemload_confpath)
 4. [`std.debug`](#stddebug)
    1. [`std.debug.logf(templ, ...)`](#stddebuglogftempl-)
    2. [`std.debug.dump([value], [indent])`](#stddebugdumpvalue-indent)
@@ -365,12 +366,19 @@ variable. Individual components are categorized into sub-objects.
   * `arch`     string: name of the CPU architecture
   * `nprocs`   integer: number of active CPU cores
 
+### `std.system.random_uuid_v4()`
+
+* Generates a random version-4 UUID in its canonical form
+  `xxxxxxxx-xxxx-Mxxx-Nxxx-xxxxxxxxxxxx`, where `M` is always `4` (UUID
+  version) and `N` is any of `8`-`f` (UUID variant), and the others are
+  random bits. Hexadecimal digits above nine are encoded in lowercase.
+
+* Returns a UUID as a string of 36 characters, without braces.
+
 ### `std.system.random_uuid()`
 
-* Generates a random UUID of the form `xxxxxxxx-xxxx-Mxxx-Nxxx-xxxxxxxxxxxx`,
-  where `M` is always `4` (UUID version) and `N` is any of `8`-`f` (UUID
-  variant), and the others are random bits. Hexadecimal digits above nine are
-  encoded in lowercase.
+* Generates a random version-4 UUID. This function is a compatibility alias
+  for `std.system.random_uuid_v4()`.
 
 * Returns a UUID as a string of 36 characters, without braces.
 
