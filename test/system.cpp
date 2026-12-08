@@ -168,6 +168,29 @@ int main()
         assert std.string.pcre_find(uuid2, "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") != null;
         assert uuid != uuid2;
 
+        // Verify that `random_uuid_v7()` generates valid RFC 9562 version-7
+        // UUIDs. The format is `TTTTTTTT-TTTT-7SSS-VPPP-xxxxxxxxxxxx` where T
+        // is the Unix timestamp in milliseconds, S is the serial number within
+        // the same millisecond, V is the variant (one of 8, 9, a, or b, bits
+        // `10xx`) and P is part of the identifier of the current process.
+        var uuid7 = std.system.random_uuid_v7();
+        assert std.string.pcre_find(uuid7, "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$") != null;
+
+        // The embedded timestamp shall be close to the current time.
+        var digits = std.string.replace(uuid7, "-", "");
+        var stamp = std.numeric.parse("0x" + std.string.slice(digits, 0, 12));
+        assert std.numeric.abs(stamp - std.chrono.now()) < 60000;
+
+        // Successive UUIDs shall be unique, even when they are generated
+        // within the same millisecond, and shall be increasing.
+        var prev = uuid7;
+        for(var i = 0;  i != 64;  ++i) {
+          var next = std.system.random_uuid_v7();
+          assert next != prev;
+          assert std.string.compare(next, prev) > 0;
+          prev = next;
+        }
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

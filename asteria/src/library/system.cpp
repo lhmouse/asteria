@@ -132,6 +132,62 @@ std_system_random_uuid_v4()
     return str;
   }
 
+V_string
+std_system_random_uuid_v7()
+  {
+    ::std::array<unsigned char, 16> bytes;
+    if(::RAND_priv_bytes(bytes.data() + 10, 6) != 1)
+      ASTERIA_THROW((
+          "Could not generate random bytes: $1",
+          "[`RAND_priv_bytes()` failed]"),
+          ::ERR_error_string(::ERR_get_error(), nullptr));
+
+    // Get the number of milliseconds since 1970-01-01T00:00:00Z.
+    struct timespec ts;
+    ::clock_gettime(CLOCK_REALTIME, &ts);
+    uint64_t time = static_cast<uint64_t>(ts.tv_sec) * 1000
+                    + static_cast<uint32_t>(ts.tv_nsec) / 1000000;
+
+    // If the timestamp is the same between calls, we increment the serial;
+    // if it changes, we reset the serial to zero.
+    static atomic_relaxed<uint64_t> s_last_time_and_serial;
+    uint64_t last_tas = s_last_time_and_serial.load();
+    uint64_t tas;
+    do
+      tas = (last_tas >> 16 == time) ? (last_tas + 1) : (time << 16);
+    while(!s_last_time_and_serial.cmpxchg_weak(last_tas, tas));
+
+    // Set the timestamp and serial.
+    ::asteria::store_be<uint64_t>(&(bytes[0]), tas);
+
+    // Set the version to 7.
+    bytes[6] &= 0x0F;
+    bytes[6] |= 0x70;
+
+    // Set the PID.
+    ::asteria::store_be<uint16_t>(&(bytes[8]), static_cast<uint16_t>(::getpid()));
+
+    // Set the variant to `8` through `B`.
+    bytes[8] &= 0x3F;
+    bytes[8] |= 0x80;
+
+    // Format the UUID.
+    V_string str;
+    auto siter = str.insert(str.end(), 36, '-');
+    for(uint32_t windex = 0;  windex != 8;  windex ++) {
+      if((windex >= 2) && (windex <= 5))
+        siter ++;
+
+      uint32_t word = load_be<uint16_t>(bytes.data() + windex * 2);
+      for(uint32_t k = 0;  k != 4;  k++) {
+        int value = word >> 12 & 0x0F;
+        word <<= 4;
+        *(siter ++) = static_cast<char>(value + 0x30 - (((9 - value) & -0x2700) >> 8));
+      }
+    }
+    return str;
+  }
+
 V_integer
 std_system_get_pid()
   {
@@ -1151,6 +1207,19 @@ create_bindings_system(V_object& result, API_Version /*version*/)
         reader.start_overload();
         if(reader.end_overload())
           return std_system_random_uuid_v4();
+
+        reader.throw_no_matching_function_call();
+      });
+
+    result.insert_or_assign(&"random_uuid_v7",
+      ASTERIA_BINDING(
+        Value,
+        "std.system.random_uuid_v4", "",
+        Argument_Reader&& reader)
+      {
+        reader.start_overload();
+        if(reader.end_overload())
+          return std_system_random_uuid_v7();
 
         reader.throw_no_matching_function_call();
       });

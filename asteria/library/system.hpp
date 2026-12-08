@@ -27,6 +27,10 @@ std_system_get_properties();
 V_string
 std_system_random_uuid_v4();
 
+// `std.system.random_uuid_v7`
+V_string
+std_system_random_uuid_v7();
+
 // `std.system.get_pid()`
 V_integer
 std_system_get_pid();
