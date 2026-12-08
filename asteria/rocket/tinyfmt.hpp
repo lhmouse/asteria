@@ -173,9 +173,9 @@ inline
 basic_tinyfmt<charT>&
 operator<<(basic_tinyfmt<charT>& fmt, const charT* s)
   {
-    return s
-      ? fmt.putn(s, noadl::xstrlen(s))
-      : fmt.putn_latin1("(nullptr)", 9);
+    return (s != nullptr)
+           ? fmt.putn(s, noadl::xstrlen(s))
+           : fmt.putn_latin1("(nullptr)", 9);
   }
 
 template<typename charT, typename allocT>
@@ -864,10 +864,8 @@ using u32formatter  = basic_formatter<char32_t>;
 
 extern template tinyfmt& formatv(tinyfmt&, const char*, const formatter*, size_t);
 extern template wtinyfmt& formatv(wtinyfmt&, const wchar_t*, const wformatter*, size_t);
-extern template u16tinyfmt& formatv(u16tinyfmt&, const char16_t*,
-      const u16formatter*, size_t);
-extern template u32tinyfmt& formatv(u32tinyfmt&, const char32_t*,
-      const u32formatter*, size_t);
+extern template u16tinyfmt& formatv(u16tinyfmt&, const char16_t*, const u16formatter*, size_t);
+extern template u32tinyfmt& formatv(u32tinyfmt&, const char32_t*, const u32formatter*, size_t);
 
 }  // namespace asteria
 #endif
