@@ -425,7 +425,8 @@ constexpr
 typename select_type<lhsT&&, rhsT&&, restT&&...>::type
 min(lhsT&& lhs, rhsT&& rhs, restT&&... rest)
   {
-    return noadl::min(noadl::min(forward<lhsT>(lhs), forward<rhsT>(rhs)), forward<restT>(rest)...);
+    return noadl::min(noadl::min(forward<lhsT>(lhs), forward<rhsT>(rhs)),
+                      forward<restT>(rest)...);
   }
 
 template<typename lhsT, typename rhsT>
@@ -441,7 +442,8 @@ constexpr
 typename select_type<lhsT&&, rhsT&&, restT&&...>::type
 max(lhsT&& lhs, rhsT&& rhs, restT&&... rest)
   {
-    return noadl::max(noadl::max(forward<lhsT>(lhs), forward<rhsT>(rhs)), forward<restT>(rest)...);
+    return noadl::max(noadl::max(forward<lhsT>(lhs), forward<rhsT>(rhs)),
+                      forward<restT>(rest)...);
   }
 
 template<typename xvT, typename loT, typename upT>
