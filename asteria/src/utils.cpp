@@ -181,15 +181,16 @@ throw_runtime_error(const char* file, long line, const char* func, cow_string&& 
 int64_t
 safe_double_to_int64(double val)
   {
-    ::feclearexcept(FE_ALL_EXCEPT);
-    int64_t ival = ::llrint(val);
-    int fex = ::fetestexcept(FE_ALL_EXCEPT);
-
-    if(fex & FE_INVALID)
+    // The value must lie in [-2**63,2**63). Note that this comparison is false
+    // for NaNs, so infinities and NaNs are rejected here as well.
+    if(!::std::isgreaterequal(val, -0x1p63) || !::std::isless(val, 0x1p63))
       sprintf_and_throw<::std::invalid_argument>(
             "safe_double_to_int64: `%.17g` is not representable", val);
 
-    if(fex != 0)
+    // The value must have no fractional part. Callers are expected to round it
+    // beforehand.
+    int64_t ival = static_cast<int64_t>(val);
+    if(static_cast<double>(ival) != val)
       sprintf_and_throw<::std::invalid_argument>(
             "safe_double_to_int64: `%.17g` is not exact", val);
 

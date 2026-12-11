@@ -149,7 +149,7 @@ add_project_arguments(
     '-D_XOPEN_SOURCE=700', '-D_DEFAULT_SOURCE', '-D_DARWIN_C_SOURCE',
     '-fno-elide-constructors', '-fvisibility-inlines-hidden', '-fstrict-aliasing',
     '-fstack-protector', '-fstrict-overflow', '-fmerge-all-constants',
-    '-frounding-math', '-fno-math-errno', '-fno-trapping-math',
+    '-fno-math-errno', '-fno-trapping-math',
     '-fno-semantic-interposition', '-fno-plt',
     '-fno-omit-frame-pointer', '-momit-leaf-frame-pointer',
     '-Werror=conversion', '-Werror=sign-compare', '-Werror=sign-conversion',

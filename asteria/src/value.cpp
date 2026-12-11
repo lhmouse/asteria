@@ -248,20 +248,29 @@ compare_numeric_partial(V_integer other) const noexcept
       // partial
       V_real value = this->m_stor.as<V_real>();
 
-      // assert `otest <= oreal <= other`
-      ::std::fesetround(FE_DOWNWARD);
-      V_real oreal = static_cast<V_real>(other);
-      V_integer otest = static_cast<V_integer>(oreal);
-      ::std::fesetround(FE_TONEAREST);
-
-      if(::std::isless(value, oreal))
-        return compare_less;
-      else if(::std::isgreater(value, oreal))
-        return compare_greater;
-      else if(::std::isunordered(value, oreal))
+      if(::std::isnan(value))
         return compare_unordered;
-      else if(otest != other)
+
+      // Check for out-of-range floating-point numbers.
+      if(value < -0x1p63)
         return compare_less;
+      else if(value >= 0x1p63)
+        return compare_greater;
+
+      // `value` lies in [-2**63,2**63), so truncation towards zero is defined.
+      V_integer ipart = static_cast<V_integer>(value);
+      if(ipart < other)
+        return compare_less;
+      else if(ipart > other)
+        return compare_greater;
+
+      // The integral parts are equal. Compare the fractional part, if any.
+      // A fraction implies `|value| < 2**52`
+      V_real fpart = static_cast<V_real>(ipart);
+      if(value < fpart)
+        return compare_less;
+      else if(value > fpart)
+        return compare_greater;
       else
         return compare_equal;
     }
@@ -275,23 +284,31 @@ Value::
 compare_numeric_partial(V_real other) const noexcept
   {
     if(this->m_stor.index() == type_integer) {
-      // partial
+      // partial: the operands are swapped, so are the results
       V_integer value = this->m_stor.as<V_integer>();
 
-      // assert `vtest <= vreal <= value`
-      ::std::fesetround(FE_DOWNWARD);
-      V_real vreal = static_cast<V_real>(value);
-      V_integer vtest = static_cast<V_integer>(vreal);
-      ::std::fesetround(FE_TONEAREST);
-
-      if(::std::isless(vreal, other))
-        return compare_less;
-      else if(::std::isgreater(vreal, other))
-        return compare_greater;
-      else if(::std::isunordered(vreal, other))
+      if(::std::isnan(other))
         return compare_unordered;
-      else if(vtest != value)
+
+      // Check for out-of-range floating-point numbers.
+      if(other < -0x1p63)
         return compare_greater;
+      else if(other >= 0x1p63)
+        return compare_less;
+
+      // `other` lies in [-2**63,2**63), so truncation towards zero is defined.
+      V_integer ipart = static_cast<V_integer>(other);
+      if(ipart < value)
+        return compare_greater;
+      else if(ipart > value)
+        return compare_less;
+
+      // The integral parts are equal. Compare the fractional part, if any.
+      V_real fpart = static_cast<V_real>(ipart);
+      if(other < fpart)
+        return compare_greater;
+      else if(other > fpart)
+        return compare_less;
       else
         return compare_equal;
     }

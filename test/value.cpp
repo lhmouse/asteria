@@ -107,6 +107,66 @@ int main()
     swap(value, cmp);
     ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_unordered);
 
+    value = V_integer(3);
+    cmp = V_real(3.5);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+
+    value = V_integer(-2);
+    cmp = V_real(-2.5);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+
+    value = V_integer(0);
+    cmp = V_real(-0.0);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_equal);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_equal);
+
+    value = V_integer(5);
+    cmp = V_real(NAN);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_unordered);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_unordered);
+
+    value = V_integer(0x20000000000001);  // 2**53 + 1 is not a `double`
+    cmp = V_real(0x1p53);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+
+    value = V_integer(INT64_MAX);
+    cmp = V_real(0x1p63);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+
+    value = V_integer(INT64_MAX);
+    cmp = V_real(0x1.fffffffffffffp62);  // the largest `double` below 2**63
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+
+    value = V_integer(INT64_MIN);
+    cmp = V_real(-0x1p63);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_equal);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_equal);
+
+    value = V_integer(INT64_MIN);
+    cmp = V_real(-INFINITY);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+
+    value = V_integer(INT64_MAX);
+    cmp = V_real(INFINITY);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
+    swap(value, cmp);
+    ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_greater);
+
     value = V_string(&"hello");
     cmp = V_string(&"world");
     ASTERIA_TEST_CHECK(value.compare_partial(cmp) == compare_less);
