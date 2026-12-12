@@ -373,23 +373,23 @@ struct Prefix_Comparator
   {
     template<typename xElement>
     bool
-    operator()(const xElement& lhs, const xElement& rhs) const
+    operator()(const xElement& lhs, const xElement& rhs) const noexcept
       {
         return ::memcmp(lhs.str, rhs.str, sizeof(lhs.str)) < 0;
       }
 
     template<typename xElement>
     bool
-    operator()(char lhs, const xElement& rhs) const
+    operator()(char prefix, const xElement& rhs) const noexcept
       {
-        return static_cast<uint8_t>(lhs) < static_cast<uint8_t>(rhs.str[0]);
+        return static_cast<uint8_t>(prefix) < static_cast<uint8_t>(rhs.str[0]);
       }
 
     template<typename xElement>
     bool
-    operator()(const xElement& lhs, char rhs) const
+    operator()(const xElement& lhs, char prefix) const noexcept
       {
-        return static_cast<uint8_t>(lhs.str[0]) < static_cast<uint8_t>(rhs);
+        return static_cast<uint8_t>(lhs.str[0]) < static_cast<uint8_t>(prefix);
       }
   };
 
