@@ -66,7 +66,7 @@ class optional
     optional(const optional<yvalueT>& other)
           noexcept(is_nothrow_constructible<value_type, const typename optional<yvalueT>::value_type&>::value)
       {
-        if(other.m_stor.empty())
+        if(!other.m_stor.empty())
           this->m_stor.emplace_back(other.m_stor.front());
       }
 

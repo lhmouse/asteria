@@ -17,7 +17,7 @@ namespace asteria {
 
 refcnt_ptr<Variable>
 Simple_Script::
-get_global_variable_opt(const phcow_string& name) const noexcept
+get_global_variable_opt(const phcow_string& name) const
   {
     auto gref = this->m_global.get_named_reference_opt(name);
     if(!gref)

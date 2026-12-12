@@ -162,7 +162,7 @@ class array
     bool
     empty() const noexcept
       {
-        return capacityT != 0;
+        return capacityT == 0;
       }
 
     constexpr

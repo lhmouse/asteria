@@ -20,8 +20,36 @@ struct allocator_wrapper_base_for
   };
 
 template<typename allocT>
+struct is_nothrow_allocator_propagation_on_copy
+  :
+    integral_constant<bool,
+        !allocator_traits<allocT>::propagate_on_container_copy_assignment::value
+        || is_nothrow_copy_assignable<allocT>::value>
+  {
+  };
+
+template<typename allocT>
+struct is_nothrow_allocator_propagation_on_move
+  :
+    integral_constant<bool,
+        !allocator_traits<allocT>::propagate_on_container_move_assignment::value
+        || is_nothrow_move_assignable<allocT>::value>
+  {
+  };
+
+template<typename allocT>
+struct is_nothrow_allocator_propagation_on_swap
+  :
+    integral_constant<bool,
+        !allocator_traits<allocT>::propagate_on_container_swap::value
+        || is_nothrow_swappable<allocT>::value>
+  {
+  };
+
+template<typename allocT>
 void
-propagate_allocator_on_copy(allocT& lhs, const allocT& rhs) noexcept
+propagate_allocator_on_copy(allocT& lhs, const allocT& rhs)
+      noexcept(is_nothrow_allocator_propagation_on_copy<allocT>::value)
   {
     details_xallocator::propagate<allocT>(
         typename conditional<
@@ -33,7 +61,8 @@ propagate_allocator_on_copy(allocT& lhs, const allocT& rhs) noexcept
 
 template<typename allocT>
 void
-propagate_allocator_on_move(allocT& lhs, allocT& rhs) noexcept
+propagate_allocator_on_move(allocT& lhs, allocT& rhs)
+      noexcept(is_nothrow_allocator_propagation_on_move<allocT>::value)
   {
     details_xallocator::propagate<allocT>(
         typename conditional<
@@ -45,7 +74,8 @@ propagate_allocator_on_move(allocT& lhs, allocT& rhs) noexcept
 
 template<typename allocT>
 void
-propagate_allocator_on_swap(allocT& lhs, allocT& rhs) noexcept
+propagate_allocator_on_swap(allocT& lhs, allocT& rhs)
+      noexcept(is_nothrow_allocator_propagation_on_swap<allocT>::value)
   {
     details_xallocator::propagate<allocT>(
         typename conditional<
@@ -66,17 +96,6 @@ template<typename valueT>
 struct is_std_allocator<::std::allocator<valueT>>
   :
     true_type
-  {
-  };
-
-template<typename allocT>
-struct is_always_equal_allocator
-  :
-#ifdef __cpp_lib_allocator_traits_is_always_equal
-    allocator_traits<allocT>::is_always_equal
-#else
-    is_std_allocator<allocT>
-#endif
   {
   };
 

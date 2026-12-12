@@ -87,7 +87,7 @@ class BMH_Searcher
   private:
     static
     uintptr_t
-    do_xload_word(cow_string::const_iterator tcur) noexcept
+    do_xload_word(cow_string::const_iterator tcur)
       {
         uintptr_t btext;
         ::memcpy(&btext, &*tcur, sizeof(btext));
@@ -96,7 +96,7 @@ class BMH_Searcher
 
     static
     uintptr_t
-    do_xload_word(cow_string::const_reverse_iterator tcur) noexcept
+    do_xload_word(cow_string::const_reverse_iterator tcur)
       {
         uintptr_t btext;
         ::memcpy(&btext, &*tcur + 1 - sizeof(btext), sizeof(btext));
@@ -257,7 +257,7 @@ constexpr char s_base64_table[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrs
 constexpr char s_spaces[] = " \f\n\r\t\v";
 
 const char*
-do_xstrchr(const char* str, char c) noexcept
+do_xstrchr(const char* str, char c)
   {
     // If `c == 0`, this function returns a null pointer.
     for(auto p = str;  *p != 0;  ++p)
@@ -273,7 +273,7 @@ class PCRE2_Error
     char m_buf[480];
 
   public:
-    explicit PCRE2_Error(int err) noexcept
+    explicit PCRE2_Error(int err)
       {
         ::strcpy(this->m_buf, "<unknown error>");
         ::pcre2_get_error_message(err, reinterpret_cast<uint8_t*>(this->m_buf), sizeof(m_buf));
@@ -281,7 +281,7 @@ class PCRE2_Error
 
   public:
     const char*
-    c_str() const noexcept
+    c_str() const
       {
         return this->m_buf;
       }
@@ -406,7 +406,7 @@ class PCRE2_Matcher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -720,19 +720,19 @@ struct iconv_closer
     using closer_type  = decltype(::iconv_close)*;
 
     handle_type
-    null() const noexcept
+    null() const
       {
         return reinterpret_cast<::iconv_t>(-1);
       }
 
     bool
-    is_null(handle_type cd) const noexcept
+    is_null(handle_type cd) const
       {
         return cd == reinterpret_cast<::iconv_t>(-1);
       }
 
     int
-    close(handle_type cd) const noexcept
+    close(handle_type cd) const
       {
         return ::iconv_close(cd);
       }

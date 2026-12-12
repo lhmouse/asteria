@@ -48,7 +48,8 @@ class storage_handle
       {
       }
 
-    explicit storage_handle(const allocator_type& alloc) noexcept
+    explicit storage_handle(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         allocator_base(alloc), m_init_nelem(0)
       {
@@ -57,7 +58,8 @@ class storage_handle
 #endif
       }
 
-    explicit storage_handle(allocator_type&& alloc) noexcept
+    explicit storage_handle(allocator_type&& alloc)
+          noexcept(is_nothrow_move_constructible<allocator_type>::value)
       :
         allocator_base(move(alloc)), m_init_nelem(0)
       {

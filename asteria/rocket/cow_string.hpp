@@ -171,7 +171,8 @@ class basic_cow_string
       {
       }
 
-    explicit constexpr basic_cow_string(const allocator_type& alloc) noexcept
+    explicit constexpr basic_cow_string(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ref(s_zstr), m_sth(alloc)
       {
@@ -184,7 +185,8 @@ class basic_cow_string
       {
       }
 
-    constexpr basic_cow_string(shallow_type sh, const allocator_type& alloc) noexcept
+    constexpr basic_cow_string(shallow_type sh, const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ref(sh), m_sth(alloc)
       {
@@ -199,13 +201,16 @@ class basic_cow_string
       }
 
     template<size_t N>
-    constexpr basic_cow_string(const charT (*ps)[N], const allocator_type& alloc) noexcept
+    constexpr basic_cow_string(const charT (*ps)[N], const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ref(ps), m_sth(alloc)
       {
       }
 
-    basic_cow_string(const basic_cow_string& other) noexcept
+    basic_cow_string(const basic_cow_string& other)
+          noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                               is_nothrow_move_constructible<allocator_type>>::value)
       :
         m_ref(other.m_ref),
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
@@ -214,21 +219,24 @@ class basic_cow_string
         this->m_sth.share_with(other.m_sth);
       }
 
-    basic_cow_string(const basic_cow_string& other, const allocator_type& alloc) noexcept
+    basic_cow_string(const basic_cow_string& other, const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ref(other.m_ref), m_sth(alloc)
       {
         this->m_sth.share_with(other.m_sth);
       }
 
-    basic_cow_string(basic_cow_string&& other) noexcept
+    basic_cow_string(basic_cow_string&& other)
+          noexcept(is_nothrow_move_constructible<allocator_type>::value)
       :
         m_ref(noadl::exchange(other.m_ref, s_zstr)), m_sth(move(other.m_sth.as_allocator()))
       {
         this->m_sth.exchange_with(other.m_sth);
       }
 
-    basic_cow_string(basic_cow_string&& other, const allocator_type& alloc) noexcept
+    basic_cow_string(basic_cow_string&& other, const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ref(noadl::exchange(other.m_ref, s_zstr)), m_sth(alloc)
       {
@@ -302,7 +310,8 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    operator=(const basic_cow_string& other) & noexcept
+    operator=(const basic_cow_string& other)
+          & noexcept(is_nothrow_allocator_propagation_on_copy<allocator_type>::value)
       {
         noadl::propagate_allocator_on_copy(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.share_with(other.m_sth);
@@ -311,7 +320,8 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    operator=(basic_cow_string&& other) & noexcept
+    operator=(basic_cow_string&& other)
+          & noexcept(is_nothrow_allocator_propagation_on_move<allocator_type>::value)
       {
         noadl::propagate_allocator_on_move(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);
@@ -328,7 +338,8 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    swap(basic_cow_string& other) noexcept
+    swap(basic_cow_string& other)
+          noexcept(is_nothrow_allocator_propagation_on_swap<allocator_type>::value)
       {
         noadl::propagate_allocator_on_swap(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);

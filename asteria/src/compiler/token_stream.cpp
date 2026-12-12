@@ -39,31 +39,31 @@ class Text_Reader
 
   public:
     uint8_t
-    tab_stop() const noexcept
+    tab_stop() const
       {
         return this->m_tab_stop;
       }
 
     const cow_string&
-    file() const noexcept
+    file() const
       {
         return this->m_file;
       }
 
     int
-    line() const noexcept
+    line() const
       {
         return this->m_line;
       }
 
     int
-    column() const noexcept
+    column() const
       {
         return this->m_column;
       }
 
     Source_Location
-    tell() const noexcept
+    tell() const
       {
         return { this->m_file, this->m_line, this->m_column };
       }
@@ -79,31 +79,31 @@ class Text_Reader
       }
 
     size_t
-    navail() const noexcept
+    navail() const
       {
         return this->m_str.size() - this->m_off;
       }
 
     const char*
-    data(size_t nadd = 0) const noexcept
+    data(size_t nadd = 0) const
       {
         return (nadd <= this->navail()) ? (this->m_str.data() + this->m_off + nadd) : "";
       }
 
     char
-    peek(size_t nadd = 0) const noexcept
+    peek(size_t nadd = 0) const
       {
          return *(this->data(nadd));
       }
 
     bool
-    starts_with(const char* str, size_t len) const noexcept
+    starts_with(const char* str, size_t len) const
       {
         return (this->navail() >= len) && (::memcmp(this->data(), str, len) == 0);
       }
 
     void
-    consume(size_t nadd) noexcept
+    consume(size_t nadd)
       {
         size_t end_off = this->m_off + nadd;
         while(this->m_off != end_off) {
@@ -373,21 +373,21 @@ struct Prefix_Comparator
   {
     template<typename xElement>
     bool
-    operator()(const xElement& lhs, const xElement& rhs) const noexcept
+    operator()(const xElement& lhs, const xElement& rhs) const
       {
         return ::memcmp(lhs.str, rhs.str, sizeof(lhs.str)) < 0;
       }
 
     template<typename xElement>
     bool
-    operator()(char lhs, const xElement& rhs) const noexcept
+    operator()(char lhs, const xElement& rhs) const
       {
         return static_cast<uint8_t>(lhs) < static_cast<uint8_t>(rhs.str[0]);
       }
 
     template<typename xElement>
     bool
-    operator()(const xElement& lhs, char rhs) const noexcept
+    operator()(const xElement& lhs, char rhs) const
       {
         return static_cast<uint8_t>(lhs.str[0]) < static_cast<uint8_t>(rhs);
       }

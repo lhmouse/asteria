@@ -24,7 +24,8 @@ struct basic_storage
     size_type nblk;
     union { value_type data[1];  };
 
-    basic_storage(const allocator_type& xalloc, size_type xnblk) noexcept
+    basic_storage(const allocator_type& xalloc, size_type xnblk)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         allocator_wrapper_base_for<allocT>::type(xalloc),
         nblk(xnblk)
@@ -91,13 +92,15 @@ class storage_handle
       {
       }
 
-    explicit constexpr storage_handle(const allocator_type& alloc) noexcept
+    explicit constexpr storage_handle(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         allocator_base(alloc)
       {
       }
 
-    explicit constexpr storage_handle(allocator_type&& alloc) noexcept
+    explicit constexpr storage_handle(allocator_type&& alloc)
+          noexcept(is_nothrow_move_constructible<allocator_type>::value)
       :
         allocator_base(move(alloc))
       {

@@ -79,7 +79,7 @@ class Deflator
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -92,7 +92,7 @@ class Deflator
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::deflateReset(this->m_strm);
       }
@@ -308,7 +308,7 @@ class Inflator
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -321,7 +321,7 @@ class Inflator
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::inflateReset(this->m_strm);
       }

@@ -33,14 +33,15 @@ class basic_tinyfmt_ln
       {
       }
 
-    explicit basic_tinyfmt_ln(const allocator_type& alloc) noexcept
+    explicit basic_tinyfmt_ln(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ln(alloc)
       {
       }
 
-    explicit basic_tinyfmt_ln(open_mode mode,
-          const allocator_type& alloc = allocator_type()) noexcept
+    explicit basic_tinyfmt_ln(open_mode mode, const allocator_type& alloc = allocator_type())
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ln(alloc), m_mode(mode)
       {
@@ -65,7 +66,7 @@ class basic_tinyfmt_ln
       {
       }
 
-    basic_tinyfmt_ln(const basic_tinyfmt_ln& other, const allocator_type& alloc) noexcept
+    basic_tinyfmt_ln(const basic_tinyfmt_ln& other, const allocator_type& alloc)
       :
         m_ln(other.m_ln, alloc), m_mode(other.m_mode)
       {
@@ -87,7 +88,9 @@ class basic_tinyfmt_ln
       {
       }
 
-    basic_tinyfmt_ln(basic_tinyfmt_ln&& other, const allocator_type& alloc) noexcept
+    basic_tinyfmt_ln(basic_tinyfmt_ln&& other, const allocator_type& alloc)
+          noexcept(allocator_traits<allocator_type>::is_always_equal::value
+                   && is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_ln(move(other.m_ln), alloc), m_mode(noadl::exchange(other.m_mode))
       {

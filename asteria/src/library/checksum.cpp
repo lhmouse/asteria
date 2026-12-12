@@ -27,7 +27,7 @@ class CRC32_Hasher
     ::uLong m_reg;
 
   public:
-    CRC32_Hasher() noexcept
+    CRC32_Hasher()
       {
         this->clear();
       }
@@ -40,7 +40,7 @@ class CRC32_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -53,19 +53,19 @@ class CRC32_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         this->m_reg = 0;
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         this->m_reg = ::crc32_z(this->m_reg, static_cast<const ::Byte*>(data), size);
       }
 
     V_integer
-    finish() noexcept
+    finish()
       {
         uint32_t val = static_cast<uint32_t>(this->m_reg);
         this->clear();
@@ -160,7 +160,7 @@ class Adler32_Hasher
     ::uLong m_reg;
 
   public:
-    Adler32_Hasher() noexcept
+    Adler32_Hasher()
       {
         this->clear();
       }
@@ -173,7 +173,7 @@ class Adler32_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -186,19 +186,19 @@ class Adler32_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         this->m_reg = 1;
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         this->m_reg = ::adler32_z(this->m_reg, static_cast<const ::Byte*>(data), size);
       }
 
     V_integer
-    finish() noexcept
+    finish()
       {
         uint32_t val = static_cast<uint32_t>(this->m_reg);
         this->clear();
@@ -293,7 +293,7 @@ class FNV1a32_Hasher
     uint32_t m_reg;
 
   public:
-    FNV1a32_Hasher() noexcept
+    FNV1a32_Hasher()
       {
         this->clear();
       }
@@ -306,7 +306,7 @@ class FNV1a32_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -319,13 +319,13 @@ class FNV1a32_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         this->m_reg = 2166136261;
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         auto bptr = static_cast<const uint8_t*>(data);
         auto eptr = bptr + size;
@@ -334,7 +334,7 @@ class FNV1a32_Hasher
       }
 
     V_integer
-    finish() noexcept
+    finish()
       {
         uint32_t val = static_cast<uint32_t>(this->m_reg);
         this->clear();
@@ -445,7 +445,7 @@ class MD5_Hasher
     ::MD5_CTX m_reg[1];
 
   public:
-    MD5_Hasher() noexcept
+    MD5_Hasher()
       {
         this->clear();
       }
@@ -458,7 +458,7 @@ class MD5_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -471,19 +471,19 @@ class MD5_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::MD5_Init(this->m_reg);
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         ::MD5_Update(this->m_reg, data, size);
       }
 
     V_string
-    finish() noexcept
+    finish()
       {
         ::std::array<unsigned char, MD5_DIGEST_LENGTH> val;
         ::MD5_Final(val.data(), this->m_reg);
@@ -578,7 +578,7 @@ class SHA1_Hasher
     ::SHA_CTX m_reg[1];
 
   public:
-    SHA1_Hasher() noexcept
+    SHA1_Hasher()
       {
         this->clear();
       }
@@ -591,7 +591,7 @@ class SHA1_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -604,19 +604,19 @@ class SHA1_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::SHA1_Init(this->m_reg);
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         ::SHA1_Update(this->m_reg, data, size);
       }
 
     V_string
-    finish() noexcept
+    finish()
       {
         ::std::array<unsigned char, SHA_DIGEST_LENGTH> val;
         ::SHA1_Final(val.data(), this->m_reg);
@@ -711,7 +711,7 @@ class SHA224_Hasher
     ::SHA256_CTX m_reg[1];
 
   public:
-    SHA224_Hasher() noexcept
+    SHA224_Hasher()
       {
         this->clear();
       }
@@ -724,7 +724,7 @@ class SHA224_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -737,19 +737,19 @@ class SHA224_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::SHA224_Init(this->m_reg);
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         ::SHA224_Update(this->m_reg, data, size);
       }
 
     V_string
-    finish() noexcept
+    finish()
       {
         ::std::array<unsigned char, SHA224_DIGEST_LENGTH> val;
         ::SHA224_Final(val.data(), this->m_reg);
@@ -844,7 +844,7 @@ class SHA256_Hasher
     ::SHA256_CTX m_reg[1];
 
   public:
-    SHA256_Hasher() noexcept
+    SHA256_Hasher()
       {
         this->clear();
       }
@@ -857,7 +857,7 @@ class SHA256_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -870,19 +870,19 @@ class SHA256_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::SHA256_Init(this->m_reg);
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         ::SHA256_Update(this->m_reg, data, size);
       }
 
     V_string
-    finish() noexcept
+    finish()
       {
         ::std::array<unsigned char, SHA256_DIGEST_LENGTH> val;
         ::SHA256_Final(val.data(), this->m_reg);
@@ -977,7 +977,7 @@ class SHA384_Hasher
     ::SHA512_CTX m_reg[1];
 
   public:
-    SHA384_Hasher() noexcept
+    SHA384_Hasher()
       {
         this->clear();
       }
@@ -990,7 +990,7 @@ class SHA384_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -1003,19 +1003,19 @@ class SHA384_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::SHA384_Init(this->m_reg);
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         ::SHA384_Update(this->m_reg, data, size);
       }
 
     V_string
-    finish() noexcept
+    finish()
       {
         ::std::array<unsigned char, SHA384_DIGEST_LENGTH> val;
         ::SHA384_Final(val.data(), this->m_reg);
@@ -1110,7 +1110,7 @@ class SHA512_Hasher
     ::SHA512_CTX m_reg[1];
 
   public:
-    SHA512_Hasher() noexcept
+    SHA512_Hasher()
       {
         this->clear();
       }
@@ -1123,7 +1123,7 @@ class SHA512_Hasher
       }
 
     void
-    collect_variables(Variable_HashMap&, Variable_HashMap&) const override
+    collect_variables(Variable_HashMap& /*staged*/, Variable_HashMap& /*temp*/) const override
       {
       }
 
@@ -1136,19 +1136,19 @@ class SHA512_Hasher
       }
 
     void
-    clear() noexcept
+    clear()
       {
         ::SHA512_Init(this->m_reg);
       }
 
     void
-    update(const void* data, size_t size) noexcept
+    update(const void* data, size_t size)
       {
         ::SHA512_Update(this->m_reg, data, size);
       }
 
     V_string
-    finish() noexcept
+    finish()
       {
         ::std::array<unsigned char, SHA512_DIGEST_LENGTH> val;
         ::SHA512_Final(val.data(), this->m_reg);

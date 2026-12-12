@@ -32,13 +32,15 @@ class basic_storage
       {
       }
 
-    explicit constexpr basic_storage(const allocator_type& alloc) noexcept
+    explicit constexpr basic_storage(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         allocator_base(alloc)
       {
       }
 
-    explicit constexpr basic_storage(allocator_type&& alloc) noexcept
+    explicit constexpr basic_storage(allocator_type&& alloc)
+          noexcept(is_nothrow_move_constructible<allocator_type>::value)
       :
         allocator_base(move(alloc))
       {

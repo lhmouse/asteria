@@ -45,7 +45,8 @@ class basic_linear_buffer
       {
       }
 
-    explicit constexpr basic_linear_buffer(const allocator_type& alloc) noexcept
+    explicit constexpr basic_linear_buffer(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_stor(alloc)
       {
@@ -66,7 +67,8 @@ class basic_linear_buffer
         this->putn(other.data(), other.size());
       }
 
-    basic_linear_buffer(basic_linear_buffer&& other) noexcept
+    basic_linear_buffer(basic_linear_buffer&& other)
+          noexcept(is_nothrow_move_constructible<allocator_type>::value)
       :
         m_stor(move(other.m_stor.as_allocator()))
       {
@@ -74,7 +76,8 @@ class basic_linear_buffer
       }
 
     basic_linear_buffer(basic_linear_buffer&& other, const allocator_type& alloc)
-          noexcept(is_always_equal_allocator<allocator_type>::value)
+          noexcept(allocator_traits<allocator_type>::is_always_equal::value
+                   && is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_stor(alloc)
       {
@@ -113,8 +116,9 @@ class basic_linear_buffer
 
     basic_linear_buffer&
     operator=(basic_linear_buffer&& other)
-      & noexcept(is_always_equal_allocator<allocator_type>::value ||
-                 allocator_traits<allocator_type>::propagate_on_container_move_assignment::value)
+      & noexcept(is_nothrow_allocator_propagation_on_move<allocator_type>::value &&
+                 (allocator_traits<allocator_type>::is_always_equal::value ||
+                  allocator_traits<allocator_type>::propagate_on_container_move_assignment::value))
       {
         if(ASTERIA_EXPECT(this->m_stor.as_allocator() == other.m_stor.as_allocator())) {
           // If the allocators compare equal, they can deallocate memory allocated by each other.
@@ -138,8 +142,9 @@ class basic_linear_buffer
 
     basic_linear_buffer&
     swap(basic_linear_buffer& other)
-      noexcept(is_always_equal_allocator<allocator_type>::value ||
-               allocator_traits<allocator_type>::propagate_on_container_swap::value)
+      noexcept(is_nothrow_allocator_propagation_on_swap<allocator_type>::value &&
+               (allocator_traits<allocator_type>::is_always_equal::value ||
+                allocator_traits<allocator_type>::propagate_on_container_swap::value))
       {
         ASTERIA_ASSERT((this->m_stor.as_allocator() == other.m_stor.as_allocator()) ||
                       allocator_traits<allocator_type>::propagate_on_container_swap::value);

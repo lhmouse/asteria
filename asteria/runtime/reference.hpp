@@ -194,7 +194,7 @@ class Reference
       }
 
     Reference&
-    pop_subscript(size_t count = 1) noexcept
+    pop_subscript(size_t count = 1)
       {
         cow_vector<Subscript>* subs;
         if(auto st1 = this->m_stor.mut_ptr<St_temp>())

@@ -58,14 +58,17 @@ class static_vector
       {
       }
 
-    explicit static_vector(const allocator_type& alloc) noexcept
+    explicit static_vector(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_sth(alloc)
       {
       }
 
     static_vector(const static_vector& other)
-          noexcept(is_nothrow_copy_constructible<value_type>::value)
+          noexcept(conjunction<is_nothrow_copy_constructible<value_type>,
+                               is_nothrow_copy_constructible<allocator_type>,
+                               is_nothrow_move_constructible<allocator_type>>::value)
       :
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                       other.m_sth.as_allocator()))
@@ -74,7 +77,8 @@ class static_vector
       }
 
     static_vector(const static_vector& other, const allocator_type& alloc)
-          noexcept(is_nothrow_copy_constructible<value_type>::value)
+          noexcept(conjunction<is_nothrow_copy_constructible<value_type>,
+                               is_nothrow_copy_constructible<allocator_type>>::value)
       :
         m_sth(alloc)
       {
@@ -82,7 +86,8 @@ class static_vector
       }
 
     static_vector(static_vector&& other)
-          noexcept(is_nothrow_move_constructible<value_type>::value)
+          noexcept(conjunction<is_nothrow_move_constructible<value_type>,
+                               is_nothrow_move_constructible<allocator_type>>::value)
       :
         m_sth(move(other.m_sth.as_allocator()))
       {
@@ -90,7 +95,8 @@ class static_vector
       }
 
     static_vector(static_vector&& other, const allocator_type& alloc)
-          noexcept(is_nothrow_move_constructible<value_type>::value)
+          noexcept(conjunction<is_nothrow_move_constructible<value_type>,
+                               is_nothrow_copy_constructible<allocator_type>>::value)
       :
         m_sth(alloc)
       {
@@ -141,7 +147,8 @@ class static_vector
     static_vector&
     operator=(const static_vector& other)
       & noexcept(conjunction<is_nothrow_copy_assignable<value_type>,
-                             is_nothrow_copy_constructible<value_type>>::value)
+                             is_nothrow_copy_constructible<value_type>,
+                             is_nothrow_allocator_propagation_on_copy<allocator_type>>::value)
       {
         noadl::propagate_allocator_on_copy(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.copy_from(other.m_sth);
@@ -151,7 +158,8 @@ class static_vector
     static_vector&
     operator=(static_vector&& other)
       & noexcept(conjunction<is_nothrow_move_assignable<value_type>,
-                             is_nothrow_move_constructible<value_type>>::value)
+                             is_nothrow_move_constructible<value_type>,
+                             is_nothrow_allocator_propagation_on_move<allocator_type>>::value)
       {
         noadl::propagate_allocator_on_move(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.move_from(move(other.m_sth));
@@ -167,7 +175,8 @@ class static_vector
     static_vector&
     swap(static_vector& other)
       noexcept(conjunction<is_nothrow_swappable<value_type>,
-                           is_nothrow_move_constructible<value_type>>::value)
+                           is_nothrow_move_constructible<value_type>,
+                           is_nothrow_allocator_propagation_on_swap<allocator_type>>::value)
       {
         noadl::propagate_allocator_on_swap(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);

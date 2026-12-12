@@ -62,13 +62,16 @@ class cow_vector
       {
       }
 
-    explicit constexpr cow_vector(const allocator_type& alloc) noexcept
+    explicit constexpr cow_vector(const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_sth(alloc)
       {
       }
 
-    cow_vector(const cow_vector& other) noexcept
+    cow_vector(const cow_vector& other)
+          noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                               is_nothrow_move_constructible<allocator_type>>::value)
       :
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
                                                     other.m_sth.as_allocator()))
@@ -76,21 +79,24 @@ class cow_vector
         this->m_sth.share_with(other.m_sth);
       }
 
-    cow_vector(const cow_vector& other, const allocator_type& alloc) noexcept
+    cow_vector(const cow_vector& other, const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_sth(alloc)
       {
         this->m_sth.share_with(other.m_sth);
       }
 
-    cow_vector(cow_vector&& other) noexcept
+    cow_vector(cow_vector&& other)
+          noexcept(is_nothrow_move_constructible<allocator_type>::value)
       :
         m_sth(move(other.m_sth.as_allocator()))
       {
         this->m_sth.exchange_with(other.m_sth);
       }
 
-    cow_vector(cow_vector&& other, const allocator_type& alloc) noexcept
+    cow_vector(cow_vector&& other, const allocator_type& alloc)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         m_sth(alloc)
       {
@@ -139,7 +145,8 @@ class cow_vector
       }
 
     cow_vector&
-    operator=(const cow_vector& other) & noexcept
+    operator=(const cow_vector& other)
+          & noexcept(is_nothrow_allocator_propagation_on_copy<allocator_type>::value)
       {
         noadl::propagate_allocator_on_copy(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.share_with(other.m_sth);
@@ -147,7 +154,8 @@ class cow_vector
       }
 
     cow_vector&
-    operator=(cow_vector&& other) & noexcept
+    operator=(cow_vector&& other)
+          & noexcept(is_nothrow_allocator_propagation_on_move<allocator_type>::value)
       {
         noadl::propagate_allocator_on_move(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);
@@ -162,7 +170,8 @@ class cow_vector
       }
 
     cow_vector&
-    swap(cow_vector& other) noexcept
+    swap(cow_vector& other)
+          noexcept(is_nothrow_allocator_propagation_on_swap<allocator_type>::value)
       {
         noadl::propagate_allocator_on_swap(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);

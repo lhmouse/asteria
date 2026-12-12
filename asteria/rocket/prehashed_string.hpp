@@ -330,7 +330,8 @@ struct basic_prehashed_string<stringT, hashT, eqT>::hash
     constexpr
     result_type
     operator()(const otherT& other)
-      const noexcept(noexcept(declval<hasher&&>() (declval<const otherT&>())))
+      const noexcept(is_nothrow_constructible<hasher>::value
+                     && noexcept(declval<hasher&&>() (declval<const otherT&>())))
       {
         return hasher() (other);
       }

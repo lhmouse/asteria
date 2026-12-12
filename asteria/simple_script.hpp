@@ -69,7 +69,7 @@ class Simple_Script
 
     // Manage global variables in the bundled context.
     refcnt_ptr<Variable>
-    get_global_variable_opt(const phcow_string& name) const noexcept;
+    get_global_variable_opt(const phcow_string& name) const;
 
     refcnt_ptr<Variable>
     open_global_variable(const phcow_string& name);

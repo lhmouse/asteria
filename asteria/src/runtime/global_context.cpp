@@ -60,19 +60,19 @@ constexpr s_modules[] =
 struct Module_Comparator
   {
     bool
-    operator()(const Module& lhs, const Module& rhs) const noexcept
+    operator()(const Module& lhs, const Module& rhs) const
       {
         return lhs.api_version < rhs.api_version;
       }
 
     bool
-    operator()(API_Version lhs, const Module& rhs) const noexcept
+    operator()(API_Version lhs, const Module& rhs) const
       {
         return lhs < rhs.api_version;
       }
 
     bool
-    operator()(const Module& lhs, API_Version rhs) const noexcept
+    operator()(const Module& lhs, API_Version rhs) const
       {
         return lhs.api_version < rhs;
       }

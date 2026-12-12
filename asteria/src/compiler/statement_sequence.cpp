@@ -325,14 +325,14 @@ enum scope_flags : uint32_t
 
 constexpr
 scope_flags
-operator&(scope_flags x, scope_flags y) noexcept
+operator&(scope_flags x, scope_flags y)
   {
     return static_cast<scope_flags>(static_cast<uint32_t>(x) & static_cast<uint32_t>(y));
   }
 
 constexpr
 scope_flags
-operator|(scope_flags x, scope_flags y) noexcept
+operator|(scope_flags x, scope_flags y)
   {
     return static_cast<scope_flags>(static_cast<uint32_t>(x) | static_cast<uint32_t>(y));
   }
@@ -1633,7 +1633,7 @@ constexpr s_prefix_keyword_xop[] =
 
 constexpr
 bool
-operator==(const Prefix_Keyword_Xop& lhs, Keyword rhs) noexcept
+operator==(const Prefix_Keyword_Xop& lhs, Keyword rhs)
   {
     return lhs.kwrd == rhs;
   }
@@ -1656,7 +1656,7 @@ constexpr s_prefix_punctuator_xop[] =
 
 constexpr
 bool
-operator==(const Prefix_Punctuator_Xop& lhs, Punctuator rhs) noexcept
+operator==(const Prefix_Punctuator_Xop& lhs, Punctuator rhs)
   {
     return lhs.punct == rhs;
   }
@@ -2315,7 +2315,7 @@ constexpr s_postfix_punctuator_xop[] =
 
 constexpr
 bool
-operator==(const Postfix_Punctuator_Xop& lhs, Punctuator rhs) noexcept
+operator==(const Postfix_Punctuator_Xop& lhs, Punctuator rhs)
   {
     return lhs.punct == rhs;
   }
@@ -2639,7 +2639,7 @@ constexpr s_infix_punctuator_xop[] =
 
 constexpr
 bool
-operator==(const Infix_Punctuator_Xop& lhs, Punctuator rhs) noexcept
+operator==(const Infix_Punctuator_Xop& lhs, Punctuator rhs)
   {
     return lhs.punct == rhs;
   }

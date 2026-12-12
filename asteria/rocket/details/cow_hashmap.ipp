@@ -128,7 +128,9 @@ struct basic_storage
     union { bucket_type bkts[1];  };
 
     basic_storage(unknown_function* xdtor, const allocator_type& xalloc,
-          const hasher& hf, size_type xnblk) noexcept
+          const hasher& hf, size_type xnblk)
+          noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                               is_nothrow_copy_constructible<hasher>>::value)
       :
         allocator_wrapper_base_for<allocT>::type(xalloc),
         ebo_select<hashT, allocT>(hf),

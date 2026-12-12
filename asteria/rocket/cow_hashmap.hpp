@@ -86,7 +86,8 @@ class cow_hashmap
 
     explicit constexpr cow_hashmap(const allocator_type& alloc,
           const hasher& hf = hasher(), const key_equal& eq = key_equal())
-      noexcept(conjunction<is_nothrow_constructible<hasher>,
+      noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                           is_nothrow_constructible<hasher>,
                            is_nothrow_copy_constructible<hasher>,
                            is_nothrow_constructible<key_equal>,
                            is_nothrow_copy_constructible<key_equal>>::value)
@@ -96,7 +97,9 @@ class cow_hashmap
       }
 
     cow_hashmap(const cow_hashmap& other)
-      noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
+      noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                           is_nothrow_move_constructible<allocator_type>,
+                           is_nothrow_copy_constructible<hasher>,
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(allocator_traits<allocator_type>::select_on_container_copy_construction(
@@ -107,7 +110,8 @@ class cow_hashmap
       }
 
     cow_hashmap(const cow_hashmap& other, const allocator_type& alloc)
-      noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
+      noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                           is_nothrow_copy_constructible<hasher>,
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(alloc, other.m_sth.as_hasher(), other.m_sth.as_key_equal())
@@ -116,7 +120,8 @@ class cow_hashmap
       }
 
     cow_hashmap(cow_hashmap&& other)
-      noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
+      noexcept(conjunction<is_nothrow_move_constructible<allocator_type>,
+                           is_nothrow_copy_constructible<hasher>,
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(move(other.m_sth.as_allocator()), other.m_sth.as_hasher(),
@@ -126,7 +131,8 @@ class cow_hashmap
       }
 
     cow_hashmap(cow_hashmap&& other, const allocator_type& alloc)
-      noexcept(conjunction<is_nothrow_copy_constructible<hasher>,
+      noexcept(conjunction<is_nothrow_copy_constructible<allocator_type>,
+                           is_nothrow_copy_constructible<hasher>,
                            is_nothrow_copy_constructible<key_equal>>::value)
       :
         m_sth(alloc, other.m_sth.as_hasher(), other.m_sth.as_key_equal())
@@ -204,7 +210,8 @@ class cow_hashmap
       }
 
     cow_hashmap&
-    operator=(const cow_hashmap& other) & noexcept
+    operator=(const cow_hashmap& other)
+          & noexcept(is_nothrow_allocator_propagation_on_copy<allocator_type>::value)
       {
         noadl::propagate_allocator_on_copy(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.share_with(other.m_sth);
@@ -212,7 +219,8 @@ class cow_hashmap
       }
 
     cow_hashmap&
-    operator=(cow_hashmap&& other) & noexcept
+    operator=(cow_hashmap&& other)
+          & noexcept(is_nothrow_allocator_propagation_on_move<allocator_type>::value)
       {
         noadl::propagate_allocator_on_move(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);
@@ -227,7 +235,8 @@ class cow_hashmap
       }
 
     cow_hashmap&
-    swap(cow_hashmap& other) noexcept
+    swap(cow_hashmap& other)
+          noexcept(is_nothrow_allocator_propagation_on_swap<allocator_type>::value)
       {
         noadl::propagate_allocator_on_swap(this->m_sth.as_allocator(), other.m_sth.as_allocator());
         this->m_sth.exchange_with(other.m_sth);

@@ -41,7 +41,7 @@ do_get_pool_for_size(size_t& size)
   }
 
 void
-do_deallocate_list(free_block* head) noexcept
+do_deallocate_list(free_block* head)
   {
     free_block* next;
     for(free_block* p = head;  p != nullptr;  p = next) {
