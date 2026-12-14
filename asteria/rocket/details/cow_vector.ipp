@@ -434,15 +434,15 @@ class storage_handle
                  reinterpret_cast<unknown_function*>(this->do_destroy_storage), len,
                  this->as_allocator(), nblk);
 
-        // Copy/move old elements from `sth`.
-        try {
-          if(len != 0)
+        if(len != 0)
+          try {
+            // Copy/move old elements from `sth`.
             storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0);
-        }
-        catch(...) {
-          this->do_destroy_storage(qstor);
-          throw;
-        }
+          }
+          catch(...) {
+            this->do_destroy_storage(qstor);
+            throw;
+          }
 
         // Set up the new storage.
         this->do_reset(qstor);
@@ -466,16 +466,16 @@ class storage_handle
                  reinterpret_cast<unknown_function*>(this->do_destroy_storage), len,
                  this->as_allocator(), nblk);
 
-        // Copy/move old elements from `sth`.
-        try {
-          if(skip < len)
-            ASTERIA_ASSERT(sth.m_qstor),
-              storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), skip);
-        }
-        catch(...) {
-          this->do_destroy_storage(qstor);
-          throw;
-        }
+        if(skip < len)
+          try {
+            // Copy/move old elements from `sth`.
+            ASTERIA_ASSERT(sth.m_qstor);
+            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), skip);
+          }
+          catch(...) {
+            this->do_destroy_storage(qstor);
+            throw;
+          }
 
         // Set up the new storage.
         this->do_reset(qstor);
