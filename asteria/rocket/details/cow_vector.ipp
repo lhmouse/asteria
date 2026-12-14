@@ -35,7 +35,8 @@ struct basic_storage
     union { value_type data[1];  };
 
     basic_storage(unknown_function* xdtor, size_t xnskip, const allocator_type& xalloc,
-          size_type xnblk) noexcept(is_nothrow_copy_constructible<allocator_type>::value)
+          size_type xnblk)
+          noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         allocator_wrapper_base_for<allocT>::type(xalloc),
         nblk(xnblk)
@@ -147,13 +148,15 @@ struct storage_traits
                 storage_type& st_new, storage_type& st_old, size_t nskip)
       {
         if(st_old.nref.unique())
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k)
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k])),
+          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k]));
             st_new.nskip = k;
+          }
         else
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k)
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, st_old.data[k]),
+          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, st_old.data[k]);
             st_new.nskip = k;
+          }
       }
 
     static
@@ -164,9 +167,10 @@ struct storage_traits
                 storage_type& st_new, storage_type& st_old, size_t nskip)
       {
         if(st_old.nref.unique())
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k)
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k])),
+          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k]));
             st_new.nskip = k;
+          }
         else
           noadl::sprintf_and_throw<domain_error>(
                 "cow_vector: `%s` not copy-constructible",
