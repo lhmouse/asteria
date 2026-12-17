@@ -21,6 +21,12 @@ static const struct {
     {3.439070283483335e+35, "3.439070283483335e+35"},
     {6.606854224493745e-17, "6.606854224493745e-17"},
     {6.079537928711555e+61, "6.079537928711555e+61"},
+    // Exponent boundaries and extremes.
+    {0x1p-485, "1.0010415475915505e-146"},
+    {0x1p+485, "9.989595361011175e+145"},
+    {std::numeric_limits<double>::max(), "1.7976931348623157e+308"},
+    {std::numeric_limits<double>::min(), "2.2250738585072014e-308"},
+    {std::numeric_limits<double>::denorm_min(), "4.940656458412465e-324"},
 };
 
 int main()

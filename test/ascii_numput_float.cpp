@@ -6,10 +6,41 @@
 #include "../asteria/rocket/ascii_numget.hpp"
 #include <float.h>
 #include <math.h>
+#include <limits>
 using namespace ::asteria;
+
+static const struct {
+  float input;
+  const char* expected;
+} cases[] = {
+    // Values whose decimal exponent is one more than floor(E*log10(2)).
+    // An incorrect multiplier index used to produce a longer result.
+    {0x1.aa1a38p-100f, "1.3130294e-30"},
+    {-0x1.aa1a38p-100f, "-1.3130294e-30"},
+    {0x1.ca3b4ap-67f, "1.2129289e-20"},
+    {0x1.b739dcp+109f, "1.1135702e+33"},
+    {0x1.f8e78p+79f, "1.1921716e+24"},
+    {-0x1.b2e8fcp+6f, "-1.0872752e+02"},
+    // Extremes and subnormals.
+    {std::numeric_limits<float>::max(), "3.4028235e+38"},
+    {std::numeric_limits<float>::min(), "1.1754944e-38"},
+    {std::numeric_limits<float>::denorm_min(), "1.4012985e-45"},
+};
 
 int main()
   {
+    for(const auto& r : cases) {
+      ascii_numput nump;
+      nump.put_DEF(r.input);
+      ASTERIA_TEST_CHECK(::strcmp(nump.data(), r.expected) == 0);
+    }
+
+    {
+      ascii_numput nump;
+      nump.put_DF(-0x1.b2e8fcp+6f);
+      ASTERIA_TEST_CHECK(::strcmp(nump.data(), "-108.72752") == 0);
+    }
+
     ascii_numput nump;
     ascii_numget numg;
     char* eptr;

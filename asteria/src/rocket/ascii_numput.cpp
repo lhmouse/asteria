@@ -1129,33 +1129,33 @@ do_frexp10_8(float value)
       frx.mant &= 0x7FFFFFULL;
     }
 
-    // Get the multiplier for this value, using binary search. This
-    // will not become a subnormal double; no need to check that.
+    // Get the multiplier for this value. `xbits` is the value represented
+    // as a `double`, which will not become subnormal; no need to check
+    // that. As it is in [2^E, 2^(E+1)) where E = frx.exp - 127, its
+    // decimal exponent is either floor(E*log10(2)) or one more, so the
+    // multiplier index, which is 324 plus the decimal exponent, is
+    // determined by a single comparison.
+    // 0x4D104D42 is floor(log10(2) * 2^32); the resulting error is less
+    // than 1.3e-7 over the whole exponent range, whereas no nonzero
+    // E*log10(2) is closer to an integer than 4.5e-4, so the shift below
+    // is exact. Adding 512*2^32 makes it non-negative; subtracting
+    // 187 = 512 - 324 - 1 leaves the floor exponent plus one, and the
+    // comparison below corrects it.
     uint64_t xbits = static_cast<uint64_t>(frx.exp + 896) << 52 | frx.mant << 29;
-    uint32_t mlo = 1 + static_cast<uint32_t>(947 + frx.exp) * 0x134413 / 0x400000;
-    uint32_t mhi = 633 - static_cast<uint32_t>(1150 - frx.exp) * 0x134413 / 0x400000;
-
-    while(mlo != mhi) {
-      // book moves...
-      uint32_t mid = (mlo + mhi) / 2;
-      if(xbits < s_decimal_multipliers[mid].bound)
-        mhi = mid;
-      else
-        mlo = mid + 1;
-    }
-
-    mlo --;
+    int64_t dec_exp_fixed = (frx.exp - 127) * 0x4D104D42LL + (512LL << 32);
+    uint32_t mlo = static_cast<uint32_t>(dec_exp_fixed >> 32) - 187;
+    mlo -= static_cast<uint32_t>(xbits < s_decimal_multipliers[mlo].bound);
     const auto& mult = s_decimal_multipliers[mlo];
 
     // Raise the value to (0,0x1p24) and convert it to an integer. This
     // produces 9 significant digits.
     xbits = (0x800000ULL | frx.mant) << (frx.exp + mult.exp2 - 182);
     uint64_t xmult = (mult.mant + UINT32_MAX) >> 32;
-    uint64_t half_ulp = 1ULL << (frx.exp + mult.exp2 - 183);
-    uint32_t mant_min = static_cast<uint32_t>(
-          (xbits - half_ulp) * xmult / 1000000000ULL + 1ULL);
-    uint32_t mant_diff = static_cast<uint32_t>(
-          (xbits + half_ulp) * (xmult - 1ULL) / 1000000000ULL) - mant_min;
+    uint64_t xhalf_ulp = 1ULL << (frx.exp + mult.exp2 - 183);
+    uint64_t xmant_min = (xbits - xhalf_ulp) * xmult / 1000000000ULL + 1ULL;
+    uint64_t xmant_diff = (xbits + xhalf_ulp) * (xmult - 1ULL) / 1000000000ULL - xmant_min;
+    uint32_t mant_min = static_cast<uint32_t>(xmant_min);
+    uint32_t mant_diff = static_cast<uint32_t>(xmant_diff);
 
     // Round the mantissa to shortest. This is done by removing trailing
     // digits one by one, until the result would be out of range.
@@ -1217,21 +1217,22 @@ do_frexp10_17(double value)
       frx.mant &= 0xFFFFFFFFFFFFFULL;
     }
 
-    // Get the multiplier for this value, using binary search.
+    // Get the multiplier for this value. `bits` is the value represented
+    // as a `double`, which will not become subnormal; no need to check
+    // that. As it is in [2^E, 2^(E+1)) where E = frx.exp - 1023, its
+    // decimal exponent is either floor(E*log10(2)) or one more, so the
+    // multiplier index, which is 324 plus the decimal exponent, is
+    // determined by a single comparison.
+    // 0x4D104D42 is floor(log10(2) * 2^32); the resulting error is less
+    // than 1.3e-7 over the whole exponent range, whereas no nonzero
+    // E*log10(2) is closer to an integer than 4.5e-4, so the shift below
+    // is exact. Adding 512*2^32 makes it non-negative; subtracting
+    // 187 = 512 - 324 - 1 leaves the floor exponent plus one, and the
+    // comparison below corrects it.
     bits &= 0x7FFFFFFFFFFFFFFFULL;
-    uint32_t mlo = 1 + static_cast<uint32_t>(51 + frx.exp) * 0x134413 / 0x400000;
-    uint32_t mhi = 633 - static_cast<uint32_t>(2046 - frx.exp) * 0x134413 / 0x400000;
-
-    while(mlo != mhi) {
-      // book moves...
-      uint32_t mid = (mlo + mhi) / 2;
-      if(bits < s_decimal_multipliers[mid].bound)
-        mhi = mid;
-      else
-        mlo = mid + 1;
-    }
-
-    mlo --;
+    int64_t dec_exp_fixed = (frx.exp - 1023) * 0x4D104D42LL + (512LL << 32);
+    uint32_t mlo = static_cast<uint32_t>(dec_exp_fixed >> 32) - 187;
+    mlo -= static_cast<uint32_t>(bits < s_decimal_multipliers[mlo].bound);
     const auto& mult = s_decimal_multipliers[mlo];
 
     // Raise the value to (0,0x1p53) and convert it to an integer. This
