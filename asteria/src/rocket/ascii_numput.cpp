@@ -1031,6 +1031,28 @@ struct frexp
     uint64_t mant;
   };
 
+template<typename uintT>
+void
+do_round_to_shortest_step(uintT& bits, uintT& unit, uintT min, uintT diff,
+                          ASTERIA_UNDEDUCED(uintT) div)
+  {
+    // Find the largest number of trailing decimal digits that can be removed,
+    // while keeping the rounded value in range. As the predicate is monotone,
+    // perform a ternary search, evaluating two candidates in parallel.
+    uintT unit2 = unit * div * div;
+    uintT unit1 = unit * div;
+    uintT bits_d2 = (bits + unit2 / 2) / unit2 * unit2;
+    uintT bits_d1 = (bits + unit1 / 2) / unit1 * unit1;
+    if(bits_d2 - min <= diff) {
+      bits = bits_d2;
+      unit = unit2;
+    }
+    else if(bits_d1 - min <= diff) {
+      bits = bits_d1;
+      unit = unit1;
+    }
+  }
+
 inline
 frexp
 do_frexp2_23(float value)
@@ -1157,23 +1179,11 @@ do_frexp10_8(float value)
     uint32_t mant_min = static_cast<uint32_t>(xmant_min);
     uint32_t mant_diff = static_cast<uint32_t>(xmant_diff);
 
-    // Round the mantissa to shortest. This is done by removing trailing
-    // digits one by one, until the result would be out of range.
+    // Round the mantissa to shortest.
     bits = mant_min + mant_diff / 2;
-    uint32_t r_digits = bits;
-    uint32_t r_mult = 1U;
-
-    for(uint32_t div : { 10000U, 100U, 10U, 10U }) {  // 8 digits
-      uint32_t next_digits = (r_digits + div / 2) / div;
-      uint32_t next_mult = r_mult * div;
-      uint32_t next_bits = next_digits * next_mult;
-      if(next_bits - mant_min <= mant_diff) {
-        // Accept this result.
-        bits = next_bits;
-        r_digits = next_digits;
-        r_mult = next_mult;
-      }
-    }
+    uint32_t unit = 1U;
+    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 1000U);
+    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 10U);
 
     if(bits >= 1000000000U) {
       // Rounding has effected a carry, so revert it.
@@ -1242,23 +1252,12 @@ do_frexp10_17(double value)
     uint64_t mant_min = mulh128(bits - half_ulp, mult.mant) + 1ULL;
     uint64_t mant_diff = mulh128(bits + half_ulp, mult.mant - 1ULL) - mant_min;
 
-    // Round the mantissa to shortest. This is done by removing trailing
-    // digits one by one, until the result would be out of range.
+    // Round the mantissa to shortest.
     bits = mant_min + mant_diff / 2;
-    uint64_t r_digits = bits;
-    uint64_t r_mult = 1U;
-
-    for(uint32_t div : { 100000000U, 10000U, 100U, 100U, 10U }) {  // 17 digits
-      uint64_t next_digits = (r_digits + div / 2) / div;
-      uint64_t next_mult = r_mult * div;
-      uint64_t next_bits = next_digits * next_mult;
-      if(next_bits - mant_min <= mant_diff) {
-        // Accept this result.
-        bits = next_bits;
-        r_digits = next_digits;
-        r_mult = next_mult;
-      }
-    }
+    uint64_t unit = 1U;
+    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 1000000U);
+    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 100U);
+    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 10U);
 
     if(bits >= 1000000000000000000ULL) {
       // Rounding has effected a carry, so revert it.
