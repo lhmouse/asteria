@@ -7,5 +7,7 @@
 #define ASTERIA_ABI_VERSION_MAJOR    @abi_major@
 #define ASTERIA_ABI_VERSION_MINOR    @abi_minor@
 #define ASTERIA_ABI_VERSION_STRING   "@abi_string@"
+#define ASTERIA_PROJECT_URL          "@project_url@"
+#define ASTERIA_PROJECT_BUG_REPORT   "@project_bugs@"
 
 #endif  // ASTERIA_VERSION_

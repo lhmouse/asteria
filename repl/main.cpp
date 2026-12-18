@@ -10,10 +10,6 @@
 namespace {
 using namespace ::asteria;
 
-#define PACKAGE_STRING      "asteria master"
-#define PACKAGE_URL         "https://github.com/lhmouse/asteria"
-#define PACKAGE_BUGREPORT   "lh_mouse@126.com"
-
 [[noreturn]]
 int
 do_print_help_and_exit(const char* self)
@@ -57,8 +53,8 @@ Report bugs to <%s>.
 //       1         2         3         4         5         6         7      |
       self,
       repl_script.options().optimization_level,
-      PACKAGE_URL,
-      PACKAGE_BUGREPORT);
+      ASTERIA_PROJECT_URL,
+      ASTERIA_PROJECT_BUG_REPORT);
 
     quick_exit();
   }
@@ -71,16 +67,16 @@ do_print_version_and_exit()
 //       1         2         3         4         5         6         7      |
 // 4567890123456789012345678901234567890123456789012345678901234567890123456|
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""" R"'''''''''''''''(
-%s (internal %s)
+Asteria (version %s)
 
 Visit the homepage at <%s>.
 Report bugs to <%s>.
 )'''''''''''''''" """"""""""""""""""""""""""""""""""""""""""""""""""""""""+1,
 // 4567890123456789012345678901234567890123456789012345678901234567890123456|
 //       1         2         3         4         5         6         7      |
-      PACKAGE_STRING, ASTERIA_ABI_VERSION_STRING,
-      PACKAGE_URL,
-      PACKAGE_BUGREPORT);
+      ASTERIA_ABI_VERSION_STRING,
+      ASTERIA_PROJECT_URL,
+      ASTERIA_PROJECT_BUG_REPORT);
 
     quick_exit();
   }
@@ -218,7 +214,7 @@ main(int argc, char** argv)
 //       1         2         3         4         5         6         7      |
 // 4567890123456789012345678901234567890123456789012345678901234567890123456|
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""" R"'''''''''''''''(
-%s (internal %s)
+Asteria interactive interpreter (version %s)
 
   Global locale is now `%s`.
 
@@ -227,7 +223,7 @@ main(int argc, char** argv)
 )'''''''''''''''" """"""""""""""""""""""""""""""""""""""""""""""""""""""""+1,
 // 4567890123456789012345678901234567890123456789012345678901234567890123456|
 //       1         2         3         4         5         6         7      |
-      PACKAGE_STRING, ASTERIA_ABI_VERSION_STRING,
+      ASTERIA_ABI_VERSION_STRING,
       ::setlocale(0, nullptr),
       repl_cmd_char, repl_cmd_char);
 
