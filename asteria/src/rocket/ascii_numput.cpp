@@ -1065,28 +1065,6 @@ struct frexp
     uint64_t mant;
   };
 
-template<typename uintT>
-void
-do_round_to_shortest_step(uintT& bits, uintT& unit, uintT min, uintT diff,
-                          ASTERIA_UNDEDUCED(uintT) div)
-  {
-    // Find the largest number of trailing decimal digits that can be removed,
-    // while keeping the rounded value in range. As the predicate is monotone,
-    // perform a ternary search, evaluating two candidates in parallel.
-    uintT unit2 = unit * div * div;
-    uintT unit1 = unit * div;
-    uintT bits_d2 = (bits + unit2 / 2) / unit2 * unit2;
-    uintT bits_d1 = (bits + unit1 / 2) / unit1 * unit1;
-    if(bits_d2 - min <= diff) {
-      bits = bits_d2;
-      unit = unit2;
-    }
-    else if(bits_d1 - min <= diff) {
-      bits = bits_d1;
-      unit = unit1;
-    }
-  }
-
 inline
 frexp
 do_frexp2_23(float value)
@@ -1213,11 +1191,23 @@ do_frexp10_8(float value)
     uint32_t mant_min = static_cast<uint32_t>(xmant_min);
     uint32_t mant_diff = static_cast<uint32_t>(xmant_diff);
 
-    // Round the mantissa to shortest.
-    bits = mant_min + mant_diff / 2;
-    uint32_t unit = 1U;
-    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 1000U);
-    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 10U);
+    // Find the smallest power of ten that is greater than the interval width.
+    uint32_t prev_unit = 1U, unit = 10U;
+    while(unit <= mant_diff)
+      prev_unit = ::std::exchange(unit, unit * 10U);
+
+    // Test rounding the mantissa into the interval.
+    uint32_t rounded = mant_min / unit * unit;
+    if(rounded < mant_min)
+      rounded += unit;
+
+    // If there is a multiple of `unit` in the interval, it is unique and has
+    // the maximum number of trailing zeroes. Otherwise, round to the largest
+    // power of ten that is not greater than the interval width.
+    if(rounded - mant_min <= mant_diff)
+      bits = rounded;
+    else
+      bits = (mant_min + mant_diff / 2 + prev_unit / 2) / prev_unit * prev_unit;
 
     if(bits >= 1000000000U) {
       // Rounding has effected a carry, so revert it.
@@ -1286,12 +1276,23 @@ do_frexp10_17(double value)
     uint64_t mant_min = mulh128(bits - half_ulp, mult.mant) + 1ULL;
     uint64_t mant_diff = mulh128(bits + half_ulp, mult.mant - 1ULL) - mant_min;
 
-    // Round the mantissa to shortest.
-    bits = mant_min + mant_diff / 2;
-    uint64_t unit = 1U;
-    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 1000000U);
-    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 100U);
-    do_round_to_shortest_step(bits, unit, mant_min, mant_diff, 10U);
+    // Find the smallest power of ten that is greater than the interval width.
+    uint64_t prev_unit = 1U, unit = 10U;
+    while(unit <= mant_diff)
+      prev_unit = ::std::exchange(unit, unit * 10U);
+
+    // Test rounding the mantissa into the interval.
+    uint64_t rounded = mant_min / unit * unit;
+    if(rounded < mant_min)
+      rounded += unit;
+
+    // If there is a multiple of `unit` in the interval, it is unique and has
+    // the maximum number of trailing zeroes. Otherwise, round to the largest
+    // power of ten that is not greater than the interval width.
+    if(rounded - mant_min <= mant_diff)
+      bits = rounded;
+    else
+      bits = (mant_min + mant_diff / 2 + prev_unit / 2) / prev_unit * prev_unit;
 
     if(bits >= 1000000000000000000ULL) {
       // Rounding has effected a carry, so revert it.
