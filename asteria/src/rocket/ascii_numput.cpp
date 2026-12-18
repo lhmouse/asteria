@@ -284,6 +284,7 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value, uint32_t bas
       // Prepend zeroes up to `precision`.
       do {
         wptr -= sizeof(intptr_t);
+        ::std::atomic_signal_fence(::std::memory_order_acq_rel);  // prevent optimization
         ::memset(wptr, '0', sizeof(intptr_t));
       } while(wptr > start);
       wptr = start;
@@ -1322,6 +1323,7 @@ do_write_mantissa(char*& wptr, uint64_t mant, uint64_t divisor, uint32_t base, c
       // Append zeroes up to `rdxpp`, where the string will end.
       do {
         ::memset(wptr, '0', sizeof(intptr_t));
+        ::std::atomic_signal_fence(::std::memory_order_acq_rel);  // prevent optimization
         wptr += sizeof(intptr_t);
       } while(wptr < rdxpp);
       wptr = rdxpp;
