@@ -270,14 +270,47 @@ inline
 void
 do_write_digits_backwards(char* start, char*& wptr, uint64_t value, uint32_t base)
   {
-    uint64_t reg = value;
-    while(reg != 0) {
-      // Shift a digit from `reg` and write it.
-      uint32_t digit = static_cast<uint32_t>(reg % base);
-      reg /= base;
+    if(value != 0) {
+      // Pop two digits at a time. `base2` is the weight of two digits.
+      uint64_t base2 = base * base;
+
+      // Pop the least significant pair from `reg`, but don't write it yet.
+      uint64_t reg = value;
+      uint32_t pair = static_cast<uint32_t>(reg % base2);
+      reg /= base2;
+
+      while(reg != 0) {
+        // Write back the pair popped in the previous iteration, from its
+        // least significant digit to its most significant one.
+        uint32_t digit = pair % base;
+        pair /= base;
+        wptr --;
+        ASTERIA_ASSERT(digit < base);
+        *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+
+        wptr --;
+        ASTERIA_ASSERT(pair < base);
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+
+        // Pop the next pair from `reg`.
+        pair = static_cast<uint32_t>(reg % base2);
+        reg /= base2;
+      }
+
+      // Write the final pair. The low digit is always written. The high
+      // digit is written only if it is nonzero, so that no leading zero
+      // is output.
+      uint32_t digit = pair % base;
+      pair /= base;
       wptr --;
       ASTERIA_ASSERT(digit < base);
       *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+
+      if(pair != 0) {
+        wptr --;
+        ASTERIA_ASSERT(pair < base);
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+      }
     }
 
     if(wptr > start) {
@@ -1307,16 +1340,53 @@ inline
 void
 do_write_mantissa(char*& wptr, uint64_t mant, uint64_t divisor, uint32_t base, char* rdxpp)
   {
-    uint64_t reg = mant;
-    while(reg != 0) {
-      // Pop a digit from `reg` and write it.
-      uint32_t digit = static_cast<uint32_t>(reg / divisor);
-      reg %= divisor;
-      reg *= base;
+    if(mant != 0) {
+      // Pop two digits at a time. `divisor` is the weight of the highest
+      // digit, so the weight of two digits is `divisor / base`.
+      ASTERIA_ASSERT((divisor % base) == 0);
+      uint64_t divisor2 = divisor / base;
+      uint64_t base2 = base * base;
+
+      // Pop the first two digits from `reg`, but don't write them yet.
+      uint64_t reg = mant;
+      uint32_t pair = static_cast<uint32_t>(reg / divisor2);
+      reg = (reg % divisor2) * base2;
+
+      while(reg != 0) {
+        // Write back the two digits popped in the previous iteration.
+        uint32_t digit = pair / base;
+        pair %= base;
+        wptr += wptr == rdxpp;
+        ASTERIA_ASSERT(digit < base);
+        *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+        wptr ++;
+
+        wptr += wptr == rdxpp;
+        ASTERIA_ASSERT(pair < base);
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+        wptr ++;
+
+        // Pop the next two digits from `reg`.
+        pair = static_cast<uint32_t>(reg / divisor2);
+        reg = (reg % divisor2) * base2;
+      }
+
+      // Write the final pair. The high digit is always significant. The
+      // low digit is written only if it is nonzero, so that trailing
+      // zeroes are omitted.
+      uint32_t digit = pair / base;
+      pair %= base;
       wptr += wptr == rdxpp;
       ASTERIA_ASSERT(digit < base);
       *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
       wptr ++;
+
+      if(pair != 0) {
+        wptr += wptr == rdxpp;
+        ASTERIA_ASSERT(pair < base);
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+        wptr ++;
+      }
     }
 
     if(wptr < rdxpp) {
