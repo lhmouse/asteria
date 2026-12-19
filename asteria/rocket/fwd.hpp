@@ -1291,8 +1291,7 @@ mulh128(uint64_t x, uint64_t y, uint64_t* lo = nullptr) noexcept
 #else
     // https://github.com/catid/fp61/blob/master/fp61.h
     constexpr uint64_t M = 0x100000000ULL;
-    uint64_t xl = x % M, xh = x / M;
-    uint64_t yl = y % M, yh = y / M;
+    uint64_t xl = x % M, xh = x / M, yl = y % M, yh = y / M;
     uint64_t xlyl = xl * yl, xhyl = xh * yl, xlyh = xl * yh, xhyh = xh * yh;
     ASTERIA_SET_IF(lo, xlyl + ((xhyl + xlyh) % M) * M);
     return (xlyl / M + xhyl + xlyh % M) / M + xlyh / M + xhyh;
