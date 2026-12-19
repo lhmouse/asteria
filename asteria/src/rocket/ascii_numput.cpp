@@ -1065,7 +1065,6 @@ struct frexp
     uint64_t mant;
   };
 
-inline
 frexp
 do_frexp2_23(float value)
   {
@@ -1100,7 +1099,6 @@ do_frexp2_23(float value)
     return frx;
   }
 
-inline
 frexp
 do_frexp2_52(double value)
   {
@@ -1135,7 +1133,6 @@ do_frexp2_52(double value)
     return frx;
   }
 
-inline
 frexp
 do_frexp10_8(float value)
   {
@@ -1231,7 +1228,6 @@ do_frexp10_8(float value)
     return frx;
   }
 
-inline
 frexp
 do_frexp10_17(double value)
   {
