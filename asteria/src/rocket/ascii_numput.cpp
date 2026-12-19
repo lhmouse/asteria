@@ -1197,13 +1197,12 @@ do_frexp10_8(float value)
     uint32_t u0, u1 = 1U;
     uint64_t u0r, u1r = (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32;
     int u0sh, u1sh = s_decimal_multipliers[uidx].exp2 - 33;
-
-    ASTERIA_ASSERT(mant_diff < 1000);
     do {
       uidx ++;
       u0 = ::std::exchange(u1, u1 * 10U);
       u0r = ::std::exchange(u1r, (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32);
       u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 33);
+      ASTERIA_ASSERT(mant_diff < 1000);
     } while ((uidx < 344) && (u1 <= mant_diff));
 
     // If there is a multiple of `u1` in the interval, it is unique and has
@@ -1293,13 +1292,12 @@ do_frexp10_17(double value)
     uint64_t u0, u1 = 1U;
     uint64_t u0r, u1r = s_decimal_multipliers[uidx].mant;
     int u0sh, u1sh = s_decimal_multipliers[uidx].exp2 - 1;
-
-    ASTERIA_ASSERT(mant_diff < 1000);
     do {
       uidx ++;
       u0 = ::std::exchange(u1, u1 * 10U);
       u0r = ::std::exchange(u1r, s_decimal_multipliers[uidx].mant);
       u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 1);
+      ASTERIA_ASSERT(mant_diff < 1000);
     } while ((uidx < 344) && (u1 <= mant_diff));
 
     // If there is a multiple of `u1` in the interval, it is unique and has
