@@ -10,6 +10,15 @@ using namespace ::asteria;
 
 int main()
   {
+    // The minimal rounding interval width is 10 units of the last digit.
+    {
+      ascii_numput nump0;
+      nump0.put_DD(0x1.fffffffffffffp-971);
+      ASTERIA_TEST_CHECK(::strcmp(nump0.data(), "1.0020841800044863e-292") == 0);
+      nump0.put_DED(0x1.fffffffffffffp-971);
+      ASTERIA_TEST_CHECK(::strcmp(nump0.data(), "1.0020841800044863e-292") == 0);
+    }
+
     ascii_numput nump;
     ascii_numget numg;
     char* eptr;

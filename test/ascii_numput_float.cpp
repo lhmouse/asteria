@@ -21,6 +21,9 @@ static const struct {
     {0x1.b739dcp+109f, "1.1135702e+33"},
     {0x1.f8e78p+79f, "1.1921716e+24"},
     {-0x1.b2e8fcp+6f, "-1.0872752e+02"},
+    // Small rounding intervals exercise the `u0 == 1` path.
+    {0x1.dbcd48p-54f, "1.03173087e-16"},
+    {0x1.3c1a6ep-50f, "1.0967034e-15"},
     // Extremes and subnormals.
     {std::numeric_limits<float>::max(), "3.4028235e+38"},
     {std::numeric_limits<float>::min(), "1.1754944e-38"},
@@ -39,6 +42,8 @@ int main()
       ascii_numput nump;
       nump.put_DF(-0x1.b2e8fcp+6f);
       ASTERIA_TEST_CHECK(::strcmp(nump.data(), "-108.72752") == 0);
+      nump.put_DF(0x1.dbcd48p-54f);
+      ASTERIA_TEST_CHECK(::strcmp(nump.data(), "1.03173087e-16") == 0);
     }
 
     ascii_numput nump;

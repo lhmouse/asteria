@@ -1186,28 +1186,37 @@ do_frexp10_8(float value)
     xbits = (0x800000ULL | frx.mant) << (frx.exp + mult.exp2 - 182);
     uint64_t xmult = (mult.mant + UINT32_MAX) >> 32;
     uint64_t xhalf_ulp = 1ULL << (frx.exp + mult.exp2 - 183);
-    uint64_t xmant_min = (xbits - xhalf_ulp) * xmult / 1000000000ULL + 1ULL;
-    uint64_t xmant_diff = (xbits + xhalf_ulp) * (xmult - 1ULL) / 1000000000ULL - xmant_min;
-    uint32_t mant_min = static_cast<uint32_t>(xmant_min);
-    uint32_t mant_diff = static_cast<uint32_t>(xmant_diff);
+    uint64_t mant_min = (xbits - xhalf_ulp) * xmult / 1000000000ULL + 1ULL;
+    uint64_t mant_diff = (xbits + xhalf_ulp) * (xmult - 1ULL) / 1000000000ULL - mant_min;
 
-    // Find the smallest power of ten that is greater than the interval width.
-    uint32_t prev_unit = 1U, unit = 10U;
-    while(unit <= mant_diff)
-      prev_unit = ::std::exchange(unit, unit * 10U);
+    // Round the mantissa to a multiple of `u1`, which is the smallest power
+    // of ten that is greater than the interval width. `u0` is the previous
+    // value of `u1`. Division by `u0` and `u1` is performed by multiplying
+    // their reciprocals from the table.
+    uint32_t uidx = 341;
+    uint32_t u0, u1 = 1U;
+    uint64_t u0r, u1r = (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32;
+    int u0sh, u1sh = s_decimal_multipliers[uidx].exp2 - 33;
 
-    // Test rounding the mantissa into the interval.
-    uint32_t rounded = mant_min / unit * unit;
-    if(rounded < mant_min)
-      rounded += unit;
+    ASTERIA_ASSERT(mant_diff < 1000);
+    do {
+      uidx ++;
+      u0 = ::std::exchange(u1, u1 * 10U);
+      u0r = ::std::exchange(u1r, (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32);
+      u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 33);
+    } while ((uidx < 344) && (u1 <= mant_diff));
 
-    // If there is a multiple of `unit` in the interval, it is unique and has
+    // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
     // power of ten that is not greater than the interval width.
+    uint64_t rounded = ((mant_min * 2 * u1r) >> -u1sh) * u1;
+    if(rounded < mant_min)
+      rounded += u1;
+
     if(rounded - mant_min <= mant_diff)
-      bits = rounded;
+      bits = static_cast<uint32_t>(rounded);
     else
-      bits = (mant_min + mant_diff / 2 + prev_unit / 2) / prev_unit * prev_unit;
+      bits = static_cast<uint32_t>((mant_min * 2 + mant_diff + u0) * u0r >> -u0sh) * u0;
 
     if(bits >= 1000000000U) {
       // Rounding has effected a carry, so revert it.
@@ -1276,23 +1285,34 @@ do_frexp10_17(double value)
     uint64_t mant_min = mulh128(bits - half_ulp, mult.mant) + 1ULL;
     uint64_t mant_diff = mulh128(bits + half_ulp, mult.mant - 1ULL) - mant_min;
 
-    // Find the smallest power of ten that is greater than the interval width.
-    uint64_t prev_unit = 1U, unit = 10U;
-    while(unit <= mant_diff)
-      prev_unit = ::std::exchange(unit, unit * 10U);
+    // Round the mantissa to a multiple of `u1`, which is the smallest power
+    // of ten that is greater than the interval width. `u0` is the previous
+    // value of `u1`. Division by `u0` and `u1` is performed by multiplying
+    // their reciprocals from the table.
+    uint32_t uidx = 341;
+    uint64_t u0, u1 = 1U;
+    uint64_t u0r, u1r = s_decimal_multipliers[uidx].mant;
+    int u0sh, u1sh = s_decimal_multipliers[uidx].exp2 - 1;
 
-    // Test rounding the mantissa into the interval.
-    uint64_t rounded = mant_min / unit * unit;
-    if(rounded < mant_min)
-      rounded += unit;
+    ASTERIA_ASSERT(mant_diff < 1000);
+    do {
+      uidx ++;
+      u0 = ::std::exchange(u1, u1 * 10U);
+      u0r = ::std::exchange(u1r, s_decimal_multipliers[uidx].mant);
+      u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 1);
+    } while ((uidx < 344) && (u1 <= mant_diff));
 
-    // If there is a multiple of `unit` in the interval, it is unique and has
+    // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
     // power of ten that is not greater than the interval width.
+    uint64_t rounded = (mulh128(mant_min * 2, u1r) >> -u1sh) * u1;
+    if(rounded < mant_min)
+      rounded += u1;
+
     if(rounded - mant_min <= mant_diff)
       bits = rounded;
     else
-      bits = (mant_min + mant_diff / 2 + prev_unit / 2) / prev_unit * prev_unit;
+      bits = (mulh128(mant_min * 2 + mant_diff + u0, u0r) >> -u0sh) * u0;
 
     if(bits >= 1000000000000000000ULL) {
       // Rounding has effected a carry, so revert it.
