@@ -1200,7 +1200,7 @@ do_frexp10_8(float value)
       u0r = ::std::exchange(u1r, (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32);
       u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 33);
       ASTERIA_ASSERT(mant_diff < 1000);
-    } while ((uidx < 344) && (u1 <= mant_diff));
+    } while((uidx < 344) && (u1 <= mant_diff));
 
     // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
@@ -1294,7 +1294,7 @@ do_frexp10_17(double value)
       u0r = ::std::exchange(u1r, s_decimal_multipliers[uidx].mant);
       u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 1);
       ASTERIA_ASSERT(mant_diff < 1000);
-    } while ((uidx < 344) && (u1 <= mant_diff));
+    } while((uidx < 344) && (u1 <= mant_diff));
 
     // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
