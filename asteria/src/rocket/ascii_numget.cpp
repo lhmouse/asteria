@@ -97,7 +97,6 @@ constexpr int8_t s_digit_values[256] =
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
   };
 
-inline
 xuint
 do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
   {
