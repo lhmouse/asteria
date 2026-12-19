@@ -1276,17 +1276,25 @@ ASTERIA_ALWAYS_INLINE
 uint64_t
 mulh128(uint64_t x, uint64_t y, uint64_t* lo = nullptr) noexcept
   {
-#ifdef __SIZEOF_INT128__
+#if defined __SIZEOF_INT128__
     __extension__ unsigned __int128 r = static_cast<unsigned __int128>(x) * y;
-    if(lo) *lo = static_cast<uint64_t>(r);
+    ASTERIA_SET_IF(lo, static_cast<uint64_t>(r));
     return static_cast<uint64_t>(r >> 64);
+#elif defined _MSC_VER && defined _M_X64
+    uint64_t xyl, xyh;
+    xyl = _umul128(x, y, &xyh);
+    ASTERIA_SET_IF(lo, xyl);
+    return xyh;
+#elif defined _MSC_VER && defined _WIN64
+    ASTERIA_SET_IF(lo, x * y);
+    return __umulh(x, y);
 #else
     // https://github.com/catid/fp61/blob/master/fp61.h
     constexpr uint64_t M = 0x100000000ULL;
     uint64_t xl = x % M, xh = x / M;
     uint64_t yl = y % M, yh = y / M;
     uint64_t xlyl = xl * yl, xhyl = xh * yl, xlyh = xl * yh, xhyh = xh * yh;
-    if(lo) *lo = xlyl + xhyl / M + xlyh / M;
+    ASTERIA_SET_IF(lo, xlyl + ((xhyl + xlyh) % M) * M);
     return (xlyl / M + xhyl + xlyh % M) / M + xlyh / M + xhyh;
 #endif
   }
