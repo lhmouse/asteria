@@ -134,10 +134,11 @@ struct storage_traits
     do_transfer(true_type,    // 1. movable?
                 true_type,    // 2. trivial?
                 bool,         // 3. copyable?
-                storage_type& st_new, storage_type& st_old, size_t nskip)
+                storage_type& st_new, storage_type& st_old, size_t count)
       {
-        ::std::memcpy(st_new.data + nskip, st_old.data + nskip, sizeof(value_type) * (st_old.nelem - nskip));
-        st_new.nskip = st_old.nskip;
+        ::std::memcpy(st_new.data + st_new.nskip - count, st_old.data + st_old.nelem - count,
+                      sizeof(value_type) * count);
+        st_new.nskip -= count;
       }
 
     static
@@ -145,17 +146,19 @@ struct storage_traits
     do_transfer(true_type,    // 1. movable?
                 false_type,   // 2. trivial?
                 true_type,    // 3. copyable?
-                storage_type& st_new, storage_type& st_old, size_t nskip)
+                storage_type& st_new, storage_type& st_old, size_t count)
       {
         if(st_old.nref.unique())
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k]));
-            st_new.nskip = k;
+          for(size_t off = 1;  off <= count;  ++off) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nskip - 1,
+                                                        move(st_old.data[st_old.nelem - off]));
+            --st_new.nskip;
           }
         else
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, st_old.data[k]);
-            st_new.nskip = k;
+          for(size_t off = 1;  off <= count;  ++off) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nskip - 1,
+                                                        st_old.data[st_old.nelem - off]);
+            --st_new.nskip;
           }
       }
 
@@ -164,12 +167,13 @@ struct storage_traits
     do_transfer(true_type,    // 1. movable?
                 false_type,   // 2. trivial?
                 false_type,   // 3. copyable?
-                storage_type& st_new, storage_type& st_old, size_t nskip)
+                storage_type& st_new, storage_type& st_old, size_t count)
       {
         if(st_old.nref.unique())
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k]));
-            st_new.nskip = k;
+          for(size_t off = 1;  off <= count;  ++off) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nskip - 1,
+                                                        move(st_old.data[st_old.nelem - off]));
+            --st_new.nskip;
           }
         else
           noadl::sprintf_and_throw<domain_error>(
@@ -179,18 +183,18 @@ struct storage_traits
 
     static
     void
-    dispatch_transfer(storage_type& st_new, storage_type& st_old, size_t nskip)
+    dispatch_transfer(storage_type& st_new, storage_type& st_old, size_t count)
       {
         ASTERIA_ASSERT(st_old.nskip <= st_old.nelem);
-        ASTERIA_ASSERT(st_old.nelem == st_new.nskip);
+        ASTERIA_ASSERT(count <= st_old.nelem - st_old.nskip);
         ASTERIA_ASSERT(st_new.nskip <= st_new.nelem);
-        ASTERIA_ASSERT(st_old.nskip <= nskip);
+        ASTERIA_ASSERT(count <= st_new.nskip);
 
         return do_transfer(
             is_move_constructible<value_type>(),  // 1. movable
             conjunction<is_trivially_copyable<value_type>, is_std_allocator<allocator_type>>(),  // 2. trivial
             is_copy_constructible<value_type>(),  // 3. copyable
-            st_new, st_old, nskip);
+            st_new, st_old, count);
       }
   };
 
@@ -437,7 +441,7 @@ class storage_handle
         if(len != 0)
           try {
             // Copy/move old elements from `sth`.
-            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0);
+            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), len);
           }
           catch(...) {
             this->do_destroy_storage(qstor);
@@ -454,7 +458,7 @@ class storage_handle
     reallocate_prepare(storage_handle& sth, size_type skip, size_type add, size_type front = 0)
       {
         auto len = sth.size();
-        ASTERIA_ASSERT((front == 0) || (len == 0));
+        ASTERIA_ASSERT((front == 0) || (skip == 0));
         auto offset = this->check_size_add(front, len);
         size_type cap = this->check_size_add(offset, add);
 
@@ -470,7 +474,7 @@ class storage_handle
           try {
             // Copy/move old elements from `sth`.
             ASTERIA_ASSERT(sth.m_qstor);
-            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), skip);
+            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), len - skip);
           }
           catch(...) {
             this->do_destroy_storage(qstor);
@@ -490,7 +494,7 @@ class storage_handle
 
         // Copy/move old elements from `sth`.
         if(qstor->nskip != 0)
-          storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0);
+          storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), qstor->nskip);
 
         ASTERIA_ASSERT(qstor->nskip == 0);
       }
