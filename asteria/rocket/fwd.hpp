@@ -474,8 +474,7 @@ addm(xvT x, yvT y, bool* ovr = nullptr) noexcept
   {
     typename common_type<xvT, yvT>::type r = 0;
     bool of = __builtin_add_overflow(x, y, ::std::addressof(r));
-    if(ovr)
-      *ovr |= of;
+    ASTERIA_SET_IF(ovr, *ovr || of);
     return r;
   }
 
@@ -487,8 +486,7 @@ subm(xvT x, yvT y, bool* ovr = nullptr) noexcept
   {
     typename common_type<xvT, yvT>::type r = 0;
     bool of = __builtin_sub_overflow(x, y, ::std::addressof(r));
-    if(ovr)
-      *ovr |= of;
+    ASTERIA_SET_IF(ovr, *ovr || of);
     return r;
   }
 
@@ -500,8 +498,7 @@ mulm(xvT x, yvT y, bool* ovr = nullptr) noexcept
   {
     typename common_type<xvT, yvT>::type r = 0;
     bool of = __builtin_mul_overflow(x, y, ::std::addressof(r));
-    if(ovr)
-      *ovr |= of;
+    ASTERIA_SET_IF(ovr, *ovr || of);
     return r;
   }
 
