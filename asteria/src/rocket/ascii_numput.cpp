@@ -283,11 +283,11 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value)
         pair /= base;
         wptr --;
         ASTERIA_ASSERT(digit < base);
-        *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+        *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
 
         wptr --;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
 
         // Pop the next pair from `reg`.
         pair = static_cast<uint32_t>(reg % base2);
@@ -301,12 +301,12 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value)
       pair /= base;
       wptr --;
       ASTERIA_ASSERT(digit < base);
-      *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+      *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
 
       if(pair != 0) {
         wptr --;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
       }
     }
 
@@ -1323,17 +1323,17 @@ do_is_special_class(const char*& str_out, uint32_t& len_out, const frexp& frx)
   {
     switch(frx.cls) {
       case fpclass_zero:
-        str_out = s_small_decimals[0] + (1U - frx.sign);
+        str_out = s_small_decimals[0] + 1 - frx.sign;
         len_out = 1U + frx.sign;
         return true;
 
       case fpclass_infinity:
-        str_out = "-infinity" + (1U - frx.sign);
+        str_out = "-infinity" + 1 - frx.sign;
         len_out = 8U + frx.sign;
         return true;
 
       case fpclass_nan:
-        str_out = "-nan" + (1U - frx.sign);
+        str_out = "-nan" + 1 - frx.sign;
         len_out = 3U + frx.sign;
         return true;
 
@@ -1368,12 +1368,12 @@ do_write_mantissa(char*& wptr, uint64_t mant, char* rdxpp)
         pair %= base;
         wptr += wptr == rdxpp;
         ASTERIA_ASSERT(digit < base);
-        *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+        *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
         wptr ++;
 
         wptr += wptr == rdxpp;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
         wptr ++;
 
         // Pop the next two digits from `reg`.
@@ -1388,13 +1388,13 @@ do_write_mantissa(char*& wptr, uint64_t mant, char* rdxpp)
       pair %= base;
       wptr += wptr == rdxpp;
       ASTERIA_ASSERT(digit < base);
-      *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
+      *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
       wptr ++;
 
       if(pair != 0) {
         wptr += wptr == rdxpp;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
         wptr ++;
       }
     }
@@ -1515,7 +1515,7 @@ put_BI(int64_t value, uint32_t precision) noexcept
     ::memcpy(wptr - 4, ".-0b", 4);
     wptr -= 3;
 
-    this->m_data = wptr + (1U - sign);
+    this->m_data = wptr + 1 - sign;
     this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
@@ -1533,7 +1533,7 @@ put_XI(int64_t value, uint32_t precision) noexcept
     ::memcpy(wptr - 4, ".-0x", 4);
     wptr -= 3;
 
-    this->m_data = wptr + (1U - sign);
+    this->m_data = wptr + 1 - sign;
     this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
@@ -1559,7 +1559,7 @@ put_DI(int64_t value, uint32_t precision) noexcept
     wptr[-1] = '-';
     wptr -= 1;
 
-    this->m_data = wptr + (1U - sign);
+    this->m_data = wptr + 1 - sign;
     this->m_size = static_cast<uint32_t>(::std::end(this->m_stor) - 1 - this->m_data);
   }
 
@@ -1605,7 +1605,7 @@ put_BF(float value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1633,7 +1633,7 @@ put_BEF(float value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1681,7 +1681,7 @@ put_XF(float value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1711,7 +1711,7 @@ put_XEF(float value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1757,7 +1757,7 @@ put_DF(float value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (3U - frx.sign);
+    this->m_data = this->m_stor + 3 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1785,7 +1785,7 @@ put_DEF(float value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (3U - frx.sign);
+    this->m_data = this->m_stor + 3 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1831,7 +1831,7 @@ put_BD(double value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1859,7 +1859,7 @@ put_BED(double value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1907,7 +1907,7 @@ put_XD(double value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1937,7 +1937,7 @@ put_XED(double value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (1U - frx.sign);
+    this->m_data = this->m_stor + 1 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -1983,7 +1983,7 @@ put_DD(double value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (3U - frx.sign);
+    this->m_data = this->m_stor + 3 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
@@ -2011,7 +2011,7 @@ put_DED(double value) noexcept
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
 
-    this->m_data = this->m_stor + (3U - frx.sign);
+    this->m_data = this->m_stor + 3 - frx.sign;
     this->m_size = static_cast<uint32_t>(wptr - this->m_data);
   }
 
