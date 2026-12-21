@@ -22,6 +22,7 @@ class ascii_numput
     // These pointers may point to static, immutable storage.
     const char* m_data = "";
     uint32_t m_size = 0;
+    int m_exp = 0;
 
   public:
     // Initializes an empty string.
@@ -81,12 +82,19 @@ class ascii_numput
         return this->m_data[k];
       }
 
+    int
+    exponent() const noexcept
+      {
+        return this->m_exp;
+      }
+
     void
     clear() noexcept
       {
         this->m_stor[0] = 0;
         this->m_data = this->m_stor;
         this->m_size = 0;
+        this->m_exp = 0;
       }
 
     // Gets and sets the radix point.

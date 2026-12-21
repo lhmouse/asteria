@@ -8,6 +8,23 @@
 #include <math.h>
 using namespace ::asteria;
 
+static int
+parse_exponent(const ascii_numput& nump)
+  {
+    // Binary and hexadecimal formats use `p` as the delimiter, whereas
+    // decimal format uses `e`. Special values have no exponent field.
+    const char* p = nump.begin();
+    char delim = 'e';
+    if((p != nump.end()) && (*p == '-'))
+      p ++;
+    if((p + 1 < nump.end()) && (p[0] == '0') && ((p[1] == 'b') || (p[1] == 'x')))
+      delim = 'p';
+    for(; p != nump.end(); ++p)
+      if(*p == delim)
+        return static_cast<int>(::strtol(p + 1, nullptr, 10));
+    return 0;
+  }
+
 int main()
   {
     // The minimal rounding interval width is 10 units of the last digit.
@@ -32,6 +49,7 @@ int main()
       nump.put_DD(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -39,6 +57,7 @@ int main()
       nump.put_DED(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -46,6 +65,7 @@ int main()
       nump.put_XD(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -53,16 +73,19 @@ int main()
       nump.put_XED(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
       // binary plain
-      nump.put_XD(value);
+      nump.put_BD(value);
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
       // binary scientific
-      nump.put_XED(value);
+      nump.put_BED(value);
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -80,6 +103,7 @@ int main()
       nump.put_DD(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -87,6 +111,7 @@ int main()
       nump.put_DED(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -94,6 +119,7 @@ int main()
       nump.put_XD(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
@@ -101,16 +127,19 @@ int main()
       nump.put_XED(value);
       ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
       ASTERIA_TEST_CHECK(eptr == nump.end());
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
       // binary plain
-      nump.put_XD(value);
+      nump.put_BD(value);
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 
       // binary scientific
-      nump.put_XED(value);
+      nump.put_BED(value);
+      ASTERIA_TEST_CHECK(nump.exponent() == parse_exponent(nump));
       numg.get(t, nump.begin(), nump.size());
       ASTERIA_TEST_CHECK(t == value);
 

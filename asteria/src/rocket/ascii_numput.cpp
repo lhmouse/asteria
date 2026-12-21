@@ -1433,6 +1433,8 @@ void
 ascii_numput::
 put_TB(bool value) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     this->m_data = "false\0true" + 6U * value;
     this->m_size = 5U - value;
   }
@@ -1441,6 +1443,8 @@ void
 ascii_numput::
 put_XP(const volatile void* value) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
 
@@ -1456,6 +1460,8 @@ void
 ascii_numput::
 put_BU(uint64_t value, uint32_t precision) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
 
@@ -1471,6 +1477,8 @@ void
 ascii_numput::
 put_XU(uint64_t value, uint32_t precision) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     char* wptr = ::std::end(this->m_stor) - 1;
     *wptr = 0;
 
@@ -1486,6 +1494,8 @@ void
 ascii_numput::
 put_DU(uint64_t value, uint32_t precision) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     if((precision == 1) && (value < ::std::size(s_small_decimals))) {
       // Get the static string.
       do_get_small_decimal(this->m_data, this->m_size, static_cast<uint32_t>(value));
@@ -1505,6 +1515,8 @@ void
 ascii_numput::
 put_BI(int64_t value, uint32_t precision) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     bool sign = value < 0;
     uint64_t abs_value = min(-static_cast<uint64_t>(value), static_cast<uint64_t>(value));
 
@@ -1523,6 +1535,8 @@ void
 ascii_numput::
 put_XI(int64_t value, uint32_t precision) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     bool sign = value < 0;
     uint64_t abs_value = min(-static_cast<uint64_t>(value), static_cast<uint64_t>(value));
 
@@ -1541,6 +1555,8 @@ void
 ascii_numput::
 put_DI(int64_t value, uint32_t precision) noexcept
   {
+    this->m_exp = 0;  // always zero for non-floating-point values
+
     bool sign = value < 0;
     uint64_t abs_value = min(-static_cast<uint64_t>(value), static_cast<uint64_t>(value));
 
@@ -1567,6 +1583,8 @@ void
 ascii_numput::
 put_BF(float value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1600,6 +1618,7 @@ put_BF(float value) noexcept
       *rdxpp = this->m_rdxp;
       *(wptr ++) = 'p';
       do_write_exponent(wptr, frx.exp);
+      this->m_exp = frx.exp;
     }
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
@@ -1613,6 +1632,8 @@ void
 ascii_numput::
 put_BEF(float value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1629,6 +1650,7 @@ put_BEF(float value) noexcept
     *rdxpp = this->m_rdxp;
     *(wptr ++) = 'p';
     do_write_exponent(wptr, frx.exp);
+    this->m_exp = frx.exp;
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
@@ -1641,6 +1663,8 @@ void
 ascii_numput::
 put_XF(float value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1676,6 +1700,7 @@ put_XF(float value) noexcept
       *rdxpp = this->m_rdxp;
       *(wptr ++) = 'p';
       do_write_exponent(wptr, frx.exp * 4);
+      this->m_exp = frx.exp * 4;
     }
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
@@ -1689,6 +1714,8 @@ void
 ascii_numput::
 put_XEF(float value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_23(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1707,6 +1734,7 @@ put_XEF(float value) noexcept
     *rdxpp = this->m_rdxp;
     *(wptr ++) = 'p';
     do_write_exponent(wptr, frx.exp * 4);
+    this->m_exp = frx.exp * 4;
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
@@ -1719,6 +1747,8 @@ void
 ascii_numput::
 put_DF(float value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp10_8(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1752,6 +1782,7 @@ put_DF(float value) noexcept
       *rdxpp = this->m_rdxp;
       *(wptr ++) = 'e';
       do_write_exponent(wptr, frx.exp);
+      this->m_exp = frx.exp;
     }
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
@@ -1765,6 +1796,8 @@ void
 ascii_numput::
 put_DEF(float value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp10_8(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1781,6 +1814,7 @@ put_DEF(float value) noexcept
     *rdxpp = this->m_rdxp;
     *(wptr ++) = 'e';
     do_write_exponent(wptr, frx.exp);
+    this->m_exp = frx.exp;
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
@@ -1793,6 +1827,8 @@ void
 ascii_numput::
 put_BD(double value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1826,6 +1862,7 @@ put_BD(double value) noexcept
       *rdxpp = this->m_rdxp;
       *(wptr ++) = 'p';
       do_write_exponent(wptr, frx.exp);
+      this->m_exp = frx.exp;
     }
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
@@ -1839,6 +1876,8 @@ void
 ascii_numput::
 put_BED(double value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1855,6 +1894,7 @@ put_BED(double value) noexcept
     *rdxpp = this->m_rdxp;
     *(wptr ++) = 'p';
     do_write_exponent(wptr, frx.exp);
+    this->m_exp = frx.exp;
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
@@ -1867,6 +1907,8 @@ void
 ascii_numput::
 put_XD(double value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1902,6 +1944,7 @@ put_XD(double value) noexcept
       *rdxpp = this->m_rdxp;
       *(wptr ++) = 'p';
       do_write_exponent(wptr, frx.exp * 4);
+      this->m_exp = frx.exp * 4;
     }
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
@@ -1915,6 +1958,8 @@ void
 ascii_numput::
 put_XED(double value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp2_52(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1933,6 +1978,7 @@ put_XED(double value) noexcept
     *rdxpp = this->m_rdxp;
     *(wptr ++) = 'p';
     do_write_exponent(wptr, frx.exp * 4);
+    this->m_exp = frx.exp * 4;
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
@@ -1945,6 +1991,8 @@ void
 ascii_numput::
 put_DD(double value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp10_17(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -1978,6 +2026,7 @@ put_DD(double value) noexcept
       *rdxpp = this->m_rdxp;
       *(wptr ++) = 'e';
       do_write_exponent(wptr, frx.exp);
+      this->m_exp = frx.exp;
     }
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
@@ -1991,6 +2040,8 @@ void
 ascii_numput::
 put_DED(double value) noexcept
   {
+    this->m_exp = 0;  // set to zero for non-finite values
+
     frexp frx = do_frexp10_17(value);
     if(do_is_special_class(this->m_data, this->m_size, frx))
       return;
@@ -2007,6 +2058,7 @@ put_DED(double value) noexcept
     *rdxpp = this->m_rdxp;
     *(wptr ++) = 'e';
     do_write_exponent(wptr, frx.exp);
+    this->m_exp = frx.exp;
 
     ASTERIA_ASSERT(wptr < ::std::end(this->m_stor));
     *wptr = 0;
