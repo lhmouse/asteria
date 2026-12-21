@@ -390,6 +390,44 @@ class storage_handle
         }
       }
 
+    storage&
+    prepare_front(storage_handle& tmp, size_type count)
+      {
+        auto front = this->front_capacity();
+        if((count <= front) && this->mut_data_opt())
+          return *this->m_qstor;
+
+        auto required = this->check_size_add(this->capacity(), count);
+        auto extra = noadl::max(front, 17 + this->size() / 2);
+        extra = noadl::min(extra, this->max_size() - required);
+        tmp.reallocate_prepare(tmp, 0, this->capacity(), extra + count);
+        return *tmp.m_qstor;
+      }
+
+    value_type*
+    finish_front(storage_handle& tmp, size_type count)
+      {
+        if(!tmp.m_qstor) {
+          this->m_qstor->bpos -= count;
+          return this->m_qstor->data + this->m_qstor->bpos;
+        }
+
+        tmp.m_qstor->bpos -= count;
+        auto len = this->size();
+        if(len != 0) {
+          if(auto ptr = this->mut_data_opt())
+            for(size_type index = 0;  index != len;  ++index)
+              tmp.emplace_back_unchecked(move(ptr[index]));
+          else if constexpr(is_copy_constructible<value_type>::value)
+            tmp.append_range_unchecked(this->data(), this->data() + len);
+          else
+            noadl::sprintf_and_throw<domain_error>(
+                  "cow_vector: `%s` not copy-constructible", typeid(value_type).name());
+        }
+        this->exchange_with(tmp);
+        return this->m_qstor->data + this->m_qstor->bpos;
+      }
+
     size_type
     front_capacity() const noexcept
       {
