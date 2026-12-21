@@ -636,9 +636,7 @@ class cow_vector
     insert(size_type tpos, const value_type& value)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
-        this->push_back(value);
-        this->do_swizzle_unchecked(tpos, kpos);
+        this->insert(this->begin() + static_cast<difference_type>(tpos), value);
         return *this;
       }
 
@@ -647,9 +645,7 @@ class cow_vector
     insert(size_type tpos, value_type&& value)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
-        this->push_back(move(value));
-        this->do_swizzle_unchecked(tpos, kpos);
+        this->insert(this->begin() + static_cast<difference_type>(tpos), move(value));
         return *this;
       }
 
@@ -694,6 +690,13 @@ class cow_vector
     insert(const_iterator tins, const value_type& value)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
+        if(tpos == 0) {
+          storage_handle tmp(this->m_sth.as_allocator());
+          auto& stor = this->m_sth.prepare_front(tmp, 1);
+          allocator_traits<allocator_type>::construct(stor, stor.data + stor.bpos - 1, value);
+          auto ptr = this->m_sth.finish_front(tmp, 1);
+          return iterator(ptr, 0, this->size());
+        }
         size_type kpos = this->size();
         this->push_back(value);
         auto tptr = this->do_swizzle_unchecked(tpos, kpos);
@@ -704,6 +707,13 @@ class cow_vector
     insert(const_iterator tins, value_type&& value)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
+        if(tpos == 0) {
+          storage_handle tmp(this->m_sth.as_allocator());
+          auto& stor = this->m_sth.prepare_front(tmp, 1);
+          allocator_traits<allocator_type>::construct(stor, stor.data + stor.bpos - 1, move(value));
+          auto ptr = this->m_sth.finish_front(tmp, 1);
+          return iterator(ptr, 0, this->size());
+        }
         size_type kpos = this->size();
         this->push_back(move(value));
         auto tptr = this->do_swizzle_unchecked(tpos, kpos);
