@@ -1056,16 +1056,16 @@ enum fpclass : uint8_t
 
 struct special_class_strings
   {
-    char str[11];
     uint8_t len;
+    char neg_str[11];
   }
 constexpr s_special_class_strings[] =
   {
-    { "-0", 1 },  // fpclass_zero
-    { "", 0 },  // fpclass_subnormal
-    { "-infinity", 8 },  // fpclass_infinity
-    { "-nan", 3 },  // fpclass_nan
-    { "", 0 },  // fpclass_normal
+    { 1, "-0" },  // fpclass_zero
+    { 0, "" },  // fpclass_subnormal
+    { 8, "-infinity" },  // fpclass_infinity
+    { 3, "-nan" },  // fpclass_nan
+    { 0, "" },  // fpclass_normal
   };
 
 struct frexp
@@ -1082,7 +1082,7 @@ do_get_special_class_string(const char*& str_out, uint32_t& len_out, const frexp
   {
     ASTERIA_ASSERT(frx.cls < ::std::size(s_special_class_strings));
     const auto& scl = s_special_class_strings[frx.cls];
-    str_out = scl.str + 1 - frx.sign;
+    str_out = scl.neg_str + 1 - frx.sign;
     len_out = static_cast<uint32_t>(scl.len) + frx.sign;
     return scl.len != 0;
   }
