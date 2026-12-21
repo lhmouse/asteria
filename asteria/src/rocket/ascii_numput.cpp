@@ -256,14 +256,11 @@ void
 do_get_small_decimal(const char*& str_out, uint32_t& len_out, uint32_t value)
   {
     // Get the string for a non-negative value.
+    uint32_t lt_10 = static_cast<uint32_t>(value < 10);
+    uint32_t lt_100 = static_cast<uint32_t>(value < 100);
+    uint32_t lt_1000 = static_cast<uint32_t>(value < 1000);
     str_out = s_small_decimals[value] + 1;
-
-    // Calculate the length of the string. There shall be a byte whose MSB
-    // becomes one after the subtraction below, but was zero before it.
-    uint32_t bytes = load_le<uint32_t>(str_out);
-    constexpr uint32_t bmask = UINT32_MAX / 0xFFU;
-    bytes = (bytes - bmask) & (bytes ^ (bmask << 7)) & (bmask << 7);
-    len_out = tzcnt32(bytes) / 8U;
+    len_out = 4 - lt_1000 - lt_100 - lt_10;
   }
 
 template<uint32_t base>
