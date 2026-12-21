@@ -378,6 +378,18 @@ class storage_handle
         return hdr->epos - hdr->bpos;
       }
 
+    void
+    pop_front_unchecked(size_type total) noexcept
+      {
+        auto qstor = this->m_qstor;
+        ASTERIA_ASSERT(total <= this->size());
+        while(total != 0) {
+          allocator_traits<allocator_type>::destroy(*qstor, qstor->data + qstor->bpos);
+          ++qstor->bpos;
+          --total;
+        }
+      }
+
     size_type
     front_capacity() const noexcept
       {

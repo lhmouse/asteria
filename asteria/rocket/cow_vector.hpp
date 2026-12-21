@@ -228,6 +228,10 @@ class cow_vector
     do_erase_unchecked(size_type tpos, size_type tlen)
       {
         auto ptr = this->mut_data();
+        if(tpos == 0) {
+          this->m_sth.pop_front_unchecked(tlen);
+          return ptr + tlen;
+        }
         noadl::rotate(ptr, tpos, tpos + tlen, this->size());
         this->m_sth.pop_n_unchecked(tlen);
         return ptr + tpos;
