@@ -272,7 +272,7 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value)
   {
     if(value != 0) {
       // Pop two digits at a time. `base2` is the weight of two digits.
-      uint64_t base2 = base * base;
+      constexpr uint64_t base2 = base * base;
 
       // Pop the least significant pair from `reg`, but don't write it yet.
       uint64_t reg = value;
@@ -1359,8 +1359,8 @@ do_write_mantissa(char*& wptr, uint64_t mant, char* rdxpp)
       // Pop two digits at a time. `divisor` is the weight of the highest
       // digit, so the weight of two digits is `divisor / base`.
       ASTERIA_ASSERT((divisor % base) == 0);
-      uint64_t divisor2 = divisor / base;
-      uint64_t base2 = base * base;
+      constexpr uint64_t divisor2 = divisor / base;
+      constexpr uint64_t base2 = base * base;
 
       // Pop the first two digits from `reg`, but don't write them yet.
       uint64_t reg = mant;
