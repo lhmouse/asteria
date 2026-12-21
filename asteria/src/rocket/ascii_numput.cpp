@@ -1190,17 +1190,16 @@ do_frexp10_8(float value)
     // of ten that is greater than the interval width. `u0` is the previous
     // value of `u1`. Division by `u0` and `u1` is performed by multiplying
     // their reciprocals from the table.
-    uint32_t uidx = 341;
     uint32_t u0, u1 = 1U;
-    uint64_t u0r, u1r = (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32;
-    int u0sh, u1sh = s_decimal_multipliers[uidx].exp2 - 33;
+    uint64_t u0r, u1r = (s_decimal_multipliers[341].mant + UINT32_MAX) >> 32;
+    int u0sh, u1sh = s_decimal_multipliers[341].exp2 - 33;
+    uint32_t uidx = 342;
     do {
-      uidx ++;
       u0 = ::std::exchange(u1, u1 * 10U);
       u0r = ::std::exchange(u1r, (s_decimal_multipliers[uidx].mant + UINT32_MAX) >> 32);
       u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 33);
       ASTERIA_ASSERT(mant_diff < 1000);
-    } while((uidx < 344) && (u1 <= mant_diff));
+    } while((uidx ++ < 344) && (u1 <= mant_diff));
 
     // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
@@ -1284,17 +1283,16 @@ do_frexp10_17(double value)
     // of ten that is greater than the interval width. `u0` is the previous
     // value of `u1`. Division by `u0` and `u1` is performed by multiplying
     // their reciprocals from the table.
-    uint32_t uidx = 341;
     uint64_t u0, u1 = 1U;
-    uint64_t u0r, u1r = s_decimal_multipliers[uidx].mant;
-    int u0sh, u1sh = s_decimal_multipliers[uidx].exp2 - 1;
+    uint64_t u0r, u1r = s_decimal_multipliers[341].mant;
+    int u0sh, u1sh = s_decimal_multipliers[341].exp2 - 1;
+    uint32_t uidx = 342;
     do {
-      uidx ++;
       u0 = ::std::exchange(u1, u1 * 10U);
       u0r = ::std::exchange(u1r, s_decimal_multipliers[uidx].mant);
       u0sh = ::std::exchange(u1sh, s_decimal_multipliers[uidx].exp2 - 1);
       ASTERIA_ASSERT(mant_diff < 1000);
-    } while((uidx < 344) && (u1 <= mant_diff));
+    } while((uidx ++ < 344) && (u1 <= mant_diff));
 
     // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
