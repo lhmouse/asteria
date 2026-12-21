@@ -451,19 +451,19 @@ class storage_handle
 
     ASTERIA_NEVER_INLINE
     value_type*
-    reallocate_prepare(storage_handle& sth, size_type skip, size_type add)
+    reallocate_prepare(storage_handle& sth, size_type skip, size_type add, size_type front = 0)
       {
-        // Calculate the combined length of vector (sth.size() + add).
-        // The first part is copied/moved from `sth`. The second part is left uninitialized.
         auto len = sth.size();
-        size_type cap = this->check_size_add(len, add);
+        ASTERIA_ASSERT((front == 0) || (len == 0));
+        auto offset = this->check_size_add(front, len);
+        size_type cap = this->check_size_add(offset, add);
 
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
         auto nblk = storage::min_nblk_for_nelem(cap);
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(noadl::unfancy(qstor),
-                 reinterpret_cast<unknown_function*>(this->do_destroy_storage), len,
+                 reinterpret_cast<unknown_function*>(this->do_destroy_storage), offset,
                  this->as_allocator(), nblk);
 
         if(skip < len)
@@ -479,7 +479,7 @@ class storage_handle
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return qstor->data;
+        return qstor->data + front;
       }
 
     void
