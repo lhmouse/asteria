@@ -656,9 +656,7 @@ class cow_vector
     insert(size_type tpos, size_type n, const paramsT&... params)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
-        this->append(n, params...);
-        this->do_swizzle_unchecked(tpos, kpos);
+        this->insert(this->begin() + static_cast<difference_type>(tpos), n, params...);
         return *this;
       }
 
@@ -727,6 +725,23 @@ class cow_vector
     insert(const_iterator tins, size_type n, const paramsT&... params)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
+        if((tpos == 0) && n) {
+          storage_handle tmp(this->m_sth.as_allocator());
+          auto& stor = this->m_sth.prepare_front(tmp, n);
+          auto dest = stor.data + (stor.bpos - n);
+          size_type done = 0;
+          try {
+            for(;  done != n;  ++done)
+              allocator_traits<allocator_type>::construct(stor, dest + done, params...);
+          }
+          catch(...) {
+            while(done != 0)
+              allocator_traits<allocator_type>::destroy(stor, dest + --done);
+            throw;
+          }
+          auto ptr = this->m_sth.finish_front(tmp, n);
+          return iterator(ptr, 0, this->size());
+        }
         size_type kpos = this->size();
         this->append(n, params...);
         auto tptr = this->do_swizzle_unchecked(tpos, kpos);
