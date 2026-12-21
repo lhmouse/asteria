@@ -1417,26 +1417,17 @@ inline
 void
 do_write_exponent(char*& wptr, int exp)
   {
-    uint32_t abs_exp = static_cast<uint32_t>(::std::abs(exp));
-    const char* digits;
-    uint32_t ndigits;
-
     // The exponent always has a sign symbol.
     *wptr = (exp >= 0) ? '+' : '-';
     wptr ++;
 
-    if(abs_exp < 100) {
-      // Ensure at least two significant digits, like POSIX.
-      do_get_small_decimal(digits, ndigits, 100 + abs_exp);
-      ::memcpy(wptr, digits + 1, 4);
-      wptr += 2;
-    }
-    else {
-      // Copy 4 digits, which won't overrun the source static string.
-      do_get_small_decimal(digits, ndigits, abs_exp);
-      ::memcpy(wptr, digits, 4);
-      wptr += ndigits;
-    }
+    // Select a string with at least two significant digits, and its length.
+    // When the exponent is < 100, add one leading zero as per ISO C.
+    uint32_t abs_exp = static_cast<uint32_t>(::std::abs(exp));
+    uint32_t lt_100 = static_cast<uint32_t>(abs_exp < 100);
+    uint32_t lt_1000 = static_cast<uint32_t>(abs_exp < 1000);
+    ::memcpy(wptr, s_small_decimals[abs_exp + 100 * lt_100] + 1 + lt_100, 4);
+    wptr += 4 - lt_1000 - lt_100;
   }
 
 }  // namespace
