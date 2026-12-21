@@ -664,11 +664,7 @@ class cow_vector
     cow_vector&
     insert(size_type tpos, initializer_list<value_type> init)
       {
-        this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
-        this->append(init);
-        this->do_swizzle_unchecked(tpos, kpos);
-        return *this;
+        return this->insert(tpos, init.begin(), init.end());
       }
 
     // N.B. This is a non-standard extension.
@@ -678,9 +674,7 @@ class cow_vector
     insert(size_type tpos, inputT first, inputT last)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
-        this->append(move(first), move(last));
-        this->do_swizzle_unchecked(tpos, kpos);
+        this->insert(this->begin() + static_cast<difference_type>(tpos), move(first), move(last));
         return *this;
       }
 
@@ -751,11 +745,7 @@ class cow_vector
     iterator
     insert(const_iterator tins, initializer_list<value_type> init)
       {
-        size_type tpos = static_cast<size_type>(tins - this->begin());
-        size_type kpos = this->size();
-        this->append(init);
-        auto tptr = this->do_swizzle_unchecked(tpos, kpos);
-        return iterator(tptr - tpos, tpos, this->size());
+        return this->insert(tins, init.begin(), init.end());
       }
 
     template<typename inputT,
@@ -764,6 +754,36 @@ class cow_vector
     insert(const_iterator tins, inputT first, inputT last)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
+        if((tpos == 0) && (first != last)) {
+          auto dist = noadl::estimate_distance(first, last);
+          if(!dist) {
+            cow_vector pending(this->get_allocator());
+            pending.append(move(first), move(last));
+            auto ptr = pending.mut_data();
+            return this->insert(tins, ::std::make_move_iterator(ptr),
+                                ::std::make_move_iterator(ptr + pending.size()));
+          }
+          if(dist > this->max_size())
+            noadl::sprintf_and_throw<length_error>("cow_vector: max size exceeded");
+          auto n = static_cast<size_type>(dist);
+          storage_handle tmp(this->m_sth.as_allocator());
+          auto& stor = this->m_sth.prepare_front(tmp, n);
+          auto dest = stor.data + (stor.bpos - n);
+          size_type done = 0;
+          try {
+            for(auto it = move(first);  it != last;  ++it) {
+              allocator_traits<allocator_type>::construct(stor, dest + done, *it);
+              ++done;
+            }
+          }
+          catch(...) {
+            while(done != 0)
+              allocator_traits<allocator_type>::destroy(stor, dest + --done);
+            throw;
+          }
+          auto ptr = this->m_sth.finish_front(tmp, n);
+          return iterator(ptr, 0, this->size());
+        }
         size_type kpos = this->size();
         this->append(move(first), move(last));
         auto tptr = this->do_swizzle_unchecked(tpos, kpos);
