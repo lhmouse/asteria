@@ -142,51 +142,51 @@ class ascii_numput
     void
     put_DI(int64_t value, uint32_t precision = 1) noexcept;
 
-    // * IEEE-754 single-precision floating-point in binary
+    // * IEEE-754 single-precision number in binary
     void
     put_BF(float value) noexcept;
 
-    // * IEEE-754 single-precision floating-point in binary scientific notation
+    // * IEEE-754 single-precision number in binary scientific notation
     void
     put_BEF(float value) noexcept;
 
-    // * IEEE-754 single-precision floating-point in hexadecimal
+    // * IEEE-754 single-precision number in hexadecimal
     void
     put_XF(float value) noexcept;
 
-    // * IEEE-754 single-precision floating-point in hexadecimal scientific notation
+    // * IEEE-754 single-precision number in hexadecimal scientific notation
     void
     put_XEF(float value) noexcept;
 
-    // * IEEE-754 single-precision floating-point in decimal
+    // * IEEE-754 single-precision number in decimal
     void
     put_DF(float value) noexcept;
 
-    // * IEEE-754 single-precision floating-point in decimal scientific notation
+    // * IEEE-754 single-precision number in decimal scientific notation
     void
     put_DEF(float value) noexcept;
 
-    // * IEEE-754 single-precision floating-point in binary
+    // * IEEE-754 single-precision number in binary
     void
     put_BD(double value) noexcept;
 
-    // * IEEE-754 double-precision floating-point in binary scientific notation
+    // * IEEE-754 double-precision number in binary scientific notation
     void
     put_BED(double value) noexcept;
 
-    // * IEEE-754 double-precision floating-point in hexadecimal
+    // * IEEE-754 double-precision number in hexadecimal
     void
     put_XD(double value) noexcept;
 
-    // * IEEE-754 double-precision floating-point in hexadecimal scientific notation
+    // * IEEE-754 double-precision number in hexadecimal scientific notation
     void
     put_XED(double value) noexcept;
 
-    // * IEEE-754 double-precision floating-point in decimal
+    // * IEEE-754 double-precision number in decimal
     void
     put_DD(double value) noexcept;
 
-    // * IEEE-754 double-precision floating-point in decimal scientific notation
+    // * IEEE-754 double-precision number in decimal scientific notation
     void
     put_DED(double value) noexcept;
 

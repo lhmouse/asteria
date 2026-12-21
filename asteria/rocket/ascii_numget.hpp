@@ -105,15 +105,15 @@ class ascii_numget
     size_t
     parse_DI(const char* str, size_t len) noexcept;
 
-    // * IEEE-754 double-precision floating-point number in binary
+    // * IEEE-754 double-precision number number in binary
     size_t
     parse_BD(const char* str, size_t len) noexcept;
 
-    // * IEEE-754 double-precision floating-point number in hexadecimal
+    // * IEEE-754 double-precision number number in hexadecimal
     size_t
     parse_XD(const char* str, size_t len) noexcept;
 
-    // * IEEE-754 double-precision floating-point number in decimal
+    // * IEEE-754 double-precision number number in decimal
     size_t
     parse_DD(const char* str, size_t len) noexcept;
 
@@ -137,11 +137,11 @@ class ascii_numget
     void
     cast_I(int64_t& value, int64_t min, int64_t max) noexcept;
 
-    // * IEEE-754 single-precision floating-point
+    // * IEEE-754 single-precision number
     void
     cast_F(float& value, float min, float max) noexcept;
 
-    // * IEEE-754 double-precision floating-point
+    // * IEEE-754 double-precision number
     void
     cast_D(double& value, double min, double max) noexcept;
 
