@@ -1054,6 +1054,20 @@ enum fpclass : uint8_t
     fpclass_normal     = 4,
   };
 
+struct special_class_strings
+  {
+    char str[11];
+    uint8_t len;
+  }
+constexpr s_special_class_strings[] =
+  {
+    { "-0", 1 },  // fpclass_zero
+    { "", 0 },  // fpclass_subnormal
+    { "-infinity", 8 },  // fpclass_infinity
+    { "-nan", 3 },  // fpclass_nan
+    { "", 0 },  // fpclass_normal
+  };
+
 struct frexp
   {
     fpclass cls;
@@ -1061,6 +1075,17 @@ struct frexp
     int exp;
     uint64_t mant;
   };
+
+inline
+bool
+do_get_special_class_string(const char*& str_out, uint32_t& len_out, const frexp& frx)
+  {
+    ASTERIA_ASSERT(frx.cls < ::std::size(s_special_class_strings));
+    const auto& scl = s_special_class_strings[frx.cls];
+    str_out = scl.str + 1 - frx.sign;
+    len_out = static_cast<uint32_t>(scl.len) + frx.sign;
+    return scl.len != 0;
+  }
 
 frexp
 do_frexp2_23(float value)
@@ -1317,35 +1342,6 @@ do_frexp10_17(double value)
     return frx;
   }
 
-inline
-bool
-do_is_special_class(const char*& str_out, uint32_t& len_out, const frexp& frx)
-  {
-    switch(frx.cls) {
-      case fpclass_zero:
-        str_out = s_small_decimals[0] + 1 - frx.sign;
-        len_out = 1U + frx.sign;
-        return true;
-
-      case fpclass_infinity:
-        str_out = "-infinity" + 1 - frx.sign;
-        len_out = 8U + frx.sign;
-        return true;
-
-      case fpclass_nan:
-        str_out = "-nan" + 1 - frx.sign;
-        len_out = 3U + frx.sign;
-        return true;
-
-      case fpclass_subnormal:
-      case fpclass_normal:
-        return false;
-
-      default:
-        ASTERIA_ASSERT(false);
-    }
-  }
-
 template<uint32_t base, uint64_t divisor>
 void
 do_write_mantissa(char*& wptr, uint64_t mant, char* rdxpp)
@@ -1586,7 +1582,7 @@ put_BF(float value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_23(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0b0", 4);
@@ -1635,7 +1631,7 @@ put_BEF(float value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_23(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0b0", 4);
@@ -1666,7 +1662,7 @@ put_XF(float value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_23(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0x0", 4);
@@ -1717,7 +1713,7 @@ put_XEF(float value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_23(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0x0", 4);
@@ -1750,7 +1746,7 @@ put_DF(float value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp10_8(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "..-0", 4);
@@ -1799,7 +1795,7 @@ put_DEF(float value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp10_8(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "..-0", 4);
@@ -1830,7 +1826,7 @@ put_BD(double value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_52(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0b0", 4);
@@ -1879,7 +1875,7 @@ put_BED(double value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_52(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0b0", 4);
@@ -1910,7 +1906,7 @@ put_XD(double value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_52(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0x0", 4);
@@ -1961,7 +1957,7 @@ put_XED(double value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp2_52(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "-0x0", 4);
@@ -1994,7 +1990,7 @@ put_DD(double value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp10_17(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "..-0", 4);
@@ -2043,7 +2039,7 @@ put_DED(double value) noexcept
     this->m_exp = 0;  // set to zero for non-finite values
 
     frexp frx = do_frexp10_17(value);
-    if(do_is_special_class(this->m_data, this->m_size, frx))
+    if(do_get_special_class_string(this->m_data, this->m_size, frx))
       return;
 
     ::memcpy(this->m_stor, "..-0", 4);
