@@ -15,9 +15,6 @@ struct storage_header
     unknown_function* dtor;
     size_t nelem;
 
-    // This is the number of uninitialized elements in the beginning.
-    // This field is paramount for exception safety.
-    // It shall be zero for a fully initialized block.
     size_t nskip;
   };
 
@@ -102,7 +99,7 @@ struct basic_storage
     pop_back_unchecked() noexcept
       {
         ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
-        ASTERIA_ASSERT_MSG(this->nelem > 0, "no element to pop");
+        ASTERIA_ASSERT_MSG(this->nelem > this->nskip, "no element to pop");
 
         size_t off = this->nelem - 1U;
         this->nelem = static_cast<size_type>(off);
@@ -318,7 +315,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return storage::max_nelem_for_nblk(qstor->nblk);
+        return storage::max_nelem_for_nblk(qstor->nblk) - qstor->nskip;
       }
 
     size_type
@@ -357,7 +354,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return reinterpret_cast<value_type*>(-1);
-        return qstor->data;
+        return qstor->data + qstor->nskip;
       }
 
     value_type*
@@ -368,7 +365,7 @@ class storage_handle
           return reinterpret_cast<value_type*>(-1);
         if(!qstor->nref.unique())
           return nullptr;
-        return qstor->data;
+        return qstor->data + qstor->nskip;
       }
 
     ASTERIA_PURE
@@ -378,7 +375,14 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return reinterpret_cast<const storage_header*>(noadl::unfancy(qstor))->nelem;
+        auto hdr = reinterpret_cast<const storage_header*>(noadl::unfancy(qstor));
+        return hdr->nelem - hdr->nskip;
+      }
+
+    size_type
+    front_capacity() const noexcept
+      {
+        return this->m_qstor ? this->m_qstor->nskip : 0;
       }
 
     template<typename... paramsT>
@@ -431,7 +435,7 @@ class storage_handle
         auto len = sth.size();
 
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
-        auto nblk = sth.m_qstor->nblk;
+        auto nblk = storage::min_nblk_for_nelem(sth.capacity());
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(noadl::unfancy(qstor),
@@ -450,14 +454,14 @@ class storage_handle
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return qstor->data;
+        return qstor->data + qstor->nskip;
       }
 
     ASTERIA_NEVER_INLINE
     value_type*
     reallocate_prepare(storage_handle& sth, size_type skip, size_type add, size_type front = 0)
       {
-        auto len = sth.size();
+        auto len = sth.size() + ((this == &sth) ? skip : 0);
         ASTERIA_ASSERT((front == 0) || (skip == 0));
         auto offset = this->check_size_add(front, len);
         size_type cap = this->check_size_add(offset, add);

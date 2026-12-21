@@ -375,8 +375,8 @@ class cow_vector
 
         // Calculate the minimum capacity to reserve. This must include all existent elements.
         // Don't reallocate if the storage is unique and there is enough room.
-        size_type rcap = this->m_sth.round_up_capacity(noadl::max(this->size(), res_arg));
-        if(this->unique() && (this->capacity() >= rcap))
+        size_type rcap = noadl::max(this->capacity(), res_arg);
+        if(this->unique() && (this->capacity() >= res_arg))
           return *this;
 
         // Allocate new storage.
@@ -395,9 +395,8 @@ class cow_vector
           return this->do_deallocate();
 
         // Calculate the minimum capacity to reserve. This must include all existent elements.
-        // Don't reallocate if the storage is shared or tight.
         size_type rcap = this->m_sth.round_up_capacity(this->size());
-        if(!this->unique() || (this->capacity() <= rcap))
+        if(!this->unique() || (!this->m_sth.front_capacity() && (this->capacity() <= rcap)))
           return *this;
 
         // Allocate new storage.
@@ -528,7 +527,7 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        ptr = sth.reallocate_prepare(this->m_sth, len, n | cap / 2);
+        ptr = sth.reallocate_prepare(this->m_sth, len, noadl::max(cap - len, n | cap / 2));
         sth.append_n_unchecked(n, params...);
         sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
@@ -568,12 +567,12 @@ class cow_vector
         storage_handle sth(this->m_sth.as_allocator());
         if(ASTERIA_EXPECT(dist && (dist == n))) {
           // The length is known.
-          ptr = sth.reallocate_prepare(this->m_sth, len, n | cap / 2);
+          ptr = sth.reallocate_prepare(this->m_sth, len, noadl::max(cap - len, n | cap / 2));
           sth.append_range_unchecked(move(first), move(last));
         }
         else {
           // The length is not known.
-          ptr = sth.reallocate_prepare(this->m_sth, len, 17 | cap / 2);
+          ptr = sth.reallocate_prepare(this->m_sth, len, noadl::max(cap - len, 17 | cap / 2));
           cap = sth.capacity();
           for(auto it = move(first);  it != last;  ++it) {
             if(ASTERIA_UNEXPECT(sth.size() >= cap)) {
@@ -605,7 +604,7 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        ptr = sth.reallocate_prepare(this->m_sth, len, 17 | cap / 2);
+        ptr = sth.reallocate_prepare(this->m_sth, len, noadl::max(cap - len, 17 | cap / 2));
         auto& ref = sth.emplace_back_unchecked(forward<paramsT>(params)...);
         sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
