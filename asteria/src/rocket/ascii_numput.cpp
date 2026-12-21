@@ -283,11 +283,11 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value)
         pair /= base;
         wptr --;
         ASTERIA_ASSERT(digit < base);
-        *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
+        *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
 
         wptr --;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
 
         // Pop the next pair from `reg`.
         pair = static_cast<uint32_t>(reg % base2);
@@ -301,12 +301,12 @@ do_write_digits_backwards(char* start, char*& wptr, uint64_t value)
       pair /= base;
       wptr --;
       ASTERIA_ASSERT(digit < base);
-      *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
+      *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
 
       if(pair != 0) {
         wptr --;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
       }
     }
 
@@ -1368,12 +1368,12 @@ do_write_mantissa(char*& wptr, uint64_t mant, char* rdxpp)
         pair %= base;
         wptr += wptr == rdxpp;
         ASTERIA_ASSERT(digit < base);
-        *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
+        *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
         wptr ++;
 
         wptr += wptr == rdxpp;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
         wptr ++;
 
         // Pop the next two digits from `reg`.
@@ -1388,13 +1388,13 @@ do_write_mantissa(char*& wptr, uint64_t mant, char* rdxpp)
       pair %= base;
       wptr += wptr == rdxpp;
       ASTERIA_ASSERT(digit < base);
-      *wptr = static_cast<char>('0' + digit + ((9 - digit) >> 29));
+      *wptr = static_cast<char>('0' + digit + ((9U - digit) >> 29));
       wptr ++;
 
       if(pair != 0) {
         wptr += wptr == rdxpp;
         ASTERIA_ASSERT(pair < base);
-        *wptr = static_cast<char>('0' + pair + ((9 - pair) >> 29));
+        *wptr = static_cast<char>('0' + pair + ((9U - pair) >> 29));
         wptr ++;
       }
     }
