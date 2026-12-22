@@ -284,9 +284,8 @@ struct storage_traits
 
     static
     void
-    do_copy_insert(false_type,      // 1. copyable?
-                   bool,            // 2. cloning?
-                   storage_type&, const storage_type&)
+    do_copy_insert(false_type /*copyable*/, bool /*cloning*/,
+                   storage_type& /*st_new*/, const storage_type& /*st_old*/)
       {
         noadl::sprintf_and_throw<domain_error>(
               "cow_hashmap: `%s` not copy-constructible",
@@ -295,8 +294,7 @@ struct storage_traits
 
     static
     void
-    do_copy_insert(true_type,      // 1. copyable?
-                   false_type,     // 2. cloning?
+    do_copy_insert(true_type /*copyable*/, false_type /*cloning*/,
                    storage_type& st_new, const storage_type& st_old)
       {
         size_t nbkts = st_old.bucket_count();
@@ -307,8 +305,7 @@ struct storage_traits
 
     static
     void
-    do_copy_insert(true_type,      // 1. copyable?
-                   true_type,      // 2. cloning?
+    do_copy_insert(true_type /*copyable*/, true_type /*cloning*/,
                    storage_type& st_new, const storage_type& st_old)
       {
         size_t nbkts = st_old.bucket_count();
@@ -333,8 +330,8 @@ struct storage_traits
           ASTERIA_ASSERT(st_old.nelem == 0);
         }
         else
-          do_copy_insert(is_copy_constructible<value_type>(),   // 1. copyable?
-                         false_type(),                          // 2. cloning?
+          do_copy_insert(is_copy_constructible<value_type>(),  // copyable
+                         false_type(),                         // cloning
                          st_new, st_old);
       }
 
@@ -345,8 +342,8 @@ struct storage_traits
         ASTERIA_ASSERT(st_new.nelem == 0);
         ASTERIA_ASSERT(st_new.nblk == st_old.nblk);
 
-        do_copy_insert(is_copy_constructible<value_type>(),   // 1. copyable?
-                       true_type(),                           // 2. cloning?
+        do_copy_insert(is_copy_constructible<value_type>(),  // copyable
+                       true_type(),                          // cloning
                        st_new, st_old);
       }
   };
