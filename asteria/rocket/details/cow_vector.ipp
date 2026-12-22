@@ -484,15 +484,15 @@ class storage_handle
     void
     reallocate_finish(storage_handle& sth, size_type nskip)
       {
+        ASTERIA_ASSERT(this != &sth);
         auto qstor = this->m_qstor;
-        auto qold = sth.m_qstor;
-        if(!qold)
-          return;
+        ASTERIA_ASSERT(qstor);
 
-        size_type old_nskip = (*qold).nskip;
-        size_type old_nelem = (*qold).nelem;
-        storage_traits<allocator_type, storage>::dispatch_transfer(
-            *qstor, *qold, old_nskip, nskip - old_nskip, nskip, old_nelem - nskip);
+        // Copy/move old elements from `sth`.
+        if(sth.m_qstor)
+          storage_traits<allocator_type, storage>::dispatch_transfer(
+                *qstor, *(sth.m_qstor), (*(sth.m_qstor)).nskip,
+                nskip - (*(sth.m_qstor)).nskip, nskip, (*(sth.m_qstor)).nelem - nskip);
       }
 
     void
