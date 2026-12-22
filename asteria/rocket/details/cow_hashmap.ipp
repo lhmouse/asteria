@@ -101,13 +101,15 @@ class basic_bucket
     const value_type*
     operator->() const noexcept
       {
-        return noadl::unfancy(this->m_qval);
+        ASTERIA_ASSERT(this->m_qval);
+        return ::std::addressof(*(this->m_qval));
       }
 
     value_type*
     operator->() noexcept
       {
-        return noadl::unfancy(this->m_qval);
+        ASTERIA_ASSERT(this->m_qval);
+        return ::std::addressof(*(this->m_qval));
       }
   };
 
@@ -202,7 +204,7 @@ struct basic_storage
         using traits_type = allocator_traits<allocator_type>;
         auto qval = traits_type::allocate(*this, size_type(1));
         try {
-          traits_type::construct(*this, noadl::unfancy(qval), forward<paramsT>(params)...);
+          traits_type::construct(*this, ::std::addressof(*qval), forward<paramsT>(params)...);
         }
         catch(...) {
           traits_type::deallocate(*this, qval, size_type(1));
@@ -216,7 +218,7 @@ struct basic_storage
       {
         using traits_type = allocator_traits<allocator_type>;
         ASTERIA_ASSERT(qval);
-        traits_type::destroy(*this, noadl::unfancy(qval)),
+        traits_type::destroy(*this, ::std::addressof(*qval)),
         traits_type::deallocate(*this, qval, size_type(1));
       }
 
@@ -431,9 +433,12 @@ class storage_handle
           return;
 
         auto qstor = noadl::exchange(this->m_qstor, qstor_new);
-        auto qhead = reinterpret_cast<storage_header*>(noadl::unfancy(qstor));
-        if(qhead && (qhead->nref.decrement() == 0))
-          (*(reinterpret_cast<void (*)(storage_pointer)>(qhead->dtor)))(qstor);
+        if(!qstor)
+          return;
+
+        if(reinterpret_cast<storage_header&>(*qstor).nref.decrement() == 0)
+          (*(reinterpret_cast<void (*)(storage_pointer)>(
+                  reinterpret_cast<const storage_header&>(*qstor).dtor)))(qstor);
       }
 
     ASTERIA_NEVER_INLINE static
@@ -442,7 +447,7 @@ class storage_handle
       {
         auto nblk = (*qstor).nblk;
         storage_allocator st_alloc(*qstor);
-        noadl::destroy(noadl::unfancy(qstor));
+        noadl::destroy(::std::addressof(*qstor));
         allocator_traits<storage_allocator>::deallocate(st_alloc, qstor, nblk);
       }
 
@@ -579,7 +584,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return reinterpret_cast<const storage_header*>(noadl::unfancy(qstor))->nelem;
+        return reinterpret_cast<const storage_header&>(*qstor).nelem;
       }
 
     template<typename ykeyT>
@@ -667,7 +672,7 @@ class storage_handle
         ASTERIA_ASSERT(qold);
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, (*qold).nblk);
-        noadl::construct(noadl::unfancy(qstor),
+        noadl::construct(::std::addressof(*qstor),
                  reinterpret_cast<void (*)(...)>(this->do_destroy_storage),
                  this->as_allocator(), this->as_hasher(), (*qold).nblk);
 
@@ -685,7 +690,7 @@ class storage_handle
         auto nblk = storage::min_nblk_for_nbkt(cap * max_load_factor_reciprocal);
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
-        noadl::construct(noadl::unfancy(qstor),
+        noadl::construct(::std::addressof(*qstor),
                  reinterpret_cast<void (*)(...)>(this->do_destroy_storage),
                  this->as_allocator(), this->as_hasher(), nblk);
 
@@ -725,7 +730,7 @@ class storage_handle
       {
         auto qstor = other.m_qstor;
         if(qstor)
-          reinterpret_cast<const storage_header*>(noadl::unfancy(qstor))->nref.increment();
+          reinterpret_cast<const storage_header&>(*qstor).nref.increment();
         this->do_reset(qstor);
       }
 

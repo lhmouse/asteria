@@ -70,13 +70,17 @@ class basic_storage
     const value_type*
     data() const noexcept
       {
-        return noadl::unfancy(this->m_ptr);
+        if(!this->m_ptr)
+          return nullptr;
+        return ::std::addressof(*(this->m_ptr));
       }
 
     value_type*
     mut_data() noexcept
       {
-        return noadl::unfancy(this->m_ptr);
+        if(!this->m_ptr)
+          return nullptr;
+        return ::std::addressof(*(this->m_ptr));
       }
 
     size_type
@@ -98,15 +102,14 @@ class basic_storage
         ASTERIA_ASSERT(goff <= eoff);
         ASTERIA_ASSERT(eoff <= this->m_cap);
 
-        // Get a plain pointer to the beginning to allocated storage.
-        auto pbuf = noadl::unfancy(this->m_ptr);
-
         // Get the number of characters that have been buffered.
         auto nused = eoff - goff;
         if(ASTERIA_EXPECT(nadd <= this->m_cap - nused)) {
           // If the buffer is large enough for the combined data, shift the string to
           // the beginning to make some room after its the end.
-          ::memmove(pbuf, pbuf + goff, nused * sizeof(value_type));
+          if(nused != 0)
+            ::memmove(::std::addressof(*(this->m_ptr)), ::std::addressof(*(this->m_ptr)) + goff,
+                      nused * sizeof(value_type));
         }
         else {
           // If the buffer is not large enough, allocate a new one.
@@ -125,15 +128,13 @@ class basic_storage
 
           cap_new |= 0x1000;
           auto ptr_new = allocator_traits<allocator_type>::allocate(*this, cap_new);
-          auto pbuf_new = noadl::unfancy(ptr_new);
 #ifdef ASTERIA_DEBUG
-          ::memset(pbuf_new, 0xA5, cap_new * sizeof(value_type));
+          ::memset(::std::addressof(*ptr_new), 0xA5, cap_new * sizeof(value_type));
 #endif
-
-          // Copy the old string into the new buffer and deallocate the old one.
-          ::memcpy(pbuf_new, pbuf + goff, nused * sizeof(value_type));
+          if(nused != 0)
+            ::memcpy(::std::addressof(*ptr_new), ::std::addressof(*(this->m_ptr)) + goff,
+                     nused * sizeof(value_type));
           allocator_traits<allocator_type>::deallocate(*this, this->m_ptr, this->m_cap);
-          pbuf = pbuf_new;
 
           // Set up the new buffer.
           this->m_ptr = move(ptr_new);

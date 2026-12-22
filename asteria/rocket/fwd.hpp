@@ -1250,15 +1250,6 @@ struct lowest_unsigned
   {
   };
 
-// Fancy pointer conversion
-template<typename pointerT>
-constexpr
-typename remove_reference<decltype(*(declval<pointerT&>()))>::type*
-unfancy(pointerT&& ptr)
-  {
-    return ptr ? ::std::addressof(*ptr) : nullptr;
-  }
-
 template<typename targetT, typename sourceT>
 constexpr
 targetT
