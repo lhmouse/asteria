@@ -391,19 +391,6 @@ class basic_cow_string
         return noadl::min(this->size() - tpos, tn);
       }
 
-    // This function is used to implement `replace()` after new characters
-    // have been appended. `tpos` and `tlen` denote the interval to replace.
-    // `old_size` is the old size before `append()`.
-    value_type*
-    do_swizzle_unchecked(size_type tpos, size_type tlen, size_type old_size)
-      {
-        auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
-        this->m_ref.m_len -= tlen;
-        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
-        return ptr + tpos;
-      }
-
   public:
     // 24.3.2.3, iterators
     const_iterator
@@ -914,7 +901,10 @@ class basic_cow_string
         size_type tlen = this->do_clamp_substr(tpos, tn);
         size_type old_size = this->size();
         this->append(s, n);
-        this->do_swizzle_unchecked(tpos, tlen, old_size);
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
+        this->m_ref.m_len -= tlen;
+        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
         return *this;
       }
 
@@ -930,7 +920,10 @@ class basic_cow_string
         size_type tlen = this->do_clamp_substr(tpos, tn);
         size_type old_size = this->size();
         this->append(n, c);
-        this->do_swizzle_unchecked(tpos, tlen, old_size);
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
+        this->m_ref.m_len -= tlen;
+        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
         return *this;
       }
 
@@ -948,7 +941,10 @@ class basic_cow_string
         size_type tlen = this->do_clamp_substr(tpos, tn);
         size_type old_size = this->size();
         this->append(move(first), move(last));
-        this->do_swizzle_unchecked(tpos, tlen, old_size);
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
+        this->m_ref.m_len -= tlen;
+        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
         return *this;
       }
 
@@ -981,8 +977,11 @@ class basic_cow_string
         size_type tlen = static_cast<size_type>(tlast - tfirst);
         size_type old_size = this->size();
         this->append(s, n);
-        auto tptr = this->do_swizzle_unchecked(tpos, tlen, old_size);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
+        this->m_ref.m_len -= tlen;
+        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
+        return iterator(ptr, tpos, this->size());
       }
 
     iterator
@@ -993,8 +992,11 @@ class basic_cow_string
         size_type tlen = static_cast<size_type>(tlast - tfirst);
         size_type old_size = this->size();
         this->append(n, c);
-        auto tptr = this->do_swizzle_unchecked(tpos, tlen, old_size);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
+        this->m_ref.m_len -= tlen;
+        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
+        return iterator(ptr, tpos, this->size());
       }
 
     template<typename inputT,
@@ -1007,8 +1009,11 @@ class basic_cow_string
         size_type tlen = static_cast<size_type>(tlast - tfirst);
         size_type old_size = this->size();
         this->append(move(first), move(last));
-        auto tptr = this->do_swizzle_unchecked(tpos, tlen, old_size);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
+        this->m_ref.m_len -= tlen;
+        noadl::rotate(ptr, tpos, old_size - tlen, this->m_ref.m_len);
+        return iterator(ptr, tpos, this->size());
       }
 
     basic_cow_string&
