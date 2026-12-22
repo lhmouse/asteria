@@ -107,14 +107,14 @@ class cow_vector
       :
         cow_vector(alloc)
       {
-        this->assign(n);
+        this->assign_n(n);
       }
 
     cow_vector(size_type n, const value_type& value, const allocator_type& alloc = allocator_type())
       :
         cow_vector(alloc)
       {
-        this->assign(n, value);
+        this->assign_n(n, value);
       }
 
     // N.B. This is a non-standard extension.
@@ -125,7 +125,7 @@ class cow_vector
       :
         cow_vector()
       {
-        this->assign(n, first, rest...);
+        this->assign_n(n, first, rest...);
       }
 
     template<typename inputT,
@@ -334,8 +334,8 @@ class cow_vector
     resize(size_type n, const paramsT&... params)
       {
         return (this->size() < n)
-                 ? this->append(n - this->size(), params...)
-                 : this->pop_back(this->size() - n);
+                 ? this->append_n(n - this->size(), params...)
+                 : this->pop_back_n(this->size() - n);
       }
 
     size_type
@@ -494,9 +494,9 @@ class cow_vector
     template<typename... paramsT,
     ASTERIA_ENABLE_IF(is_constructible<value_type, const paramsT&...>::value)>
     cow_vector&
-    append(size_type n, const paramsT&... params)
+    append_n(size_type n, const paramsT&... params)
       {
-        this->insert(this->size(), n, params...);
+        this->insert_n(this->size(), n, params...);
         return *this;
       }
 
@@ -658,7 +658,7 @@ class cow_vector
     template<typename... paramsT,
     ASTERIA_ENABLE_IF(is_constructible<value_type, const paramsT&...>::value)>
     cow_vector&
-    insert(size_type tpos, size_type n, const paramsT&... params)
+    insert_n(size_type tpos, size_type n, const paramsT&... params)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type cap = this->capacity();
@@ -935,7 +935,7 @@ class cow_vector
     template<typename... paramsT,
     ASTERIA_ENABLE_IF(is_constructible<value_type, const paramsT&...>::value)>
     iterator
-    insert(const_iterator tins, size_type n, const paramsT&... params)
+    insert_n(const_iterator tins, size_type n, const paramsT&... params)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type cap = this->capacity();
@@ -1159,7 +1159,14 @@ class cow_vector
 
     // N.B. This is a non-standard extension.
     cow_vector&
-    pop_front(size_type n = 1)
+    pop_front()
+      {
+        return this->pop_front_n(1);
+      }
+
+    // N.B. This is a non-standard extension.
+    cow_vector&
+    pop_front_n(size_type n)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough elements to pop");
         if(n == 0)
@@ -1172,7 +1179,14 @@ class cow_vector
 
     // N.B. The return type and parameter are non-standard extensions.
     cow_vector&
-    pop_back(size_type n = 1)
+    pop_back()
+      {
+        return this->pop_back_n(1);
+      }
+
+    // N.B. The return type and parameter are non-standard extensions.
+    cow_vector&
+    pop_back_n(size_type n)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough elements to pop");
         if(n == 0)
@@ -1201,10 +1215,10 @@ class cow_vector
     template<typename... paramsT,
     ASTERIA_ENABLE_IF(is_constructible<value_type, const paramsT&...>::value)>
     cow_vector&
-    assign(size_type n, const paramsT&... params)
+    assign_n(size_type n, const paramsT&... params)
       {
         this->clear();
-        this->append(n, params...);
+        this->append_n(n, params...);
         return *this;
       }
 

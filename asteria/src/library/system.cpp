@@ -381,7 +381,7 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
               "[`read()` failed: ${errno:full}]"),
               cmd, argv);
 
-        output->pop_back(out_batch - static_cast<size_t>(io_n));
+        output->pop_back_n(out_batch - static_cast<size_t>(io_n));
         if(io_n == 0)
           out_r.reset();
       }

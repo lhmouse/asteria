@@ -481,7 +481,7 @@ test_capacity()
       vec.assign(expected, expected + 3);
       check_contents(vec, expected, 3);
 
-      vec.assign(size_t(3), 5);
+      vec.assign_n(size_t(3), 5);
       static constexpr int fives[] = { 5, 5, 5 };
       check_contents(vec, fives, 3);
 
@@ -577,7 +577,7 @@ test_front_gap()
       auto cap0 = vec.capacity();
       auto allocs = alloc_total_allocs;
 
-      vec.pop_front(0);
+      vec.pop_front_n(0);
       check_contents(vec, expected, 5);
       ASTERIA_TEST_CHECK(vec.data() == p0);
       ASTERIA_TEST_CHECK(vec.capacity() == cap0);
@@ -590,7 +590,7 @@ test_front_gap()
       ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 1);
       ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
 
-      vec.pop_front(3);
+      vec.pop_front_n(3);
       static constexpr int expected3[] = { 5 };
       check_contents(vec, expected3, 1);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 4);
@@ -607,13 +607,13 @@ test_front_gap()
       auto cap0 = vec.capacity();
       auto allocs = alloc_total_allocs;
 
-      vec.pop_front(3);
+      vec.pop_front_n(3);
       ASTERIA_TEST_CHECK(vec.empty());
       ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
       ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 3);
       ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
 
-      vec.pop_front(0);
+      vec.pop_front_n(0);
       ASTERIA_TEST_CHECK(vec.empty());
       ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
       ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 3);
@@ -655,7 +655,7 @@ test_front_gap()
       auto cap0 = vec.capacity();
       auto allocs = alloc_total_allocs;
 
-      vec.pop_front(2);
+      vec.pop_front_n(2);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 2);
       ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 2);
 
@@ -690,12 +690,12 @@ test_front_gap()
       auto cap0 = vec.capacity();
       auto allocs = alloc_total_allocs;
 
-      vec.pop_front(3);
+      vec.pop_front_n(3);
       static constexpr int expected[] = { 4, 5 };
       check_contents(vec, expected, 2);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
 
-      vec.insert(0, size_t(2), 7);
+      vec.insert_n(0, size_t(2), 7);
       static constexpr int expected2[] = { 7, 7, 4, 5 };
       check_contents(vec, expected2, 4);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 1);
@@ -718,7 +718,7 @@ test_front_gap()
       auto cap0 = vec.capacity();
       auto allocs = alloc_total_allocs;
 
-      vec.pop_front(4);
+      vec.pop_front_n(4);
       static constexpr int expected[] = { 5 };
       check_contents(vec, expected, 1);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 4);
@@ -728,7 +728,7 @@ test_front_gap()
       ASTERIA_TEST_CHECK(*it == 9);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
 
-      it = vec.insert(vec.begin(), size_t(2), 8);
+      it = vec.insert_n(vec.begin(), size_t(2), 8);
       ASTERIA_TEST_CHECK(it == vec.begin());
       ASTERIA_TEST_CHECK(*it == 8);
       ASTERIA_TEST_CHECK(vec.data() == p0 + 1);
@@ -752,7 +752,7 @@ test_front_gap()
       auto cap0 = vec.capacity();
       auto allocs = alloc_total_allocs;
 
-      vec.pop_front(2);
+      vec.pop_front_n(2);
       vec.insert(0, range, range + 2);
       static constexpr int expected[] = { 6, 7, 3, 4, 5 };
       check_contents(vec, expected, 5);
@@ -760,7 +760,7 @@ test_front_gap()
       ASTERIA_TEST_CHECK(vec.capacity() == cap0);
       ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
 
-      vec.pop_front(2);
+      vec.pop_front_n(2);
       auto it = vec.insert(vec.begin(), range, range + 2);
       ASTERIA_TEST_CHECK(it == vec.begin());
       ASTERIA_TEST_CHECK(*it == 6);
@@ -773,7 +773,7 @@ test_front_gap()
       // Inserting at the beginning of a shared vector detaches the storage
       // rather than modifying the shared gap in place.
       test_vector base({ 1, 2, 3, 4, 5 }, test_alloc(8));
-      base.pop_front(2);
+      base.pop_front_n(2);
       const int* base_data = base.data();
       test_vector copy(base);
       ASTERIA_TEST_CHECK(copy.data() == base_data);
@@ -829,7 +829,7 @@ test_front_gap()
       auto cap = vec.capacity();
       auto tail = vec.capacity() - vec.size();
 
-      vec.insert(0, size_t(2), 5);
+      vec.insert_n(0, size_t(2), 5);
       ASTERIA_TEST_CHECK((vec.capacity() - vec.size()) >= tail);
       auto gap = (size_t(2) | (cap / 2)) - 2;
       ASTERIA_TEST_CHECK(gap != 0);
@@ -877,7 +877,7 @@ test_front_gap()
       // exceed the current one, even if the latter is not a whole number of
       // storage blocks owing to the gap before the first element.
       test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(12));
-      vec.pop_front(2);
+      vec.pop_front_n(2);
       static constexpr int expected[] = { 3, 4, 5 };
       check_contents(vec, expected, 3);
 
@@ -919,8 +919,8 @@ test_front_gap()
 
       // Fill the entire allocation, then pop all but the last element from the
       // front, leaving a large gap before it.
-      vec.insert(vec.end(), cap - 1, 7);
-      vec.pop_front(cap - 1);
+      vec.insert_n(vec.end(), cap - 1, 7);
+      vec.pop_front_n(cap - 1);
       static constexpr int expected[] = { 7 };
       check_contents(vec, expected, 1);
       ASTERIA_TEST_CHECK(vec.capacity() == 1);
@@ -942,11 +942,11 @@ test_modifiers()
 
     {
       test_vector vec(test_alloc(1));
-      vec.append(size_t(3));
+      vec.append_n(size_t(3));
       static constexpr int expected[] = { 0, 0, 0 };
       check_contents(vec, expected, 3);
 
-      vec.append(size_t(2), 5);
+      vec.append_n(size_t(2), 5);
       static constexpr int expected2[] = { 0, 0, 0, 5, 5 };
       check_contents(vec, expected2, 5);
 
@@ -980,7 +980,7 @@ test_modifiers()
 
       static constexpr int extra[] = { 4, 5 };
       for(int k = 0;  k != 10;  ++ k) {
-        vec.append(size_t(1), k);
+        vec.append_n(size_t(1), k);
         vec.clear();
         vec.append({ k });
         vec.clear();
@@ -1003,15 +1003,15 @@ test_modifiers()
       auto allocs = alloc_total_allocs;
       const int* p0 = copy.data();
 
-      copy.append(size_t(0));
-      copy.append(size_t(0), 9);
+      copy.append_n(size_t(0));
+      copy.append_n(size_t(0), 9);
       copy.append(blank);
       copy.append(extra, extra);
-      copy.insert(test_vector::size_type(0), size_t(0), 9);
+      copy.insert_n(test_vector::size_type(0), size_t(0), 9);
       copy.insert(test_vector::size_type(0), blank);
       copy.insert(test_vector::size_type(0), extra, extra);
-      copy.pop_front(0);
-      copy.pop_back(0);
+      copy.pop_front_n(0);
+      copy.pop_back_n(0);
       copy.erase(0, 0);
       copy.erase(copy.size(), 0);
       copy.resize(copy.size());
@@ -1039,7 +1039,7 @@ test_modifiers()
       static constexpr int expected3[] = { 7, 1, 8, 2, 9, 3, 4 };
       check_contents(vec, expected3, 7);
 
-      vec.insert(2, size_t(2), 6);
+      vec.insert_n(2, size_t(2), 6);
       static constexpr int expected4[] = { 7, 1, 6, 6, 8, 2, 9, 3, 4 };
       check_contents(vec, expected4, 9);
 
@@ -1071,7 +1071,7 @@ test_modifiers()
       check_contents(vec, expected9, 6);
       ASTERIA_TEST_CHECK(*it == 8);
 
-      it = vec.insert(vec.begin() + 1, size_t(2), 6);
+      it = vec.insert_n(vec.begin() + 1, size_t(2), 6);
       static constexpr int expected10[] = { 8, 6, 6, 1, 9, 8, 2, 3 };
       check_contents(vec, expected10, 8);
       ASTERIA_TEST_CHECK(*it == 6);
@@ -1104,7 +1104,7 @@ test_modifiers()
       vec.erase(vec.size());
       check_contents(vec, expected15, 7);
 
-      vec.pop_back(2);
+      vec.pop_back_n(2);
       static constexpr int expected16[] = { 1, 9, 8, 2, 3 };
       check_contents(vec, expected16, 5);
 
@@ -1131,8 +1131,8 @@ test_modifiers()
 
       test_vector empty;
       empty.erase(0);
-      empty.pop_front(0);
-      empty.pop_back(0);
+      empty.pop_front_n(0);
+      empty.pop_back_n(0);
       ASTERIA_TEST_CHECK(empty.empty());
 
       ASTERIA_TEST_CHECK_CATCH(vec.at(vec.size()));

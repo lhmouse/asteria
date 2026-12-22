@@ -107,14 +107,14 @@ class static_vector
       :
         static_vector(alloc)
       {
-        this->append(n);
+        this->append_n(n);
       }
 
     static_vector(size_type n, const value_type& value, const allocator_type& alloc = allocator_type())
       :
         static_vector(alloc)
       {
-        this->append(n, value);
+        this->append_n(n, value);
       }
 
     // N.B. This is a non-standard extension.
@@ -125,7 +125,7 @@ class static_vector
       :
         static_vector()
       {
-        this->append(n, first, rest...);
+        this->append_n(n, first, rest...);
       }
 
     template<typename inputT,
@@ -328,8 +328,8 @@ class static_vector
     resize(size_type n, const paramsT&... params)
       {
         return (this->size() < n)
-                 ? this->append(n - this->size(), params...)
-                 : this->pop_back(this->size() - n);
+                 ? this->append_n(n - this->size(), params...)
+                 : this->pop_back_n(this->size() - n);
       }
 
     static constexpr
@@ -435,7 +435,7 @@ class static_vector
     // N.B. This is a non-standard extension.
     template<typename... paramsT>
     static_vector&
-    append(size_type n, const paramsT&... params)
+    append_n(size_type n, const paramsT&... params)
       {
         if(n == 0)
           return *this;
@@ -520,11 +520,11 @@ class static_vector
     // N.B. This is a non-standard extension.
     template<typename... paramsT>
     static_vector&
-    insert(size_type tpos, size_type n, const paramsT&... params)
+    insert_n(size_type tpos, size_type n, const paramsT&... params)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type kpos = this->size();
-        this->append(n, params...);
+        this->append_n(n, params...);
         noadl::rotate(this->mut_data(), tpos, kpos, this->size());
         return *this;
       }
@@ -578,11 +578,11 @@ class static_vector
     // N.B. The parameter pack is a non-standard extension.
     template<typename... paramsT>
     iterator
-    insert(const_iterator tins, size_type n, const paramsT&... params)
+    insert_n(const_iterator tins, size_type n, const paramsT&... params)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type kpos = this->size();
-        this->append(n, params...);
+        this->append_n(n, params...);
         auto ptr = this->mut_data();
         noadl::rotate(ptr, tpos, kpos, this->size());
         return iterator(ptr, tpos, this->size());
@@ -642,7 +642,14 @@ class static_vector
 
     // N.B. The return type and parameter are non-standard extensions.
     static_vector&
-    pop_back(size_type n = 1)
+    pop_back()
+      {
+        return this->pop_back_n(1);
+      }
+
+    // N.B. The return type and parameter are non-standard extensions.
+    static_vector&
+    pop_back_n(size_type n)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough elements to pop");
         if(n == 0)
@@ -668,10 +675,10 @@ class static_vector
     // N.B. The return type is a non-standard extension.
     template<typename... paramsT>
     static_vector&
-    assign(size_type n, const paramsT&... params)
+    assign_n(size_type n, const paramsT&... params)
       {
         this->clear();
-        this->append(n, params...);
+        this->append_n(n, params...);
         return *this;
       }
 

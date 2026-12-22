@@ -116,7 +116,7 @@ extract(cow_vector<Expression_Unit>& units)
 
         // Construct two branch units from the TRUE and FALSE branches.
         cow_vector<Expression_Unit::branch> branches;
-        branches.append(2);
+        branches.append_n(2);
         branches.mut(0).type = Expression_Unit::branch_type::branch_type_true;
         branches.mut(0).units = move(altr.branch_true);
         branches.mut(1).type = Expression_Unit::branch_type::branch_type_false;
@@ -133,7 +133,7 @@ extract(cow_vector<Expression_Unit>& units)
 
         // Construct a branch unit from the TRUE branch.
         cow_vector<Expression_Unit::branch> branches;
-        branches.append(1);
+        branches.append_n(1);
         branches.mut(0).type = Expression_Unit::branch_type::branch_type_true;
         branches.mut(0).units = move(altr.branch_true);
 
@@ -148,7 +148,7 @@ extract(cow_vector<Expression_Unit>& units)
 
         // Construct a branch unit from the FALSE branch.
         cow_vector<Expression_Unit::branch> branches;
-        branches.append(1);
+        branches.append_n(1);
         branches.mut(0).type = Expression_Unit::branch_type::branch_type_false;
         branches.mut(0).units = move(altr.branch_false);
 
@@ -163,7 +163,7 @@ extract(cow_vector<Expression_Unit>& units)
 
         // Construct a branch unit from the NULL branch.
         cow_vector<Expression_Unit::branch> branches;
-        branches.append(1);
+        branches.append_n(1);
         branches.mut(0).type = Expression_Unit::branch_type::branch_type_null;
         branches.mut(0).units = move(altr.branch_null);
 

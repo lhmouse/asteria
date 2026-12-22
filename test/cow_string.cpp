@@ -642,7 +642,7 @@ test_modifiers()
       str.erase(str.size());
       check_contents(str, "adef");
 
-      str.pop_back(2);
+      str.pop_back_n(2);
       check_contents(str, "ad");
       str.pop_back();
       check_contents(str, "a");
@@ -650,7 +650,7 @@ test_modifiers()
       // Empty operations.
       test_string empty;
       empty.erase(0);
-      empty.pop_back(0);
+      empty.pop_back_n(0);
       empty.append("");
       empty.append("", 0);
       empty.append(size_t(0), 'x');
@@ -718,7 +718,7 @@ test_modifiers()
       copy.replace(0, 0, size_t(0), 'x');
       copy.erase(0, 0);
       copy.erase(copy.size(), 0);
-      copy.pop_back(0);
+      copy.pop_back_n(0);
       copy.resize(copy.size());
       ASTERIA_TEST_CHECK(copy.use_count() == 2);
       ASTERIA_TEST_CHECK(copy.c_str() == p0);

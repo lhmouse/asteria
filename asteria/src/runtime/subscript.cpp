@@ -221,9 +221,9 @@ apply_open(Value& parent) const
         auto w = wrap_array_index(arr.ssize(), altr.index);
 
         if(w.nprepend)
-          arr.insert(arr.begin(), clamp_cast<size_t>(w.nprepend, 0U, SIZE_MAX));
+          arr.insert_n(arr.begin(), clamp_cast<size_t>(w.nprepend, 0U, SIZE_MAX));
         else if(w.nappend)
-          arr.append(clamp_cast<size_t>(w.nappend, 0U, SIZE_MAX));
+          arr.append_n(clamp_cast<size_t>(w.nappend, 0U, SIZE_MAX));
 
         return *(arr.mut_data() + w.rindex);
       }

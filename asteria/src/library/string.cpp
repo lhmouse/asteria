@@ -451,7 +451,7 @@ class PCRE2_Matcher
         const size_t* ovec = ::pcre2_get_ovector_pointer(this->m_match);
         size_t npairs = ::pcre2_get_ovector_count(this->m_match);
         V_array matches;
-        matches.append(npairs);
+        matches.append_n(npairs);
         for(size_t k = 0;  k != npairs;  ++k) {
           const size_t* opair = ovec + k * 2;
           if(ASTERIA_UNEXPECT(opair[0] == PCRE2_UNSET))
