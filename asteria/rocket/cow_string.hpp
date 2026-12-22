@@ -248,7 +248,7 @@ class basic_cow_string
       :
         basic_cow_string(alloc)
       {
-        this->append(init.begin(), init.size());
+        this->append(init.begin(), init.end());
       }
 
     basic_cow_string(const basic_cow_string& other, size_type pos, size_type n = npos,

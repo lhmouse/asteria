@@ -463,9 +463,8 @@ class static_vector
           return *this;
 
         // The storage can't be reallocated, so we may append all elements in place.
-        size_type n = noadl::estimate_distance(first, last);
-        this->m_sth.check_size_add(this->size(), n);
-        this->m_sth.append_range_unchecked(move(first), move(last));
+        for(auto it = move(first);  it != last;  ++it)
+          this->emplace_back(*it);
         return *this;
       }
 
