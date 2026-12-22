@@ -143,15 +143,16 @@ struct storage_traits
     using storage_type     = storageT;
     using value_type       = typename allocator_type::value_type;
 
-    [[noreturn]] static
+    static
     void
     do_transfer(false_type /*movable*/, bool /*trivial*/, bool /*copyable*/,
                 storage_type& /*st_new*/, storage_type& /*st_old*/, size_t /*prepend_from*/,
-                size_t /*prepend_count*/, size_t /*append_from*/, size_t /*append_count*/)
+                size_t prepend_count, size_t /*append_from*/, size_t append_count)
       {
-        noadl::sprintf_and_throw<domain_error>(
-              "cow_vector: `%s` is not move-constructible",
-              typeid(value_type).name());
+        if((prepend_count != 0) || (append_count != 0))
+          noadl::sprintf_and_throw<domain_error>(
+                "cow_vector: `%s` is not move-constructible",
+                typeid(value_type).name());
       }
 
     static
@@ -218,20 +219,22 @@ struct storage_traits
         if(st_old.nref.unique()) {
           for(size_t k = prepend_from + prepend_count - 1;  k != prepend_from - 1;  --k) {
             allocator_traits<allocator_type>::construct(st_new,
-                  st_new.data + st_new.bpos - 1, ::std::move_if_noexcept(st_old.data[k]));
+                  st_new.data + st_new.bpos - 1, ::std::move(st_old.data[k]));
             st_new.bpos --;
           }
 
           for(size_t k = append_from;  k != append_from + append_count; ++k) {
             allocator_traits<allocator_type>::construct(st_new,
-                  st_new.data + st_new.epos, ::std::move_if_noexcept(st_old.data[k]));
+                  st_new.data + st_new.epos, ::std::move(st_old.data[k]));
             st_new.epos ++;
           }
         }
-        else
-          noadl::sprintf_and_throw<domain_error>(
-                "cow_vector: `%s` is not copy-constructible",
-                typeid(value_type).name());
+        else {
+          if((prepend_count != 0) || (append_count != 0))
+            noadl::sprintf_and_throw<domain_error>(
+                  "cow_vector: `%s` is not copy-constructible",
+                  typeid(value_type).name());
+        }
       }
 
     static

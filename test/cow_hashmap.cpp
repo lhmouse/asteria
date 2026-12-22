@@ -130,6 +130,41 @@ struct tracked_value
 using tracked_map = cow_hashmap<int, tracked_value, test_hash, equal,
                                 test_allocator<pair<const int, tracked_value>>>;
 
+// A mapped type that is movable but not copyable.
+struct move_only_mapped
+  {
+    int value = 0;
+
+    move_only_mapped() = default;
+
+    explicit move_only_mapped(int v)
+      :
+        value(v)
+      {
+      }
+
+    move_only_mapped(const move_only_mapped&) = delete;
+    move_only_mapped& operator=(const move_only_mapped&) = delete;
+
+    move_only_mapped(move_only_mapped&& other) noexcept
+      :
+        value(other.value)
+      {
+        other.value = -1;
+      }
+
+    move_only_mapped&
+    operator=(move_only_mapped&& other) noexcept
+      {
+        this->value = other.value;
+        other.value = -1;
+        return *this;
+      }
+  };
+
+using move_only_map = cow_hashmap<int, move_only_mapped, test_hash, equal,
+                                 test_allocator<pair<const int, move_only_mapped>>>;
+
 static void
 check_no_leaks()
   {
@@ -911,6 +946,66 @@ test_exception_safety()
     check_no_leaks();
   }
 
+static void
+test_non_copyable()
+  {
+    alloc_state::reset();
+
+    {
+      move_only_map map;
+      map.try_emplace(1, 42);
+      ASTERIA_TEST_CHECK(map.size() == 1);
+      ASTERIA_TEST_CHECK(map.at(1).value == 42);
+
+      // Empty the map while keeping its storage.
+      ASTERIA_TEST_CHECK(map.erase(1));
+      ASTERIA_TEST_CHECK(map.empty());
+      ASTERIA_TEST_CHECK(map.unique());
+      auto nblk = map.bucket_count();
+      ASTERIA_TEST_CHECK(nblk != 0);
+
+      // Cloning a shared empty storage shall not throw.
+      move_only_map copy(map);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+      copy.mut_begin();
+      ASTERIA_TEST_CHECK(copy.unique());
+      ASTERIA_TEST_CHECK(copy.empty());
+      ASTERIA_TEST_CHECK(copy.bucket_count() == nblk);
+      ASTERIA_TEST_CHECK(map.unique());
+
+      // Transferring a shared empty storage shall not throw, either.
+      move_only_map copy2(map);
+      ASTERIA_TEST_CHECK(copy2.use_count() == 2);
+      copy2.try_emplace(2, 43);
+      ASTERIA_TEST_CHECK(copy2.unique());
+      ASTERIA_TEST_CHECK(copy2.size() == 1);
+      ASTERIA_TEST_CHECK(copy2.at(2).value == 43);
+      ASTERIA_TEST_CHECK(map.unique());
+      ASTERIA_TEST_CHECK(map.empty());
+
+      // Reallocating a shared empty storage shall not throw, either.
+      move_only_map copy3(map);
+      ASTERIA_TEST_CHECK(copy3.use_count() == 2);
+      auto cap = copy3.capacity();
+      copy3.reserve(cap + 1);
+      ASTERIA_TEST_CHECK(copy3.unique());
+      ASTERIA_TEST_CHECK(copy3.empty());
+      ASTERIA_TEST_CHECK(copy3.capacity() >= cap + 1);
+      ASTERIA_TEST_CHECK(map.unique());
+
+      // Copying is still rejected if there are elements to copy.
+      map.try_emplace(3, 5);
+      move_only_map copy4(map);
+      ASTERIA_TEST_CHECK(copy4.use_count() == 2);
+      ASTERIA_TEST_CHECK_CATCH(copy4.mut_begin());
+      ASTERIA_TEST_CHECK(copy4.use_count() == 2);
+      ASTERIA_TEST_CHECK(map.size() == 1);
+      ASTERIA_TEST_CHECK(map.at(3).value == 5);
+    }
+
+    check_no_leaks();
+  }
+
 }  // namespace
 
 int
@@ -922,4 +1017,5 @@ main()
     test_input_iterator_insert();
     test_input_iterator_self_insert();
     test_exception_safety();
+    test_non_copyable();
   }

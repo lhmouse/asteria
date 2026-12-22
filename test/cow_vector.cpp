@@ -106,6 +106,68 @@ struct test_value
       }
   };
 
+// A value type that is movable but not copyable.
+struct move_only_value
+  {
+    int value = 0;
+
+    move_only_value() = default;
+
+    explicit move_only_value(int v)
+      :
+        value(v)
+      {
+      }
+
+    move_only_value(const move_only_value&) = delete;
+    move_only_value& operator=(const move_only_value&) = delete;
+
+    move_only_value(move_only_value&& other) noexcept
+      :
+        value(other.value)
+      {
+        other.value = -1;
+      }
+
+    move_only_value&
+    operator=(move_only_value&& other) noexcept
+      {
+        this->value = other.value;
+        other.value = -1;
+        return *this;
+      }
+  };
+
+// A value type that is copyable but not movable.
+struct non_movable_value
+  {
+    int value = 0;
+
+    non_movable_value() = default;
+
+    explicit non_movable_value(int v)
+      :
+        value(v)
+      {
+      }
+
+    non_movable_value(const non_movable_value& other)
+      :
+        value(other.value)
+      {
+      }
+
+    non_movable_value&
+    operator=(const non_movable_value& other)
+      {
+        this->value = other.value;
+        return *this;
+      }
+
+    non_movable_value(non_movable_value&&) = delete;
+    non_movable_value& operator=(non_movable_value&&) = delete;
+  };
+
 static void
 check_no_leaks()
   {
@@ -1357,6 +1419,92 @@ test_exception_safety()
     check_no_leaks();
   }
 
+static void
+test_non_copyable()
+  {
+    alloc_state::reset();
+
+    {
+      // Reallocating a shared vector of non-copyable elements shall not throw
+      // if there is no element to copy.
+      using value_vector = cow_vector<move_only_value, test_allocator<move_only_value>>;
+      value_vector vec;
+      vec.emplace_back(42);
+      ASTERIA_TEST_CHECK(vec.size() == 1);
+      ASTERIA_TEST_CHECK(vec.at(0).value == 42);
+
+      // Empty the vector while keeping its storage.
+      vec.pop_back();
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.unique());
+      auto cap = vec.capacity();
+      ASTERIA_TEST_CHECK(cap != 0);
+
+      // Detaching a shared empty storage shall not throw.
+      value_vector copy(vec);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+      copy.mut_data();
+      ASTERIA_TEST_CHECK(copy.unique());
+      ASTERIA_TEST_CHECK(copy.empty());
+      ASTERIA_TEST_CHECK(copy.capacity() == cap);
+      ASTERIA_TEST_CHECK(vec.unique());
+
+      // Reallocating a shared empty storage shall not throw, either.
+      value_vector copy2(vec);
+      ASTERIA_TEST_CHECK(copy2.use_count() == 2);
+      copy2.reserve(cap + 1);
+      ASTERIA_TEST_CHECK(copy2.unique());
+      ASTERIA_TEST_CHECK(copy2.empty());
+      ASTERIA_TEST_CHECK(copy2.capacity() >= cap + 1);
+      ASTERIA_TEST_CHECK(vec.unique());
+
+      // Copying is still rejected if there are elements to copy.
+      value_vector vec2;
+      vec2.emplace_back(1);
+      ASTERIA_TEST_CHECK(vec2.size() == 1);
+      value_vector shared(vec2);
+      ASTERIA_TEST_CHECK(shared.use_count() == 2);
+      ASTERIA_TEST_CHECK_CATCH(shared.reserve(shared.capacity() + 1));
+      ASTERIA_TEST_CHECK(shared.use_count() == 2);
+      ASTERIA_TEST_CHECK(shared.size() == 1);
+      ASTERIA_TEST_CHECK(shared.at(0).value == 1);
+      ASTERIA_TEST_CHECK(vec2.size() == 1);
+      ASTERIA_TEST_CHECK(vec2.at(0).value == 1);
+    }
+
+    {
+      // Reallocating an empty vector of non-movable elements shall not throw
+      // either.
+      using fixed_vector = cow_vector<non_movable_value,
+                           test_allocator<non_movable_value>>;
+      non_movable_value sample(7);
+      fixed_vector vec;
+      vec.emplace_back(sample);
+      ASTERIA_TEST_CHECK(vec.size() == 1);
+      ASTERIA_TEST_CHECK(vec.at(0).value == 7);
+
+      // Empty the vector while keeping its storage.
+      vec.clear();
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.unique());
+      auto cap = vec.capacity();
+      ASTERIA_TEST_CHECK(cap != 0);
+
+      vec.reserve(cap + 1);
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.capacity() >= cap + 1);
+
+      // Moving is still rejected if there are elements to move.
+      vec.emplace_back(sample);
+      ASTERIA_TEST_CHECK(vec.size() == 1);
+      ASTERIA_TEST_CHECK_CATCH(vec.reserve(vec.capacity() + 1));
+      ASTERIA_TEST_CHECK(vec.size() == 1);
+      ASTERIA_TEST_CHECK(vec.at(0).value == 7);
+    }
+
+    check_no_leaks();
+  }
+
 }  // namespace
 
 int
@@ -1370,4 +1518,5 @@ main()
     test_input_iterator_insert();
     test_input_iterator_self_insert();
     test_exception_safety();
+    test_non_copyable();
   }
