@@ -162,12 +162,15 @@ struct storage_traits
       {
         if(prepend_count != 0) {
           ::std::memcpy(st_new.data + st_new.bpos - prepend_count,
-                        st_old.data + prepend_from, sizeof(value_type) * prepend_count);
+                        st_old.data + prepend_from,
+                        prepend_count * sizeof(value_type));
           st_new.bpos -= prepend_count;
         }
+
         if(append_count != 0) {
-          ::std::memcpy(st_new.data + st_new.epos, st_old.data + append_from,
-                        sizeof(value_type) * append_count);
+          ::std::memcpy(st_new.data + st_new.epos,
+                        st_old.data + append_from,
+                        append_count * sizeof(value_type));
           st_new.epos += append_count;
         }
       }
@@ -179,33 +182,29 @@ struct storage_traits
                 size_t prepend_count, size_t append_from, size_t append_count)
       {
         if(st_old.nref.unique()) {
-          size_t pos = st_new.bpos;
-          for(size_t k = prepend_count;  k != 0;  ) {
-            --k;
-            --pos;
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
-                         ::std::move_if_noexcept(st_old.data[prepend_from + k]));
-            st_new.bpos = pos;
+          for(size_t k = prepend_from + prepend_count - 1;  k != prepend_from - 1;  --k) {
+            allocator_traits<allocator_type>::construct(st_new,
+                  st_new.data + st_new.bpos - 1, ::std::move_if_noexcept(st_old.data[k]));
+            st_new.bpos --;
           }
-          for(size_t k = 0;  k != append_count;  ++k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.epos,
-                         ::std::move_if_noexcept(st_old.data[append_from + k]));
-            st_new.epos += 1;
+
+          for(size_t k = append_from;  k != append_from + append_count; ++k) {
+            allocator_traits<allocator_type>::construct(st_new,
+                  st_new.data + st_new.epos, ::std::move_if_noexcept(st_old.data[k]));
+            st_new.epos ++;
           }
         }
         else {
-          size_t pos = st_new.bpos;
-          for(size_t k = prepend_count;  k != 0;  ) {
-            --k;
-            --pos;
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
-                         st_old.data[prepend_from + k]);
-            st_new.bpos = pos;
+          for(size_t k = prepend_from + prepend_count - 1;  k != prepend_from - 1;  --k) {
+            allocator_traits<allocator_type>::construct(st_new,
+                  st_new.data + st_new.bpos - 1, st_old.data[k]);
+            st_new.bpos --;
           }
-          for(size_t k = 0;  k != append_count;  ++k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.epos,
-                         st_old.data[append_from + k]);
-            st_new.epos += 1;
+
+          for(size_t k = append_from;  k != append_from + append_count; ++k) {
+            allocator_traits<allocator_type>::construct(st_new,
+                  st_new.data + st_new.epos, st_old.data[k]);
+            st_new.epos ++;
           }
         }
       }
@@ -217,18 +216,16 @@ struct storage_traits
                 size_t append_from, size_t append_count)
       {
         if(st_old.nref.unique()) {
-          size_t pos = st_new.bpos;
-          for(size_t k = prepend_count;  k != 0;  ) {
-            --k;
-            --pos;
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
-                         ::std::move_if_noexcept(st_old.data[prepend_from + k]));
-            st_new.bpos = pos;
+          for(size_t k = prepend_from + prepend_count - 1;  k != prepend_from - 1;  --k) {
+            allocator_traits<allocator_type>::construct(st_new,
+                  st_new.data + st_new.bpos - 1, ::std::move_if_noexcept(st_old.data[k]));
+            st_new.bpos --;
           }
-          for(size_t k = 0;  k != append_count;  ++k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.epos,
-                         ::std::move_if_noexcept(st_old.data[append_from + k]));
-            st_new.epos += 1;
+
+          for(size_t k = append_from;  k != append_from + append_count; ++k) {
+            allocator_traits<allocator_type>::construct(st_new,
+                  st_new.data + st_new.epos, ::std::move_if_noexcept(st_old.data[k]));
+            st_new.epos ++;
           }
         }
         else
