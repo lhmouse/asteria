@@ -762,8 +762,7 @@ class basic_cow_string
         size_type cap = this->capacity();
         size_type len = this->size();
 
-        if(ASTERIA_EXPECT(dist && (dist == n) && ptr && (ptr == this->m_ref.m_ptr)
-                          && (n <= cap - len))) {
+        if((dist != 0) && (dist == n) && ptr && (ptr == this->m_ref.m_ptr) && (n <= cap - len)) {
           for(auto it = move(first);  it != last;  ++it)
             ptr[len++] = *it;
           this->do_set_data_and_size(ptr, len);
@@ -772,7 +771,7 @@ class basic_cow_string
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        if(ASTERIA_EXPECT(dist && (dist == n))) {
+        if(ASTERIA_EXPECT((dist != 0) && (dist == n))) {
           // The length is known.
           ptr = sth.reallocate_more(this->m_ref.m_ptr, len, n | cap / 2);
           for(auto it = move(first);  it != last;  ++it)
