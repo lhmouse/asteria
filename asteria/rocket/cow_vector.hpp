@@ -717,8 +717,14 @@ class cow_vector
         if(init.size() == 0)
           return *this;
 
+        size_type n = static_cast<size_type>(init.size());
+        if(n != static_cast<size_type>(init.size()))
+          noadl::sprintf_and_throw<length_error>(
+                "cow_vector: max size exceeded (`%lld` > `%lld`)",
+                static_cast<long long>(init.size()), static_cast<long long>(this->max_size()));
+
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (init.size() <= this->m_sth.capacity_front())) {
+          if(this->unique() && (n <= this->m_sth.capacity_front())) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create elements directly in there.
             this->m_sth.prepend_range_unchecked(init.begin(), init.end());
@@ -728,7 +734,7 @@ class cow_vector
           // Reallocate the storage with a larger gap before the first element,
           // keeping the free space after the last element unchanged.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(init.size() | cap / 2, cap);
+          sth.reallocate_reserve(n | cap / 2, cap);
           sth.prepend_range_unchecked(init.begin(), init.end());
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
@@ -739,7 +745,7 @@ class cow_vector
         auto ptr = this->m_sth.mut_data_opt();
         size_type kpos = this->size();
 
-        if(ASTERIA_EXPECT(ptr && (init.size() <= cap - kpos))) {
+        if(ASTERIA_EXPECT(ptr && (n <= cap - kpos))) {
           this->m_sth.append_range_unchecked(init.begin(), init.end());
           noadl::rotate(ptr, tpos, kpos, this->size());
           return *this;
@@ -747,7 +753,7 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, init.size() | cap / 2);
+        sth.reallocate_reserve(kpos, n | cap / 2);
         sth.append_range_unchecked(init.begin(), init.end());
         sth.reallocate_finish(this->m_sth, kpos);
         this->m_sth.exchange_with(sth);
@@ -993,8 +999,14 @@ class cow_vector
         if(init.size() == 0)
           return iterator(this->mut_data(), tpos, this->size());
 
+        size_type n = static_cast<size_type>(init.size());
+        if(n != static_cast<size_type>(init.size()))
+          noadl::sprintf_and_throw<length_error>(
+                "cow_vector: max size exceeded (`%lld` > `%lld`)",
+                static_cast<long long>(init.size()), static_cast<long long>(this->max_size()));
+
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (init.size() <= this->m_sth.capacity_front())) {
+          if(this->unique() && (n <= this->m_sth.capacity_front())) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create elements directly in there.
             this->m_sth.prepend_range_unchecked(init.begin(), init.end());
@@ -1004,7 +1016,7 @@ class cow_vector
           // Reallocate the storage with a larger gap before the first element,
           // keeping the free space after the last element unchanged.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(init.size() | cap / 2, cap);
+          sth.reallocate_reserve(n | cap / 2, cap);
           sth.prepend_range_unchecked(init.begin(), init.end());
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
@@ -1015,7 +1027,7 @@ class cow_vector
         auto ptr = this->m_sth.mut_data_opt();
         size_type kpos = this->size();
 
-        if(ASTERIA_EXPECT(ptr && (init.size() <= cap - kpos))) {
+        if(ASTERIA_EXPECT(ptr && (n <= cap - kpos))) {
           this->m_sth.append_range_unchecked(init.begin(), init.end());
           noadl::rotate(ptr, tpos, kpos, this->size());
           return iterator(ptr, tpos, this->size());
@@ -1023,7 +1035,7 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, init.size() | cap / 2);
+        sth.reallocate_reserve(kpos, n | cap / 2);
         sth.append_range_unchecked(init.begin(), init.end());
         sth.reallocate_finish(this->m_sth, kpos);
         this->m_sth.exchange_with(sth);
