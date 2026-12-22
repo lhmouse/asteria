@@ -471,6 +471,28 @@ test_capacity()
       ASTERIA_TEST_CHECK(base.unique());
       static constexpr int expected3[] = { 1, 2 };
       check_contents(base, expected3, 2);
+
+      // The minimum capacity is rounded up to whole storage blocks. If the
+      // rounded capacity equals the current capacity, `shrink_to_fit()` shall
+      // not reallocate even if `size() < capacity()`.
+      test_vector granular(size_t(2), test_alloc(3));
+      ASTERIA_TEST_CHECK(granular.size() == 2);
+      ASTERIA_TEST_CHECK(granular.capacity() > granular.size());
+      auto granular_cap = granular.capacity();
+      const int* granular_data = granular.data();
+      auto granular_allocs = alloc_total_allocs;
+      granular.shrink_to_fit();
+      ASTERIA_TEST_CHECK(granular.capacity() == granular_cap);
+      ASTERIA_TEST_CHECK(granular.data() == granular_data);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == granular_allocs);
+      static constexpr int granular_expected[] = { 0, 0 };
+      check_contents(granular, granular_expected, 2);
+
+      granular.reserve(0);
+      ASTERIA_TEST_CHECK(granular.capacity() == granular_cap);
+      ASTERIA_TEST_CHECK(granular.data() == granular_data);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == granular_allocs);
+      check_contents(granular, granular_expected, 2);
     }
 
     check_no_leaks();
