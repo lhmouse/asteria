@@ -149,12 +149,11 @@ struct basic_storage
       {
         // Destroy all buckets.
         size_t nbkts = this->bucket_count();
-        for(size_t k = 0;  k != nbkts;  ++k)
+        for(size_t k = 0;  k != nbkts;  ++k) {
           if(auto qval = this->bkts[k].exchange(nullptr))
             this->free_value(qval);
-
-        for(size_t k = 0;  k != nbkts;  ++k)
           noadl::destroy(this->bkts + k);
+        }
 
 #ifdef ASTERIA_DEBUG
         this->nelem = static_cast<size_type>(0xBAD1BEEF);
