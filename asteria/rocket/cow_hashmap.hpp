@@ -276,7 +276,9 @@ class cow_hashmap
         // Reallocate the storage. The length is left intact.
         // Note that this function shall preserve indices of buckets of cloned elements
         // in the new table.
-        bkts = this->m_sth.reallocate_clone(this->m_sth);
+        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
+        bkts = sth.reallocate_clone_finish(this->m_sth);
+        this->m_sth.exchange_with(sth);
         return bkts;
       }
 

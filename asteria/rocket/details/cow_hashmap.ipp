@@ -660,33 +660,20 @@ class storage_handle
 
     ASTERIA_NEVER_INLINE
     bucket_type*
-    reallocate_clone(storage_handle& sth)
+    reallocate_clone_finish(storage_handle& sth)
       {
-        // Get the number of existent elements.
-        // Note that `sth` shall not be empty prior to this call.
+        // Allocate an array of `storage` of the same capacity as `sth`.
+        ASTERIA_ASSERT(this != &sth);
         ASTERIA_ASSERT(sth.m_qstor);
-        auto len = sth.size();
-
-        // Allocate an array of `storage` large enough for a header + `cap` instances of `bucket_type`.
-        auto nblk = sth.m_qstor->nblk;
         storage_allocator st_alloc(this->as_allocator());
-        auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
+        auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, sth.m_qstor->nblk);
         noadl::construct(noadl::unfancy(qstor),
                  reinterpret_cast<void (*)(...)>(this->do_destroy_storage),
-                 this->as_allocator(), this->as_hasher(), nblk);
+                 this->as_allocator(), this->as_hasher(), sth.m_qstor->nblk);
 
-        // Copy/move old elements from `sth`.
-        try {
-          if(len != 0)
-            storage_traits<allocator_type, storage>::dispatch_clone(*qstor, *(sth.m_qstor));
-        }
-        catch(...) {
-          this->do_destroy_storage(qstor);
-          throw;
-        }
-
-        // Set up the new storage.
+        // Set up the new storage and copy elements into the new storage.
         this->do_reset(qstor);
+        storage_traits<allocator_type, storage>::dispatch_clone(*qstor, *(sth.m_qstor));
         return qstor->bkts;
       }
 
