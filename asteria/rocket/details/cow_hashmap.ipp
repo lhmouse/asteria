@@ -188,7 +188,8 @@ struct basic_storage
     bool
     compatible(const basic_storage& other) const noexcept
       {
-        return static_cast<const allocator_type&>(*this) == static_cast<const allocator_type&>(other);
+        return static_cast<const allocator_type&>(*this)
+               == static_cast<const allocator_type&>(other);
       }
 
     size_t
@@ -683,7 +684,8 @@ class storage_handle
     bucket_type*
     reallocate_reserve(size_type cap)
       {
-        // Allocate an array of `storage` large enough for a header + `cap` instances of `bucket_type`.
+        // Allocate an array of `storage` large enough for a header + `cap`
+        // instances of `bucket_type`.
         auto nblk = storage::min_nblk_for_nbkt(cap * max_load_factor_reciprocal);
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);

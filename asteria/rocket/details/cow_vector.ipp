@@ -90,7 +90,7 @@ struct basic_storage
     emplace_back_unchecked(paramsT&&... params)
       {
         ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
-        ASTERIA_ASSERT_MSG(this->nelem < this->max_nelem_for_nblk(this->nblk), "no space for new elements");
+        ASTERIA_ASSERT_MSG(this->nelem < max_nelem_for_nblk(this->nblk), "no space for new elements");
 
         size_t off = this->nelem;
         allocator_traits<allocator_type>::construct(*this, this->data + off, forward<paramsT>(params)...);
