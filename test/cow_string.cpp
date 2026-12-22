@@ -703,6 +703,46 @@ test_modifiers()
       check_contents(other, "uv");
     }
 
+    {
+      // No-op operations shall not detach shared storage.
+      test_string base("abc");
+      base.append("!");
+      test_string copy(base);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+
+      auto allocs = alloc_total_allocs;
+      const char* p0 = copy.c_str();
+      copy.insert(0, "", size_t(0));
+      copy.insert(0, size_t(0), 'x');
+      copy.replace(0, 0, "", size_t(0));
+      copy.replace(0, 0, size_t(0), 'x');
+      copy.erase(0, 0);
+      copy.erase(copy.size(), 0);
+      copy.pop_back(0);
+      copy.resize(copy.size());
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+      ASTERIA_TEST_CHECK(copy.c_str() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+      check_contents(copy, "abc!");
+      check_contents(base, "abc!");
+
+      // Assigning nothing shall not detach shared storage either.
+      test_string empty_str("abcd");
+      empty_str.erase(0);
+      ASTERIA_TEST_CHECK(empty_str.empty());
+      ASTERIA_TEST_CHECK(empty_str.unique());
+      test_string empty_copy(empty_str);
+      ASTERIA_TEST_CHECK(empty_copy.use_count() == 2);
+
+      allocs = alloc_total_allocs;
+      p0 = empty_copy.c_str();
+      empty_copy.assign("", size_t(0));
+      ASTERIA_TEST_CHECK(empty_copy.use_count() == 2);
+      ASTERIA_TEST_CHECK(empty_copy.c_str() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+      check_contents(empty_copy, "");
+    }
+
     check_no_leaks();
   }
 

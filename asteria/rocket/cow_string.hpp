@@ -898,6 +898,9 @@ class basic_cow_string
     replace(size_type tpos, size_type tn, const value_type* s, size_type n)
       {
         size_type tlen = this->do_clamp_substr(tpos, tn);
+        if((tlen == 0) && (n == 0))
+          return *this;
+
         size_type old_size = this->size();
         this->append(s, n);
         auto ptr = this->mut_data();
@@ -917,6 +920,9 @@ class basic_cow_string
     replace(size_type tpos, size_type tn, size_type n, value_type c)
       {
         size_type tlen = this->do_clamp_substr(tpos, tn);
+        if((tlen == 0) && (n == 0))
+          return *this;
+
         size_type old_size = this->size();
         this->append(n, c);
         auto ptr = this->mut_data();
@@ -938,6 +944,9 @@ class basic_cow_string
     replace(size_type tpos, size_type tn, inputT first, inputT last)
       {
         size_type tlen = this->do_clamp_substr(tpos, tn);
+        if((tlen == 0) && (first == last))
+          return *this;
+
         size_type old_size = this->size();
         this->append(move(first), move(last));
         auto ptr = this->mut_data();
@@ -1104,9 +1113,7 @@ class basic_cow_string
     pop_back(size_type n = 1)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough characters to pop");
-
-        // If the string is empty, `n` must be zero, so there is nothing to do.
-        if(this->empty())
+        if(n == 0)
           return *this;
 
         // If the storage is unique and this string begins at the beginning of
@@ -1163,28 +1170,28 @@ class basic_cow_string
     basic_cow_string&
     assign(const basic_cow_string& other, size_type pos = 0, size_type n = npos)
       {
-        this->replace(this->begin(), this->end(), other, pos, n);
+        this->replace(size_type(0), npos, other, pos, n);
         return *this;
       }
 
     basic_cow_string&
     assign(const value_type* s)
       {
-        this->replace(this->begin(), this->end(), s);
+        this->replace(size_type(0), npos, s);
         return *this;
       }
 
     basic_cow_string&
     assign(const value_type* s, size_type n)
       {
-        this->replace(this->begin(), this->end(), s, n);
+        this->replace(size_type(0), npos, s, n);
         return *this;
       }
 
     basic_cow_string&
     assign(size_type n, value_type c)
       {
-        this->replace(this->begin(), this->end(), n, c);
+        this->replace(size_type(0), npos, n, c);
         return *this;
       }
 
@@ -1193,7 +1200,7 @@ class basic_cow_string
     basic_cow_string&
     assign(inputT first, inputT last)
       {
-        this->replace(this->begin(), this->end(), move(first), move(last));
+        this->replace(size_type(0), npos, move(first), move(last));
         return *this;
       }
 
