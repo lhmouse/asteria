@@ -692,13 +692,8 @@ class storage_handle
 
     ASTERIA_NEVER_INLINE
     bucket_type*
-    reallocate_reserve(storage_handle& sth, bool finish, size_type add)
+    reallocate_reserve(size_type cap)
       {
-        // Calculate the combined length of hashmap (sth.size() + add).
-        // The first part is copied/moved from `sth`. The second part is left uninitialized.
-        auto len = sth.size();
-        size_type cap = this->check_size_add(len, add);
-
         // Allocate an array of `storage` large enough for a header + `cap` instances of `bucket_type`.
         auto nblk = storage::min_nblk_for_nbkt(cap * max_load_factor_reciprocal);
         storage_allocator st_alloc(this->as_allocator());
@@ -706,17 +701,6 @@ class storage_handle
         noadl::construct(noadl::unfancy(qstor),
                  reinterpret_cast<void (*)(...)>(this->do_destroy_storage),
                  this->as_allocator(), this->as_hasher(), nblk);
-
-        // Copy/move old elements from `sth`.
-        try {
-          if(finish && len)
-            ASTERIA_ASSERT(sth.m_qstor),
-              storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor));
-        }
-        catch(...) {
-          this->do_destroy_storage(qstor);
-          throw;
-        }
 
         // Set up the new storage.
         this->do_reset(qstor);

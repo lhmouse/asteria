@@ -427,7 +427,8 @@ class cow_hashmap
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
-        sth.reallocate_reserve(this->m_sth, true, rcap - this->size());
+        sth.reallocate_reserve(rcap);
+        sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -448,7 +449,8 @@ class cow_hashmap
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
-        sth.reallocate_reserve(this->m_sth, true, 0);
+        sth.reallocate_reserve(rcap);
+        sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -514,7 +516,8 @@ class cow_hashmap
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
-        sth.reallocate_reserve(this->m_sth, true, rcap - this->size());
+        sth.reallocate_reserve(rcap);
+        sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -573,18 +576,22 @@ class cow_hashmap
                            this->m_sth.as_key_equal());
         if(ASTERIA_EXPECT(n && (n == dist))) {
           // The length is known.
-          bkts = sth.reallocate_reserve(this->m_sth, false, n | cap / 2);
+          bkts = sth.reallocate_reserve(this->m_sth.check_size_add(this->size(), n | cap / 2));
           for(auto it = move(first);  it != last;  ++it)
             if(!this->m_sth.find(tpos, it->first))
               sth.keyed_try_emplace(tpos, it->first, it->first, it->second);
         }
         else {
           // The length is not known.
-          bkts = sth.reallocate_reserve(this->m_sth, false, 17 | cap / 2);
+          bkts = sth.reallocate_reserve(this->m_sth.check_size_add(this->size(), 17 | cap / 2));
           cap = sth.capacity();
           for(auto it = move(first);  it != last;  ++it) {
             if(ASTERIA_UNEXPECT(sth.size() >= cap)) {
-              bkts = sth.reallocate_reserve(sth, this->size(), cap / 2);
+              storage_handle sth2(this->m_sth.as_allocator(), this->m_sth.as_hasher(),
+                                  this->m_sth.as_key_equal());
+              bkts = sth2.reallocate_reserve(sth.check_size_add(sth.size(), cap / 2));
+              sth2.reallocate_finish(sth);
+              sth.exchange_with(sth2);
               cap = sth.capacity();
             }
             if(!this->m_sth.find(tpos, it->first))
@@ -641,7 +648,7 @@ class cow_hashmap
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(),
                            this->m_sth.as_key_equal());
-        bkts = sth.reallocate_reserve(this->m_sth, false, 17 | cap / 2);
+        bkts = sth.reallocate_reserve(this->m_sth.check_size_add(this->size(), 17 | cap / 2));
 
         sth.keyed_try_emplace(tpos, ykey,
                  ::std::piecewise_construct,
