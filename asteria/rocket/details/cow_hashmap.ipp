@@ -697,6 +697,7 @@ class storage_handle
     void
     reallocate_finish(storage_handle& sth)
       {
+        ASTERIA_ASSERT(this != &sth);
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT(qstor);
 
