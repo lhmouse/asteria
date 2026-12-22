@@ -352,15 +352,15 @@ class cow_vector
         if(res_arg == 0)
           return this->shrink_to_fit();
 
-        // Calculate the minimum capacity to reserve. This must include all existent elements.
+        // Calculate the capacity requested. This must include all existent elements.
         // Don't reallocate if the storage is unique and there is enough room.
-        size_type rcap = this->m_sth.round_up_capacity(noadl::max(this->size(), res_arg));
-        if(this->unique() && (this->capacity() >= rcap))
+        size_type cap = noadl::max(this->size(), res_arg);
+        if(this->unique() && (this->capacity() >= cap))
           return *this;
 
-        // Allocate new storage.
+        // Allocate new storage, rounded up to whole storage blocks.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(0, rcap);
+        sth.reallocate_reserve(0, this->m_sth.round_up_capacity(cap));
         sth.reallocate_finish(this->m_sth, 0);
         this->m_sth.exchange_with(sth);
         return *this;
@@ -375,9 +375,11 @@ class cow_vector
           return this->do_deallocate();
 
         // Calculate the minimum capacity to reserve. This must include all existent elements.
-        // Don't reallocate if the storage is shared or tight.
+        // Don't reallocate if the storage is shared or tight. The allocation also
+        // comprises the gap before the first element, which shall be reclaimed.
         size_type rcap = this->m_sth.round_up_capacity(this->size());
-        if(!this->unique() || (this->capacity() <= rcap))
+        size_type total = this->m_sth.capacity() + this->m_sth.capacity_front();
+        if(!this->unique() || (total <= rcap))
           return *this;
 
         // Allocate new storage.
@@ -563,7 +565,7 @@ class cow_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type cap = this->capacity();
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (this->m_sth.capacity_front() != 0)) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create the element directly in there.
@@ -611,7 +613,7 @@ class cow_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type cap = this->capacity();
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (this->m_sth.capacity_front() != 0)) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create the element directly in there.
@@ -664,7 +666,7 @@ class cow_vector
         if(n == 0)
           return *this;
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (n <= this->m_sth.capacity_front())) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create elements directly in there.
@@ -715,7 +717,7 @@ class cow_vector
         if(init.size() == 0)
           return *this;
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (init.size() <= this->m_sth.capacity_front())) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create elements directly in there.
@@ -771,7 +773,7 @@ class cow_vector
         size_t dist = noadl::estimate_distance(first, last);
         size_type n = static_cast<size_type>(dist);
 
-        if((tpos == 0) && (dist != 0) && (dist == n)) {
+        if((tpos == 0) && (this->m_sth.size() != 0) && (dist != 0) && (dist == n)) {
 #ifdef __cpp_if_constexpr
           if constexpr (is_base_of<::std::bidirectional_iterator_tag,
                   typename iterator_traits<inputT>::iterator_category>::value)
@@ -841,7 +843,7 @@ class cow_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type cap = this->capacity();
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (this->m_sth.capacity_front() != 0)) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create the element directly in there.
@@ -888,7 +890,7 @@ class cow_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type cap = this->capacity();
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (this->m_sth.capacity_front() != 0)) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create the element directly in there.
@@ -941,7 +943,7 @@ class cow_vector
         if(n == 0)
           return iterator(this->mut_data(), tpos, this->size());
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (n <= this->m_sth.capacity_front())) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create elements directly in there.
@@ -991,7 +993,7 @@ class cow_vector
         if(init.size() == 0)
           return iterator(this->mut_data(), tpos, this->size());
 
-        if(tpos == 0) {
+        if((tpos == 0) && (this->m_sth.size() != 0)) {
           if(this->unique() && (init.size() <= this->m_sth.capacity_front())) {
             // When inserting at the beginning, and there's a gap before the first
             // element, create elements directly in there.
@@ -1046,7 +1048,7 @@ class cow_vector
         size_t dist = noadl::estimate_distance(first, last);
         size_type n = static_cast<size_type>(dist);
 
-        if((tpos == 0) && (dist != 0) && (dist == n)) {
+        if((tpos == 0) && (this->m_sth.size() != 0) && (dist != 0) && (dist == n)) {
 #ifdef __cpp_if_constexpr
           if constexpr (is_base_of<::std::bidirectional_iterator_tag,
                   typename iterator_traits<inputT>::iterator_category>::value)
