@@ -286,11 +286,14 @@ struct storage_traits
     static
     void
     do_copy_insert(false_type /*copyable*/, bool /*cloning*/,
-                   storage_type& /*st_new*/, const storage_type& /*st_old*/)
+                   storage_type& /*st_new*/, const storage_type& st_old)
       {
-        noadl::sprintf_and_throw<domain_error>(
-              "cow_hashmap: `%s` is not copy-constructible",
-              typeid(value_type).name());
+        size_t nbkts = st_old.bucket_count();
+        for(size_t k = 0;  k != nbkts;  ++k)
+          if(auto qval = st_old.bkts[k].get())
+            noadl::sprintf_and_throw<domain_error>(
+                  "cow_hashmap: `%s` is not copy-constructible",
+                  typeid(value_type).name());
       }
 
     static
