@@ -119,58 +119,92 @@ struct storage_traits
 
     [[noreturn]] static
     void
-    do_transfer(false_type,   // 1. movable?
-                bool,         // 2. trivial?
-                bool,         // 3. copyable?
-                storage_type&, storage_type&, size_t)
+    do_transfer(false_type /*movable*/, bool /*trivial*/, bool /*copyable*/,
+                storage_type& /*st_new*/, storage_type& /*st_old*/, size_t /*prepend_from*/,
+                size_t /*prepend_count*/, size_t /*append_from*/, size_t /*append_count*/)
       {
         noadl::sprintf_and_throw<domain_error>(
-              "cow_vector: `%s` not move-constructible",
+              "cow_vector: `%s` is not move-constructible",
               typeid(value_type).name());
       }
 
     static
     void
-    do_transfer(true_type,    // 1. movable?
-                true_type,    // 2. trivial?
-                bool,         // 3. copyable?
-                storage_type& st_new, storage_type& st_old, size_t nskip)
+    do_transfer(true_type /*movable*/, true_type /*trivial*/, bool /*copyable*/,
+                storage_type& st_new, storage_type& st_old, size_t prepend_from,
+                size_t prepend_count, size_t append_from, size_t append_count)
       {
-        ::std::memcpy(st_new.data + nskip, st_old.data + nskip, sizeof(value_type) * (st_old.nelem - nskip));
-        st_new.nskip = st_old.nskip;
+        if(prepend_count != 0) {
+          ::std::memcpy(st_new.data + st_new.nskip - prepend_count,
+                        st_old.data + prepend_from, sizeof(value_type) * prepend_count);
+          st_new.nskip -= prepend_count;
+        }
+        if(append_count != 0) {
+          ::std::memcpy(st_new.data + st_new.nelem, st_old.data + append_from,
+                        sizeof(value_type) * append_count);
+          st_new.nelem += append_count;
+        }
       }
 
     static
     void
-    do_transfer(true_type,    // 1. movable?
-                false_type,   // 2. trivial?
-                true_type,    // 3. copyable?
-                storage_type& st_new, storage_type& st_old, size_t nskip)
+    do_transfer(true_type /*movable*/, false_type /*trivial*/, true_type /*copyable*/,
+                storage_type& st_new, storage_type& st_old, size_t prepend_from,
+                size_t prepend_count, size_t append_from, size_t append_count)
       {
-        if(st_old.nref.unique())
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k]));
-            st_new.nskip = k;
+        if(st_old.nref.unique()) {
+          size_t pos = st_new.nskip;
+          for(size_t k = prepend_count;  k != 0;  ) {
+            --k;
+            --pos;
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
+                         ::std::move_if_noexcept(st_old.data[prepend_from + k]));
+            st_new.nskip = pos;
           }
-        else
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, st_old.data[k]);
-            st_new.nskip = k;
+          for(size_t k = 0;  k != append_count;  ++k) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nelem,
+                         ::std::move_if_noexcept(st_old.data[append_from + k]));
+            st_new.nelem += 1;
           }
+        }
+        else {
+          size_t pos = st_new.nskip;
+          for(size_t k = prepend_count;  k != 0;  ) {
+            --k;
+            --pos;
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
+                         st_old.data[prepend_from + k]);
+            st_new.nskip = pos;
+          }
+          for(size_t k = 0;  k != append_count;  ++k) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nelem,
+                         st_old.data[append_from + k]);
+            st_new.nelem += 1;
+          }
+        }
       }
 
     static
     void
-    do_transfer(true_type,    // 1. movable?
-                false_type,   // 2. trivial?
-                false_type,   // 3. copyable?
-                storage_type& st_new, storage_type& st_old, size_t nskip)
+    do_transfer(true_type /*movable*/, false_type /*trivial*/, false_type /*copyable*/,
+                storage_type& st_new, storage_type& st_old, size_t prepend_from, size_t prepend_count,
+                size_t append_from, size_t append_count)
       {
-        if(st_old.nref.unique())
-          for(size_t k = st_old.nelem - 1;  k != nskip - 1;  --k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + k, move(st_old.data[k]));
-            st_new.nskip = k;
+        if(st_old.nref.unique()) {
+          size_t pos = st_new.nskip;
+          for(size_t k = prepend_count;  k != 0;  ) {
+            --k;
+            --pos;
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
+                         ::std::move_if_noexcept(st_old.data[prepend_from + k]));
+            st_new.nskip = pos;
           }
+          for(size_t k = 0;  k != append_count;  ++k) {
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nelem,
+                         ::std::move_if_noexcept(st_old.data[append_from + k]));
+            st_new.nelem += 1;
+          }
+        }
         else
           noadl::sprintf_and_throw<domain_error>(
                 "cow_vector: `%s` not copy-constructible",
@@ -179,18 +213,27 @@ struct storage_traits
 
     static
     void
-    dispatch_transfer(storage_type& st_new, storage_type& st_old, size_t nskip)
+    dispatch_transfer(storage_type& st_new, storage_type& st_old, size_t prepend_from,
+                      size_t prepend_count, size_t append_from, size_t append_count)
       {
-        ASTERIA_ASSERT(st_old.nskip <= st_old.nelem);
-        ASTERIA_ASSERT(st_old.nelem == st_new.nskip);
         ASTERIA_ASSERT(st_new.nskip <= st_new.nelem);
-        ASTERIA_ASSERT(st_old.nskip <= nskip);
+        ASTERIA_ASSERT(st_new.nelem <= st_new.max_nelem_for_nblk(st_new.nblk));
+
+        ASTERIA_ASSERT(st_old.nskip <= prepend_from);
+        ASTERIA_ASSERT(prepend_from <= st_old.nelem);
+        ASTERIA_ASSERT(prepend_count <= st_old.nelem - prepend_from);
+        ASTERIA_ASSERT(prepend_count <= st_new.nskip);
+        ASTERIA_ASSERT(st_old.nskip <= append_from);
+        ASTERIA_ASSERT(append_from <= st_old.nelem);
+        ASTERIA_ASSERT(append_count <= st_old.nelem - append_from);
+        ASTERIA_ASSERT(append_count <= st_new.max_nelem_for_nblk(st_new.nblk) - st_new.nelem);
 
         return do_transfer(
-            is_move_constructible<value_type>(),  // 1. movable
-            conjunction<is_trivially_copyable<value_type>, is_std_allocator<allocator_type>>(),  // 2. trivial
-            is_copy_constructible<value_type>(),  // 3. copyable
-            st_new, st_old, nskip);
+            is_move_constructible<value_type>(),              // 1. movable
+            conjunction<is_trivially_copyable<value_type>,
+                        is_std_allocator<allocator_type>>(),  // 2. trivial
+            is_copy_constructible<value_type>(),              // 3. copyable
+            st_new, st_old, prepend_from, prepend_count, append_from, append_count);
       }
   };
 
@@ -440,7 +483,7 @@ class storage_handle
         if(len != 0)
           try {
             // Copy/move old elements from `sth`.
-            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0);
+            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0, len, 0, 0);
           }
           catch(...) {
             this->do_destroy_storage(qstor);
@@ -454,31 +497,16 @@ class storage_handle
 
     ASTERIA_NEVER_INLINE
     value_type*
-    reallocate_prepare(storage_handle& sth, size_type skip, size_type add)
+    reallocate_reserve(size_type nskip, size_type cap)
       {
-        // Calculate the combined length of vector (sth.size() + add).
-        // The first part is copied/moved from `sth`. The second part is left uninitialized.
-        auto len = sth.size();
-        size_type cap = this->check_size_add(len, add);
-
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
+        ASTERIA_ASSERT(nskip <= cap);
         auto nblk = storage::min_nblk_for_nelem(cap);
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(::std::addressof(*qstor),
-                 reinterpret_cast<unknown_function*>(this->do_destroy_storage), len,
+                 reinterpret_cast<unknown_function*>(this->do_destroy_storage), nskip,
                  this->as_allocator(), nblk);
-
-        if(skip < len)
-          try {
-            // Copy/move old elements from `sth`.
-            ASTERIA_ASSERT(sth.m_qstor);
-            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), skip);
-          }
-          catch(...) {
-            this->do_destroy_storage(qstor);
-            throw;
-          }
 
         // Set up the new storage.
         this->do_reset(qstor);
@@ -486,16 +514,17 @@ class storage_handle
       }
 
     void
-    reallocate_finish(storage_handle& sth)
+    reallocate_finish(storage_handle& sth, size_type nskip)
       {
         auto qstor = this->m_qstor;
-        ASTERIA_ASSERT(qstor);
+        auto qold = sth.m_qstor;
+        if(!qold)
+          return;
 
-        // Copy/move old elements from `sth`.
-        if((*qstor).nskip != 0)
-          storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0);
-
-        ASTERIA_ASSERT((*qstor).nskip == 0);
+        size_type old_nskip = (*qold).nskip;
+        size_type old_nelem = (*qold).nelem;
+        storage_traits<allocator_type, storage>::dispatch_transfer(
+            *qstor, *qold, old_nskip, nskip - old_nskip, nskip, old_nelem - nskip);
       }
 
     void

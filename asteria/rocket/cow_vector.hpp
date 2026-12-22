@@ -381,7 +381,8 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_prepare(this->m_sth, 0, rcap - this->size());
+        sth.reallocate_reserve(0, rcap);
+        sth.reallocate_finish(this->m_sth, 0);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -402,7 +403,8 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_prepare(this->m_sth, 0, 0);
+        sth.reallocate_reserve(0, rcap);
+        sth.reallocate_finish(this->m_sth, 0);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -528,9 +530,9 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        ptr = sth.reallocate_prepare(this->m_sth, len, n | cap / 2);
+        ptr = sth.reallocate_reserve(len, this->m_sth.check_size_add(len, n | cap / 2));
         sth.append_n_unchecked(n, params...);
-        sth.reallocate_finish(this->m_sth);
+        sth.reallocate_finish(this->m_sth, len);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -568,22 +570,25 @@ class cow_vector
         storage_handle sth(this->m_sth.as_allocator());
         if(ASTERIA_EXPECT(dist && (dist == n))) {
           // The length is known.
-          ptr = sth.reallocate_prepare(this->m_sth, len, n | cap / 2);
+          ptr = sth.reallocate_reserve(len, this->m_sth.check_size_add(len, n | cap / 2));
           sth.append_range_unchecked(move(first), move(last));
         }
         else {
           // The length is not known.
-          ptr = sth.reallocate_prepare(this->m_sth, len, 17 | cap / 2);
+          ptr = sth.reallocate_reserve(len, this->m_sth.check_size_add(len, 17 | cap / 2));
           cap = sth.capacity();
           for(auto it = move(first);  it != last;  ++it) {
             if(ASTERIA_UNEXPECT(sth.size() >= cap)) {
-              ptr = sth.reallocate_prepare(sth, len, cap / 2);
+              storage_handle sth2(this->m_sth.as_allocator());
+              ptr = sth2.reallocate_reserve(len, this->m_sth.check_size_add(sth.size(), cap / 2));
+              sth2.reallocate_finish(sth, len);
+              sth.exchange_with(sth2);
               cap = sth.capacity();
             }
             sth.emplace_back_unchecked(*it);
           }
         }
-        sth.reallocate_finish(this->m_sth);
+        sth.reallocate_finish(this->m_sth, len);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -605,9 +610,9 @@ class cow_vector
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        ptr = sth.reallocate_prepare(this->m_sth, len, 17 | cap / 2);
+        ptr = sth.reallocate_reserve(len, this->m_sth.check_size_add(len, 17 | cap / 2));
         auto& ref = sth.emplace_back_unchecked(forward<paramsT>(params)...);
-        sth.reallocate_finish(this->m_sth);
+        sth.reallocate_finish(this->m_sth, len);
         this->m_sth.exchange_with(sth);
         return ref;
       }
@@ -790,7 +795,7 @@ class cow_vector
         cow_vector res(this->m_sth.as_allocator());
 
         // Duplicate the subrange.
-        res.m_sth.reallocate_prepare(res.m_sth, 0, tlen);
+        res.m_sth.reallocate_reserve(0, res.m_sth.check_size_add(0, tlen));
         res.m_sth.append_range_unchecked(this->data() + tpos, this->data() + tpos + tlen);
         return res;
       }
