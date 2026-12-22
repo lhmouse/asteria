@@ -993,6 +993,37 @@ test_modifiers()
     }
 
     {
+      // No-op operations shall not detach shared storage.
+      test_vector base({ 1, 2, 3 }, test_alloc(5));
+      test_vector copy(base);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+
+      static constexpr int extra[] = { 4 };
+      initializer_list<int> blank = { };
+      auto allocs = alloc_total_allocs;
+      const int* p0 = copy.data();
+
+      copy.append(size_t(0));
+      copy.append(size_t(0), 9);
+      copy.append(blank);
+      copy.append(extra, extra);
+      copy.insert(test_vector::size_type(0), size_t(0), 9);
+      copy.insert(test_vector::size_type(0), blank);
+      copy.insert(test_vector::size_type(0), extra, extra);
+      copy.pop_front(0);
+      copy.pop_back(0);
+      copy.erase(0, 0);
+      copy.erase(copy.size(), 0);
+      copy.resize(copy.size());
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+      ASTERIA_TEST_CHECK(copy.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+      static constexpr int expected[] = { 1, 2, 3 };
+      check_contents(copy, expected, 3);
+      check_contents(base, expected, 3);
+    }
+
+    {
       test_vector vec({ 1, 2, 3, 4 }, test_alloc(2));
 
       vec.insert(2, 9);

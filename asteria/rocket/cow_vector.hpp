@@ -496,7 +496,7 @@ class cow_vector
     cow_vector&
     append(size_type n, const paramsT&... params)
       {
-        this->insert(this->end(), n, params...);
+        this->insert(this->size(), n, params...);
         return *this;
       }
 
@@ -504,7 +504,7 @@ class cow_vector
     cow_vector&
     append(initializer_list<value_type> init)
       {
-        this->insert(this->end(), init);
+        this->insert(this->size(), init);
         return *this;
       }
 
@@ -514,7 +514,7 @@ class cow_vector
     cow_vector&
     append(inputT first, inputT last)
       {
-        this->insert(this->end(), move(first), move(last));
+        this->insert(this->size(), move(first), move(last));
         return *this;
       }
 
@@ -1117,8 +1117,10 @@ class cow_vector
     erase(size_type tpos, size_type tn = static_cast<size_type>(-1))
       {
         size_type tlen = this->do_clamp_subvec(tpos, tn);
-        auto ptr = this->mut_data();
+        if(tlen == 0)
+          return *this;
 
+        auto ptr = this->mut_data();
         if(tpos == 0) {
           // When erasing from the beginning, create a gap before the first element.
           this->m_sth.pop_front_n_unchecked(tlen);
@@ -1142,8 +1144,8 @@ class cow_vector
         ASTERIA_ASSERT_MSG(first <= last, "invalid range");
         size_type tpos = static_cast<size_type>(first - this->begin());
         size_type tlen = static_cast<size_type>(last - first);
-        auto ptr = this->mut_data();
 
+        auto ptr = this->mut_data();
         if(tpos == 0) {
           // When erasing from the beginning, create a gap before the first element.
           this->m_sth.pop_front_n_unchecked(tlen);
@@ -1160,9 +1162,7 @@ class cow_vector
     pop_front(size_type n = 1)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough elements to pop");
-
-        // If the vector is empty, `n` must be zero, so there is nothing to do.
-        if(this->empty())
+        if(n == 0)
           return *this;
 
         this->mut_data();
@@ -1175,9 +1175,7 @@ class cow_vector
     pop_back(size_type n = 1)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough elements to pop");
-
-        // If the vector is empty, `n` must be zero, so there is nothing to do.
-        if(this->empty())
+        if(n == 0)
           return *this;
 
         this->mut_data();
