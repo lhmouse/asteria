@@ -499,6 +499,319 @@ test_capacity()
   }
 
 static void
+test_front_gap()
+  {
+    alloc_state::reset();
+
+    {
+      // `pop_front()` moves `data()` forward, leaving a gap before the first
+      // element.
+      test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(1));
+      static constexpr int expected[] = { 1, 2, 3, 4, 5 };
+      check_contents(vec, expected, 5);
+      ASTERIA_TEST_CHECK(vec.unique());
+
+      const int* p0 = vec.data();
+      auto cap0 = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      vec.pop_front(0);
+      check_contents(vec, expected, 5);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.pop_front();
+      static constexpr int expected2[] = { 2, 3, 4, 5 };
+      check_contents(vec, expected2, 4);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 1);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 1);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.pop_front(3);
+      static constexpr int expected3[] = { 5 };
+      check_contents(vec, expected3, 1);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 4);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 4);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+    }
+
+    {
+      // Popping all elements leaves the whole allocation as a gap, which is
+      // reused by the next insertion at the beginning.
+      test_vector vec({ 1, 2, 3 }, test_alloc(2));
+      const int* p0 = vec.data();
+      auto cap0 = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      vec.pop_front(3);
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 3);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.pop_front(0);
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 3);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.insert(0, 9);
+      static constexpr int expected[] = { 9 };
+      check_contents(vec, expected, 1);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 2);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+    }
+
+    {
+      // `pop_front()` detaches shared storage instead of modifying it in place.
+      test_vector base({ 1, 2, 3 }, test_alloc(3));
+      test_vector copy(base);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+
+      const int* base_data = base.data();
+      auto allocs = alloc_total_allocs;
+      copy.pop_front();
+      ASTERIA_TEST_CHECK(copy.use_count() == 1);
+      ASTERIA_TEST_CHECK(base.use_count() == 1);
+      ASTERIA_TEST_CHECK(base.data() == base_data);
+      ASTERIA_TEST_CHECK(copy.data() != base_data);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+
+      static constexpr int base_expected[] = { 1, 2, 3 };
+      check_contents(base, base_expected, 3);
+      static constexpr int copy_expected[] = { 2, 3 };
+      check_contents(copy, copy_expected, 2);
+    }
+
+    {
+      // Inserting a single element at the beginning consumes the gap in place.
+      test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(4));
+      const int* p0 = vec.data();
+      auto cap0 = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      vec.pop_front(2);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 2);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 2);
+
+      int lvalue = 9;
+      vec.insert(0, lvalue);
+      static constexpr int expected[] = { 9, 3, 4, 5 };
+      check_contents(vec, expected, 4);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 1);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 1);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      int rvalue = 8;
+      vec.insert(0, move(rvalue));
+      static constexpr int expected2[] = { 8, 9, 3, 4, 5 };
+      check_contents(vec, expected2, 5);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      // The gap is exhausted; the next insertion has to reallocate.
+      vec.insert(0, 7);
+      static constexpr int expected3[] = { 7, 8, 9, 3, 4, 5 };
+      check_contents(vec, expected3, 6);
+      ASTERIA_TEST_CHECK(vec.data() != p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+    }
+
+    {
+      // Repeated elements and initializer lists reuse the gap as well.
+      test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(5));
+      const int* p0 = vec.data();
+      auto cap0 = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      vec.pop_front(3);
+      static constexpr int expected[] = { 4, 5 };
+      check_contents(vec, expected, 2);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
+
+      vec.insert(0, size_t(2), 7);
+      static constexpr int expected2[] = { 7, 7, 4, 5 };
+      check_contents(vec, expected2, 4);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 1);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 1);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.insert(0, { 8 });
+      static constexpr int expected3[] = { 8, 7, 7, 4, 5 };
+      check_contents(vec, expected3, 5);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+    }
+
+    {
+      // The iterator-based overloads reuse the gap and return an iterator to
+      // the first inserted element.
+      test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(6));
+      const int* p0 = vec.data();
+      auto cap0 = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      vec.pop_front(4);
+      static constexpr int expected[] = { 5 };
+      check_contents(vec, expected, 1);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 4);
+
+      auto it = vec.insert(vec.begin(), 9);
+      ASTERIA_TEST_CHECK(it == vec.begin());
+      ASTERIA_TEST_CHECK(*it == 9);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
+
+      it = vec.insert(vec.begin(), size_t(2), 8);
+      ASTERIA_TEST_CHECK(it == vec.begin());
+      ASTERIA_TEST_CHECK(*it == 8);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 1);
+
+      it = vec.insert(vec.begin(), { 7 });
+      ASTERIA_TEST_CHECK(it == vec.begin());
+      ASTERIA_TEST_CHECK(*it == 7);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+
+      static constexpr int expected2[] = { 7, 8, 8, 9, 5 };
+      check_contents(vec, expected2, 5);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+    }
+
+    {
+      // Range overloads reuse the gap as well.
+      test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(7));
+      static constexpr int range[] = { 6, 7 };
+      const int* p0 = vec.data();
+      auto cap0 = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      vec.pop_front(2);
+      vec.insert(0, range, range + 2);
+      static constexpr int expected[] = { 6, 7, 3, 4, 5 };
+      check_contents(vec, expected, 5);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.pop_front(2);
+      auto it = vec.insert(vec.begin(), range, range + 2);
+      ASTERIA_TEST_CHECK(it == vec.begin());
+      ASTERIA_TEST_CHECK(*it == 6);
+      check_contents(vec, expected, 5);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+    }
+
+    {
+      // Inserting at the beginning of a shared vector detaches the storage
+      // rather than modifying the shared gap in place.
+      test_vector base({ 1, 2, 3, 4, 5 }, test_alloc(8));
+      base.pop_front(2);
+      const int* base_data = base.data();
+      test_vector copy(base);
+      ASTERIA_TEST_CHECK(copy.data() == base_data);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+
+      auto allocs = alloc_total_allocs;
+      copy.insert(0, 9);
+      ASTERIA_TEST_CHECK(copy.unique());
+      ASTERIA_TEST_CHECK(base.unique());
+      ASTERIA_TEST_CHECK(copy.data() != base_data);
+      ASTERIA_TEST_CHECK(base.data() == base_data);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+
+      static constexpr int base_expected[] = { 3, 4, 5 };
+      check_contents(base, base_expected, 3);
+      static constexpr int copy_expected[] = { 9, 3, 4, 5 };
+      check_contents(copy, copy_expected, 4);
+    }
+
+    {
+      // Reallocating at the front grows the gap exponentially, while keeping
+      // the free space after the last element unchanged.
+      test_vector vec({ 1, 2, 3, 4 }, test_alloc(9));
+      auto cap = vec.capacity();
+      auto tail = vec.capacity() - vec.size();
+      const int* old_data = vec.data();
+      auto allocs = alloc_total_allocs;
+
+      vec.insert(0, 0);
+      ASTERIA_TEST_CHECK(vec.data() != old_data);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+      ASTERIA_TEST_CHECK((vec.capacity() - vec.size()) >= tail);
+
+      // The gap has `(17 | cap / 2) - 1` slots, all of which are consumed
+      // in place before the next reallocation takes place.
+      auto gap = (size_t(17) | (cap / 2)) - 1;
+      ASTERIA_TEST_CHECK(gap != 0);
+      const int* dp = vec.data();
+      for(size_t k = 0;  k != gap;  ++ k) {
+        vec.insert(0, static_cast<int>(k));
+        ASTERIA_TEST_CHECK(vec.data() == dp - 1);
+        dp = vec.data();
+      }
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+
+      vec.insert(0, 0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 2);
+    }
+
+    {
+      // Same for repeated elements and ranges.
+      test_vector vec({ 1, 2, 3, 4 }, test_alloc(10));
+      auto cap = vec.capacity();
+      auto tail = vec.capacity() - vec.size();
+
+      vec.insert(0, size_t(2), 5);
+      ASTERIA_TEST_CHECK((vec.capacity() - vec.size()) >= tail);
+      auto gap = (size_t(2) | (cap / 2)) - 2;
+      ASTERIA_TEST_CHECK(gap != 0);
+
+      auto allocs = alloc_total_allocs;
+      const int* dp = vec.data();
+      for(size_t k = 0;  k != gap;  ++ k) {
+        vec.insert(0, static_cast<int>(k));
+        ASTERIA_TEST_CHECK(vec.data() == dp - 1);
+        dp = vec.data();
+      }
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.insert(0, 0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+    }
+
+    {
+      // The same applies to ranges.
+      test_vector vec({ 1, 2, 3, 4 }, test_alloc(11));
+      static constexpr int range[] = { 5, 6 };
+      auto cap = vec.capacity();
+      auto tail = vec.capacity() - vec.size();
+
+      vec.insert(0, range, range + 2);
+      ASTERIA_TEST_CHECK((vec.capacity() - vec.size()) >= tail);
+      auto gap = (size_t(2) | (cap / 2)) - 2;
+      ASTERIA_TEST_CHECK(gap != 0);
+
+      auto allocs = alloc_total_allocs;
+      const int* dp = vec.data();
+      for(size_t k = 0;  k != gap;  ++ k) {
+        vec.insert(0, static_cast<int>(k));
+        ASTERIA_TEST_CHECK(vec.data() == dp - 1);
+        dp = vec.data();
+      }
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      vec.insert(0, 0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+    }
+
+    check_no_leaks();
+  }
+
+static void
 test_modifiers()
   {
     alloc_state::reset();
@@ -640,6 +953,7 @@ test_modifiers()
 
       test_vector empty;
       empty.erase(0);
+      empty.pop_front(0);
       empty.pop_back(0);
       ASTERIA_TEST_CHECK(empty.empty());
 
@@ -966,6 +1280,7 @@ main()
     test_construction();
     test_iterators_and_access();
     test_capacity();
+    test_front_gap();
     test_modifiers();
     test_input_iterator_insert();
     test_input_iterator_self_insert();
