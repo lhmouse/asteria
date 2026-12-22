@@ -3,6 +3,7 @@
 
 #include "utils.hpp"
 #include "cow_allocator.hpp"
+#include "input_iterator.hpp"
 #include "../asteria/rocket/cow_hashmap.hpp"
 #include <stdexcept>
 using namespace ::asteria;
@@ -32,6 +33,8 @@ struct constant_hash
 using test_map = cow_hashmap<int, int, test_hash, equal,
                              test_allocator<pair<const int, int>>>;
 using test_alloc = test_allocator<pair<const int, int>>;
+
+constexpr int large_size = 10000;
 
 using colliding_map = cow_hashmap<int, int, constant_hash, equal,
                                   test_allocator<pair<const int, int>>>;
@@ -611,6 +614,138 @@ test_capacity_and_modifiers()
   }
 
 static void
+test_input_iterator_insert()
+  {
+    alloc_state::reset();
+
+    {
+      static const test_map::value_type src[] = { { 1, 10 }, { 2, 20 }, { 3, 30 } };
+      test_map map(test_alloc(1));
+      map.try_emplace(9, 90);
+      map.insert(input_iterator<test_map::value_type>(src),
+                 input_iterator<test_map::value_type>(src + 3));
+      static constexpr int keys[] = { 9, 1, 2, 3 };
+      static constexpr int vals[] = { 90, 10, 20, 30 };
+      check_entries(map, keys, vals, 4);
+
+      // Inserting the same range again does not change the map.
+      map.insert(input_iterator<test_map::value_type>(src),
+                 input_iterator<test_map::value_type>(src + 3));
+      check_entries(map, keys, vals, 4);
+    }
+
+    {
+      // Duplicated keys within the input range keep the first occurrence.
+      static const pair<int, int> src[] = { { 1, 10 }, { 1, 11 }, { 2, 20 } };
+      test_map map(test_alloc(2));
+      map.insert(input_iterator<pair<int, int>>(src),
+                 input_iterator<pair<int, int>>(src + 3));
+      static constexpr int keys[] = { 1, 2 };
+      static constexpr int vals[] = { 10, 20 };
+      check_entries(map, keys, vals, 2);
+    }
+
+    {
+      // A large range exercises repeated rehashing in the unknown-length path.
+      pair<int, int> large[large_size];
+      for(int k = 0;  k != large_size;  ++ k)
+        large[k] = pair<int, int>(k, k * 10);
+
+      test_map map(test_alloc(3));
+      map.insert(input_iterator<pair<int, int>>(large),
+                 input_iterator<pair<int, int>>(large + large_size));
+      ASTERIA_TEST_CHECK(map.size() == static_cast<size_t>(large_size));
+      bool ok = true;
+      for(int k = 0;  k != large_size;  ++ k)
+        ok = ok && map.count(k) && (map.at(k) == k * 10);
+      ASTERIA_TEST_CHECK(ok);
+    }
+
+    {
+      // An exception thrown by the input iterator leaves the map valid.
+      static const pair<int, int> src[] = { { 10, 100 }, { 20, 200 }, { 30, 300 } };
+      test_map map({ { 1, 10 } }, size_t(4), test_hash(), equal(), test_alloc(5));
+      static constexpr int keys[] = { 1 };
+      static constexpr int vals[] = { 10 };
+      auto live_before = alloc_live_allocs;
+      auto objects_before = alloc_live_objects;
+      bool thrown = false;
+      try {
+        map.insert(throwing_input_iterator<pair<int, int>>(src, src + 1),
+                   throwing_input_iterator<pair<int, int>>(src + 3));
+      }
+      catch(::std::runtime_error&) {
+        thrown = true;
+      }
+      ASTERIA_TEST_CHECK(thrown);
+      check_entries(map, keys, vals, 1);
+      ASTERIA_TEST_CHECK(alloc_live_allocs == live_before);
+      ASTERIA_TEST_CHECK(alloc_live_objects == objects_before);
+
+      // The map remains usable afterwards.
+      map.insert(input_iterator<pair<int, int>>(src),
+                 input_iterator<pair<int, int>>(src + 3));
+      static constexpr int keys2[] = { 1, 10, 20, 30 };
+      static constexpr int vals2[] = { 10, 100, 200, 300 };
+      check_entries(map, keys2, vals2, 4);
+    }
+
+    {
+      // Allocation failure during input-iterator insertion leaves the map valid.
+      pair<int, int> large[large_size];
+      for(int k = 0;  k != large_size;  ++ k)
+        large[k] = pair<int, int>(k, k * 10);
+
+      for(size_t n = 0;  n != 16;  ++ n) {
+        test_map map({ { 9, 90 } }, size_t(4), test_hash(), equal(), test_alloc(4));
+        alloc_state::fail_after(n);
+        try {
+          map.insert(input_iterator<pair<int, int>>(large),
+                     input_iterator<pair<int, int>>(large + large_size));
+          alloc_state::dont_fail();
+          ASTERIA_TEST_CHECK(map.size() == static_cast<size_t>(large_size) + 1);
+        }
+        catch(::std::bad_alloc&) {
+          alloc_state::dont_fail();
+          static constexpr int keys[] = { 9 };
+          static constexpr int vals[] = { 90 };
+          check_entries(map, keys, vals, 1);
+        }
+        alloc_state::dont_fail();
+      }
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_input_iterator_self_insert()
+  {
+    alloc_state::reset();
+
+    {
+      // Inserting a map range referring to itself leaves all elements intact.
+      test_map map(test_alloc(1));
+      for(int k = 0;  k != large_size;  ++ k)
+        map.try_emplace(k, k * 10);
+      ASTERIA_TEST_CHECK(map.size() == static_cast<size_t>(large_size));
+
+      const int* old_ptr = map.ptr(5);
+      ASTERIA_TEST_CHECK(old_ptr != nullptr);
+      map.insert(input_iterator_adapter<test_map::const_iterator>(map.begin()),
+                 input_iterator_adapter<test_map::const_iterator>(map.end()));
+      ASTERIA_TEST_CHECK(map.size() == static_cast<size_t>(large_size));
+      bool ok = true;
+      for(int k = 0;  k != large_size;  ++ k)
+        ok = ok && map.count(k) && (map.at(k) == k * 10);
+      ASTERIA_TEST_CHECK(ok);
+      ASTERIA_TEST_CHECK(map.ptr(5) == old_ptr);
+    }
+
+    check_no_leaks();
+  }
+
+static void
 test_exception_safety()
   {
     alloc_state::reset();
@@ -784,5 +919,7 @@ main()
     test_construction();
     test_iterators_and_access();
     test_capacity_and_modifiers();
+    test_input_iterator_insert();
+    test_input_iterator_self_insert();
     test_exception_safety();
   }

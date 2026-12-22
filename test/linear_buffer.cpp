@@ -14,6 +14,8 @@ namespace {
 using test_buffer = basic_linear_buffer<char, test_allocator<char>>;
 using test_alloc = test_allocator<char>;
 
+constexpr size_t large_size = 10000;
+
 static void
 check_no_leaks()
   {
@@ -367,7 +369,7 @@ test_exception_safety()
     }
 
     // Allocation failure when growing a non-empty buffer.
-    char big[5000];
+    char big[large_size];
     ::std::memset(big, 'z', sizeof(big));
     for(size_t n = 0;  n != 3;  ++ n) {
       test_buffer buf(test_alloc(2));
@@ -376,7 +378,7 @@ test_exception_safety()
       try {
         buf.putn(big, sizeof(big));
         alloc_state::dont_fail();
-        ASTERIA_TEST_CHECK(buf.size() == 5005);
+        ASTERIA_TEST_CHECK(buf.size() == sizeof(big) + 5);
       }
       catch(::std::bad_alloc&) {
         alloc_state::dont_fail();
@@ -421,7 +423,7 @@ test_exception_safety()
     }
 
     // Allocation failure during copy assignment with unequal allocators.
-    char big2[5000];
+    char big2[large_size];
     ::std::memset(big2, 'q', sizeof(big2));
     for(size_t n = 0;  n != 2;  ++ n) {
       test_buffer src(test_alloc(6));
@@ -450,9 +452,9 @@ test_exception_safety()
       auto cap_after = buf.capacity_after_end();
       alloc_state::fail_after(n);
       try {
-        buf.reserve_after_end(cap_after + 5000);
+        buf.reserve_after_end(cap_after + large_size);
         alloc_state::dont_fail();
-        ASTERIA_TEST_CHECK(buf.capacity_after_end() >= 5000);
+        ASTERIA_TEST_CHECK(buf.capacity_after_end() >= large_size);
       }
       catch(::std::bad_alloc&) {
         alloc_state::dont_fail();

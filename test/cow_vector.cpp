@@ -3,9 +3,11 @@
 
 #include "utils.hpp"
 #include "cow_allocator.hpp"
+#include "input_iterator.hpp"
 #include "../asteria/rocket/cow_vector.hpp"
 #include <cstring>
 #include <stdexcept>
+#include <vector>
 using namespace ::asteria;
 using namespace ::cow_test;
 
@@ -13,6 +15,8 @@ namespace {
 
 using test_vector = cow_vector<int, test_allocator<int>>;
 using test_alloc = test_allocator<int>;
+
+constexpr size_t large_size = 10000;
 
 // Counters for `test_value` objects.
 size_t tv_live = 0;
@@ -626,6 +630,179 @@ test_modifiers()
   }
 
 static void
+test_input_iterator_insert()
+  {
+    alloc_state::reset();
+
+    {
+      static constexpr int src[] = { 10, 20, 30 };
+
+      test_vector vec({ 1, 2, 3, 4 }, test_alloc(1));
+      vec.insert(2, input_iterator<int>(src), input_iterator<int>(src + 3));
+      static constexpr int expected[] = { 1, 2, 10, 20, 30, 3, 4 };
+      check_contents(vec, expected, 7);
+      ASTERIA_TEST_CHECK(vec.unique());
+
+      // Insert at the end.
+      vec.insert(vec.size(), input_iterator<int>(src), input_iterator<int>(src + 2));
+      static constexpr int expected2[] = { 1, 2, 10, 20, 30, 3, 4, 10, 20 };
+      check_contents(vec, expected2, 9);
+
+      // Iterator-based insertion returns an iterator to the first inserted element.
+      test_vector vec2({ 1, 2 }, test_alloc(1));
+      auto it = vec2.insert(vec2.begin() + 1,
+                            input_iterator<int>(src), input_iterator<int>(src + 3));
+      static constexpr int expected3[] = { 1, 10, 20, 30, 2 };
+      check_contents(vec2, expected3, 5);
+      ASTERIA_TEST_CHECK(*it == 10);
+      ASTERIA_TEST_CHECK(it - vec2.begin() == 1);
+    }
+
+    {
+      // Empty input range.
+      static constexpr int src[] = { 1, 2, 3 };
+      test_vector vec({ 1, 2 }, test_alloc(2));
+      vec.insert(1, input_iterator<int>(src), input_iterator<int>(src));
+      static constexpr int expected[] = { 1, 2 };
+      check_contents(vec, expected, 2);
+      auto it = vec.insert(vec.begin(), input_iterator<int>(src), input_iterator<int>(src));
+      check_contents(vec, expected, 2);
+      ASTERIA_TEST_CHECK(it == vec.begin());
+    }
+
+    {
+      // A large range exercises repeated growth in the unknown-length path.
+      int large[large_size];
+      for(int k = 0;  k != static_cast<int>(large_size);  ++ k)
+        large[k] = k;
+
+      test_vector vec({ 100, 200 }, test_alloc(3));
+      auto it = vec.insert(vec.begin() + 1,
+                           input_iterator<int>(large),
+                           input_iterator<int>(large + large_size));
+      ASTERIA_TEST_CHECK(vec.size() == large_size + 2);
+      ASTERIA_TEST_CHECK(vec[0] == 100);
+      ASTERIA_TEST_CHECK(vec[1] == 0);
+      ASTERIA_TEST_CHECK(vec[large_size] == static_cast<int>(large_size) - 1);
+      ASTERIA_TEST_CHECK(vec[large_size + 1] == 200);
+      ASTERIA_TEST_CHECK(*it == 0);
+      ASTERIA_TEST_CHECK(it - vec.begin() == 1);
+    }
+
+    {
+      // An exception thrown by the input iterator leaves the vector valid.
+      static constexpr int src[] = { 10, 20, 30 };
+      test_vector vec({ 1, 2, 3 }, test_alloc(5));
+      static constexpr int expected[] = { 1, 2, 3 };
+      auto live_before = alloc_live_allocs;
+      auto objects_before = alloc_live_objects;
+      bool thrown = false;
+      try {
+        vec.insert(1, throwing_input_iterator<int>(src, src + 1),
+                      throwing_input_iterator<int>(src + 3));
+      }
+      catch(::std::runtime_error&) {
+        thrown = true;
+      }
+      ASTERIA_TEST_CHECK(thrown);
+      check_contents(vec, expected, 3);
+      ASTERIA_TEST_CHECK(alloc_live_allocs == live_before);
+      ASTERIA_TEST_CHECK(alloc_live_objects == objects_before);
+
+      thrown = false;
+      try {
+        vec.insert(vec.begin() + 1, throwing_input_iterator<int>(src, src + 1),
+                                      throwing_input_iterator<int>(src + 3));
+      }
+      catch(::std::runtime_error&) {
+        thrown = true;
+      }
+      ASTERIA_TEST_CHECK(thrown);
+      check_contents(vec, expected, 3);
+      ASTERIA_TEST_CHECK(alloc_live_allocs == live_before);
+      ASTERIA_TEST_CHECK(alloc_live_objects == objects_before);
+
+      // The vector remains usable afterwards.
+      vec.insert(1, input_iterator<int>(src), input_iterator<int>(src + 3));
+      static constexpr int expected2[] = { 1, 10, 20, 30, 2, 3 };
+      check_contents(vec, expected2, 6);
+    }
+
+    {
+      // Allocation failure during input-iterator insertion leaves the vector valid.
+      int large[large_size];
+      for(int k = 0;  k != static_cast<int>(large_size);  ++ k)
+        large[k] = 7;
+      for(size_t n = 0;  n != 16;  ++ n) {
+        test_vector vec({ 1, 2, 3 }, test_alloc(4));
+        alloc_state::fail_after(n);
+        try {
+          vec.insert(1, input_iterator<int>(large),
+                        input_iterator<int>(large + large_size));
+          alloc_state::dont_fail();
+          ASTERIA_TEST_CHECK(vec.size() == large_size + 3);
+        }
+        catch(::std::bad_alloc&) {
+          alloc_state::dont_fail();
+          static constexpr int expected[] = { 1, 2, 3 };
+          check_contents(vec, expected, 3);
+        }
+        alloc_state::dont_fail();
+      }
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_input_iterator_self_insert()
+  {
+    alloc_state::reset();
+
+    {
+      // Inserting a vector into itself grows the temporary buffer while it
+      // still refers to the original storage.
+      ::std::vector<int> src;
+      for(int k = 0;  k != static_cast<int>(large_size);  ++ k)
+        src.push_back(k);
+
+      ::std::vector<int> expected = src;
+      expected.insert(expected.begin() + 10, src.begin(), src.end());
+
+      test_vector vec(src.begin(), src.end(), test_alloc(1));
+      const int* base = vec.data();
+      const size_t len = vec.size();
+      vec.insert(10, input_iterator<int>(base), input_iterator<int>(base + len));
+      ASTERIA_TEST_CHECK(vec.size() == expected.size());
+      ASTERIA_TEST_CHECK(::std::memcmp(vec.data(), expected.data(),
+                                       sizeof(int) * expected.size()) == 0);
+    }
+
+    {
+      ::std::vector<int> text;
+      for(int k = 0;  k != static_cast<int>(large_size);  ++ k)
+        text.push_back(k * 2 + 1);
+
+      ::std::vector<int> piece(text.begin() + 2, text.end() - 3);
+      ::std::vector<int> expected = text;
+      expected.insert(expected.begin() + 3, piece.begin(), piece.end());
+
+      test_vector vec(text.begin(), text.end(), test_alloc(2));
+      const int* base = vec.data();
+      auto it = vec.insert(vec.begin() + 3,
+                           input_iterator<int>(base + 2),
+                           input_iterator<int>(base + (text.size() - 3)));
+      ASTERIA_TEST_CHECK(vec.size() == expected.size());
+      ASTERIA_TEST_CHECK(::std::memcmp(vec.data(), expected.data(),
+                                       sizeof(int) * expected.size()) == 0);
+      ASTERIA_TEST_CHECK(*it == piece[0]);
+      ASTERIA_TEST_CHECK(it - vec.begin() == 3);
+    }
+
+    check_no_leaks();
+  }
+
+static void
 test_exception_safety()
   {
     alloc_state::reset();
@@ -768,5 +945,7 @@ main()
     test_iterators_and_access();
     test_capacity();
     test_modifiers();
+    test_input_iterator_insert();
+    test_input_iterator_self_insert();
     test_exception_safety();
   }

@@ -3,6 +3,7 @@
 
 #include "utils.hpp"
 #include "cow_allocator.hpp"
+#include "input_iterator.hpp"
 #include "../asteria/rocket/cow_string.hpp"
 #include <cstring>
 #include <iterator>
@@ -14,6 +15,8 @@ namespace {
 
 using test_string = basic_cow_string<char, test_allocator<char>>;
 using test_alloc = test_allocator<char>;
+
+constexpr size_t large_size = 10000;
 
 static void
 check_no_leaks()
@@ -855,6 +858,171 @@ test_search_and_compare()
   }
 
 static void
+test_input_iterator_insert()
+  {
+    alloc_state::reset();
+
+    {
+      static constexpr char src[] = "XYZ";
+
+      test_string str("abcdef", test_alloc(1));
+      str.insert(2, input_iterator<char>(src), input_iterator<char>(src + 3));
+      check_contents(str, "abXYZcdef");
+      ASTERIA_TEST_CHECK(str.unique());
+
+      // Insert at the end.
+      str.insert(str.size(), input_iterator<char>(src), input_iterator<char>(src + 3));
+      check_contents(str, "abXYZcdefXYZ");
+
+      // Iterator-based insertion returns an iterator to the first inserted character.
+      test_string str2("abc", test_alloc(1));
+      auto it = str2.insert(str2.begin() + 1,
+                            input_iterator<char>(src), input_iterator<char>(src + 3));
+      check_contents(str2, "aXYZbc");
+      ASTERIA_TEST_CHECK(*it == 'X');
+      ASTERIA_TEST_CHECK(it - str2.begin() == 1);
+    }
+
+    {
+      // Empty input range.
+      static constexpr char src[] = "XYZ";
+      test_string str("abc", test_alloc(2));
+      str.insert(1, input_iterator<char>(src), input_iterator<char>(src));
+      check_contents(str, "abc");
+      auto it = str.insert(str.begin(), input_iterator<char>(src), input_iterator<char>(src));
+      check_contents(str, "abc");
+      ASTERIA_TEST_CHECK(it == str.begin());
+    }
+
+    {
+      // A large range exercises repeated growth in the unknown-length path.
+      char large[large_size];
+      for(size_t k = 0;  k != sizeof(large);  ++ k)
+        large[k] = static_cast<char>('a' + (k % 26));
+
+      test_string str("01", test_alloc(3));
+      auto it = str.insert(str.begin() + 1,
+                           input_iterator<char>(large),
+                           input_iterator<char>(large + sizeof(large)));
+      ASTERIA_TEST_CHECK(str.size() == sizeof(large) + 2);
+      ASTERIA_TEST_CHECK(str[0] == '0');
+      ASTERIA_TEST_CHECK(str[1] == large[0]);
+      ASTERIA_TEST_CHECK(str[large_size] == large[large_size - 1]);
+      ASTERIA_TEST_CHECK(str[large_size + 1] == '1');
+      ASTERIA_TEST_CHECK(*it == large[0]);
+      ASTERIA_TEST_CHECK(it - str.begin() == 1);
+    }
+
+    {
+      // An exception thrown by the input iterator leaves the string valid.
+      static constexpr char src[] = "XYZ";
+      test_string str("abcdef", test_alloc(5));
+      auto live_before = alloc_live_allocs;
+      auto objects_before = alloc_live_objects;
+      bool thrown = false;
+      try {
+        str.insert(2,
+                   throwing_input_iterator<char>(src, src + 1),
+                   throwing_input_iterator<char>(src + 3));
+      }
+      catch(::std::runtime_error&) {
+        thrown = true;
+      }
+      ASTERIA_TEST_CHECK(thrown);
+      check_contents(str, "abcdef");
+      ASTERIA_TEST_CHECK(alloc_live_allocs == live_before);
+      ASTERIA_TEST_CHECK(alloc_live_objects == objects_before);
+
+      thrown = false;
+      try {
+        str.insert(str.begin() + 2,
+                   throwing_input_iterator<char>(src, src + 1),
+                   throwing_input_iterator<char>(src + 3));
+      }
+      catch(::std::runtime_error&) {
+        thrown = true;
+      }
+      ASTERIA_TEST_CHECK(thrown);
+      check_contents(str, "abcdef");
+      ASTERIA_TEST_CHECK(alloc_live_allocs == live_before);
+      ASTERIA_TEST_CHECK(alloc_live_objects == objects_before);
+
+      // The string remains usable afterwards.
+      str.insert(1, input_iterator<char>(src), input_iterator<char>(src + 3));
+      check_contents(str, "aXYZbcdef");
+    }
+
+    {
+      // Allocation failure during input-iterator insertion leaves the string valid.
+      char large[large_size];
+      ::std::memset(large, 'x', sizeof(large));
+      for(size_t n = 0;  n != 16;  ++ n) {
+        test_string str("abc", test_alloc(4));
+        alloc_state::fail_after(n);
+        try {
+          str.insert(1, input_iterator<char>(large), input_iterator<char>(large + sizeof(large)));
+          alloc_state::dont_fail();
+          ASTERIA_TEST_CHECK(str.size() == sizeof(large) + 3);
+        }
+        catch(::std::bad_alloc&) {
+          alloc_state::dont_fail();
+          check_contents(str, "abc");
+        }
+        alloc_state::dont_fail();
+      }
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_input_iterator_self_insert()
+  {
+    alloc_state::reset();
+
+    {
+      // Inserting a string into itself grows the temporary buffer while it
+      // still refers to the original storage.
+      ::std::string text;
+      for(size_t k = 0;  k != large_size;  ++ k)
+        text.push_back(static_cast<char>('a' + (k % 26)));
+
+      ::std::string src = text;
+      ::std::string expected = text;
+      expected.insert(10, src);
+
+      test_string str(text.c_str(), text.size(), test_alloc(1));
+      const char* base = str.data();
+      const size_t len = str.size();
+      str.insert(10, input_iterator<char>(base), input_iterator<char>(base + len));
+      ASTERIA_TEST_CHECK(str.size() == expected.size());
+      ASTERIA_TEST_CHECK(str.equals(expected.c_str(), expected.size()));
+    }
+
+    {
+      ::std::string text;
+      for(size_t k = 0;  k != large_size;  ++ k)
+        text.push_back(static_cast<char>('A' + (k % 26)));
+
+      ::std::string piece = text.substr(2, text.size() - 5);
+      ::std::string expected = text;
+      expected.insert(expected.begin() + 3, piece.begin(), piece.end());
+
+      test_string str(text.c_str(), text.size(), test_alloc(2));
+      const char* base = str.data();
+      auto it = str.insert(str.begin() + 3,
+                           input_iterator<char>(base + 2),
+                           input_iterator<char>(base + (text.size() - 3)));
+      ASTERIA_TEST_CHECK(str.size() == expected.size());
+      ASTERIA_TEST_CHECK(str.equals(expected.c_str(), expected.size()));
+      ASTERIA_TEST_CHECK(*it == piece[0]);
+      ASTERIA_TEST_CHECK(it - str.begin() == 3);
+    }
+
+    check_no_leaks();
+  }
+
+static void
 test_exception_safety()
   {
     alloc_state::reset();
@@ -976,5 +1144,7 @@ main()
     test_capacity();
     test_modifiers();
     test_search_and_compare();
+    test_input_iterator_insert();
+    test_input_iterator_self_insert();
     test_exception_safety();
   }
