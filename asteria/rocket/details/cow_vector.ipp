@@ -255,12 +255,12 @@ class storage_handle
       {
         // Decrement the reference count with acquire-release semantics to prevent
         // races on `*qstor`.
-        if((this->m_qstor == nullptr) && (qstor_new == nullptr))
+        if(!this->m_qstor && !qstor_new)
           return;
 
         auto qstor = noadl::exchange(this->m_qstor, qstor_new);
         auto qhead = reinterpret_cast<storage_header*>(noadl::unfancy(qstor));
-        if((qhead != nullptr) && (qhead->nref.decrement() == 0))
+        if(qhead && (qhead->nref.decrement() == 0))
           (*(reinterpret_cast<void (*)(storage_pointer)>(qhead->dtor)))(qstor);
       }
 
@@ -268,7 +268,7 @@ class storage_handle
     void
     do_destroy_storage(storage_pointer qstor) noexcept
       {
-        auto nblk = qstor->nblk;
+        auto nblk = (*qstor).nblk;
         storage_allocator st_alloc(*qstor);
         noadl::destroy(noadl::unfancy(qstor));
         allocator_traits<storage_allocator>::deallocate(st_alloc, qstor, nblk);
@@ -295,7 +295,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return false;
-        return qstor->nref.unique();
+        return (*qstor).nref.unique();
       }
 
     int
@@ -304,7 +304,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return qstor->nref.get();
+        return (*qstor).nref.get();
       }
 
     ASTERIA_PURE
@@ -314,7 +314,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return storage::max_nelem_for_nblk(qstor->nblk);
+        return storage::max_nelem_for_nblk((*qstor).nblk);
       }
 
     size_type
@@ -353,7 +353,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return reinterpret_cast<value_type*>(-1);
-        return qstor->data;
+        return (*qstor).data;
       }
 
     value_type*
@@ -362,9 +362,9 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return reinterpret_cast<value_type*>(-1);
-        if(!qstor->nref.unique())
+        if(!(*qstor).nref.unique())
           return nullptr;
-        return qstor->data;
+        return (*qstor).data;
       }
 
     ASTERIA_PURE
@@ -383,7 +383,7 @@ class storage_handle
       {
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
-        return qstor->emplace_back_unchecked(forward<paramsT>(params)...);
+        return (*qstor).emplace_back_unchecked(forward<paramsT>(params)...);
       }
 
     void
@@ -391,7 +391,7 @@ class storage_handle
       {
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
-        qstor->pop_back_unchecked();
+        (*qstor).pop_back_unchecked();
       }
 
     template<typename... paramsT>
@@ -427,7 +427,7 @@ class storage_handle
         auto len = sth.size();
 
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
-        auto nblk = sth.m_qstor->nblk;
+        auto nblk = (*(sth.m_qstor)).nblk;
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(noadl::unfancy(qstor),
@@ -446,7 +446,7 @@ class storage_handle
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return qstor->data;
+        return (*qstor).data;
       }
 
     ASTERIA_NEVER_INLINE
@@ -479,7 +479,7 @@ class storage_handle
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return qstor->data;
+        return (*qstor).data;
       }
 
     void
@@ -489,10 +489,10 @@ class storage_handle
         ASTERIA_ASSERT(qstor);
 
         // Copy/move old elements from `sth`.
-        if(qstor->nskip != 0)
+        if((*qstor).nskip != 0)
           storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0);
 
-        ASTERIA_ASSERT(qstor->nskip == 0);
+        ASTERIA_ASSERT((*qstor).nskip == 0);
       }
 
     void

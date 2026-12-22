@@ -1314,11 +1314,11 @@ class basic_cow_string
         iterator_type pattern_begin(s);
         iterator_type pattern_end(s + n);
 
-        return ASTERIA_EXPECT(n <= 0x100)
+        return from + (ASTERIA_EXPECT(n <= 0x100)
             ? details_cow_string::do_boyer_moore_horspool_search<uint8_t>(
-                        text_begin, text_end, pattern_begin, pattern_end, npos)
+                   text_begin, text_end, pattern_begin, pattern_end, npos - from)
             : details_cow_string::do_boyer_moore_horspool_search<size_type>(
-                        text_begin, text_end, pattern_begin, pattern_end, npos);
+                   text_begin, text_end, pattern_begin, pattern_end, npos - from));
       }
 
     constexpr
@@ -1397,18 +1397,18 @@ class basic_cow_string
 
         // Use reverse iterators.
         using iterator_type = ::std::reverse_iterator<const value_type*>;
-        size_type d = noadl::min(to, this->size() - n);
+        size_type r_to = noadl::min(to, this->size() - n);
 
-        iterator_type text_rbegin(this->data() + d + n);
+        iterator_type text_rbegin(this->data() + r_to + n);
         iterator_type text_rend(this->data());
         iterator_type pattern_rbegin(s + n);
         iterator_type pattern_rend(s);
 
-        return d - (ASTERIA_EXPECT(n <= 0x100)
+        return r_to - (ASTERIA_EXPECT(n <= 0x100)
             ? details_cow_string::do_boyer_moore_horspool_search<uint8_t>(
-                   text_rbegin, text_rend, pattern_rbegin, pattern_rend, d - npos)
+                   text_rbegin, text_rend, pattern_rbegin, pattern_rend, r_to - npos)
             : details_cow_string::do_boyer_moore_horspool_search<size_type>(
-                   text_rbegin, text_rend, pattern_rbegin, pattern_rend, d - npos));
+                   text_rbegin, text_rend, pattern_rbegin, pattern_rend, r_to - npos));
       }
 
     constexpr

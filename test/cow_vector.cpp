@@ -1,0 +1,772 @@
+// This file is part of Asteria.
+// Copyright (C) 2018-2026 LH_Mouse. All wrongs reserved.
+
+#include "utils.hpp"
+#include "cow_allocator.hpp"
+#include "../asteria/rocket/cow_vector.hpp"
+#include <cstring>
+#include <stdexcept>
+using namespace ::asteria;
+using namespace ::cow_test;
+
+namespace {
+
+using test_vector = cow_vector<int, test_allocator<int>>;
+using test_alloc = test_allocator<int>;
+
+// Counters for `test_value` objects.
+size_t tv_live = 0;
+size_t tv_constructed = 0;
+size_t tv_destroyed = 0;
+size_t tv_throw_remaining = static_cast<size_t>(-1);
+
+static void
+tv_maybe_throw()
+  {
+    if(tv_throw_remaining == 0) {
+      tv_throw_remaining = static_cast<size_t>(-1);
+      throw ::std::runtime_error("test_value: injected failure");
+    }
+    if(tv_throw_remaining != static_cast<size_t>(-1))
+      tv_throw_remaining -= 1;
+  }
+
+static void
+tv_dont_throw() noexcept
+  {
+    tv_throw_remaining = static_cast<size_t>(-1);
+  }
+
+static void
+tv_fail_after(size_t n) noexcept
+  {
+    tv_throw_remaining = n;
+  }
+
+struct test_value
+  {
+    int value = 0;
+
+    test_value()
+      {
+        tv_maybe_throw();
+        tv_live += 1;
+        tv_constructed += 1;
+      }
+
+    explicit test_value(int v)
+      :
+        value(v)
+      {
+        tv_maybe_throw();
+        tv_live += 1;
+        tv_constructed += 1;
+      }
+
+    test_value(const test_value& other)
+      :
+        value(other.value)
+      {
+        tv_maybe_throw();
+        tv_live += 1;
+        tv_constructed += 1;
+      }
+
+    test_value(test_value&& other)
+      :
+        value(other.value)
+      {
+        tv_maybe_throw();
+        tv_live += 1;
+        tv_constructed += 1;
+      }
+
+    test_value&
+    operator=(const test_value& other) noexcept
+      {
+        this->value = other.value;
+        return *this;
+      }
+
+    test_value&
+    operator=(test_value&& other) noexcept
+      {
+        this->value = other.value;
+        return *this;
+      }
+
+    ~test_value()
+      {
+        tv_live -= 1;
+        tv_destroyed += 1;
+      }
+  };
+
+static void
+check_no_leaks()
+  {
+    ASTERIA_TEST_CHECK(alloc_live_allocs == 0);
+    ASTERIA_TEST_CHECK(alloc_total_allocs == alloc_total_deallocs);
+    ASTERIA_TEST_CHECK(alloc_live_objects == 0);
+    ASTERIA_TEST_CHECK(alloc_total_constructs == alloc_total_destroys);
+    ASTERIA_TEST_CHECK(tv_live == 0);
+    ASTERIA_TEST_CHECK(tv_constructed == tv_destroyed);
+  }
+
+static void
+check_contents(const test_vector& vec, const int* expected, size_t n)
+  {
+    ASTERIA_TEST_CHECK(vec.size() == n);
+    ASTERIA_TEST_CHECK(vec.ssize() == static_cast<test_vector::difference_type>(n));
+    ASTERIA_TEST_CHECK(vec.empty() == (n == 0));
+    if(n != 0) {
+      ASTERIA_TEST_CHECK(::std::memcmp(vec.data(), expected, sizeof(int) * n) == 0);
+      ASTERIA_TEST_CHECK(vec.front() == expected[0]);
+      ASTERIA_TEST_CHECK(vec.back() == expected[n - 1]);
+      ASTERIA_TEST_CHECK(vec.at(0) == expected[0]);
+      ASTERIA_TEST_CHECK(vec.at(n - 1) == expected[n - 1]);
+      ASTERIA_TEST_CHECK(*vec.ptr(0) == expected[0]);
+      ASTERIA_TEST_CHECK(*vec.ptr(n - 1) == expected[n - 1]);
+    }
+    ASTERIA_TEST_CHECK(vec.ptr(n) == nullptr);
+  }
+
+static void
+test_construction()
+  {
+    alloc_state::reset();
+
+    {
+      test_vector vec;
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.size() == 0);
+      ASTERIA_TEST_CHECK(vec.capacity() == 0);
+      ASTERIA_TEST_CHECK(!vec.unique());
+      ASTERIA_TEST_CHECK(vec.use_count() == 0);
+      ASTERIA_TEST_CHECK(vec.max_size() > 0);
+      ASTERIA_TEST_CHECK(vec.begin() == vec.end());
+      ASTERIA_TEST_CHECK(vec.rbegin() == vec.rend());
+      ASTERIA_TEST_CHECK(vec.ptr(0) == nullptr);
+    }
+
+    {
+      test_vector vec(test_alloc(7));
+      ASTERIA_TEST_CHECK(vec.get_allocator().id() == 7);
+      const test_vector& cvec = vec;
+      ASTERIA_TEST_CHECK(cvec.get_allocator().id() == 7);
+      ASTERIA_TEST_CHECK(vec.empty());
+    }
+
+    {
+      test_vector vec(size_t(4), test_alloc(8));
+      ASTERIA_TEST_CHECK(vec.get_allocator().id() == 8);
+      static constexpr int expected[] = { 0, 0, 0, 0 };
+      check_contents(vec, expected, 4);
+
+      test_vector vec2(size_t(3), 7, test_alloc(9));
+      ASTERIA_TEST_CHECK(vec2.get_allocator().id() == 9);
+      static constexpr int expected2[] = { 7, 7, 7 };
+      check_contents(vec2, expected2, 3);
+
+      static constexpr int src[] = { 10, 20, 30 };
+      test_vector vec3(src, src + 3, test_alloc(10));
+      ASTERIA_TEST_CHECK(vec3.get_allocator().id() == 10);
+      check_contents(vec3, src, 3);
+
+      test_vector vec4({ 1, 2, 3 }, test_alloc(11));
+      ASTERIA_TEST_CHECK(vec4.get_allocator().id() == 11);
+      static constexpr int expected4[] = { 1, 2, 3 };
+      check_contents(vec4, expected4, 3);
+    }
+
+    {
+      // Non-standard variadic constructor extension.
+      cow_vector<test_value, test_allocator<test_value>> values(size_t(3), 42);
+      ASTERIA_TEST_CHECK(values.size() == 3);
+      ASTERIA_TEST_CHECK(values.at(0).value == 42);
+      ASTERIA_TEST_CHECK(values.at(1).value == 42);
+      ASTERIA_TEST_CHECK(values.at(2).value == 42);
+    }
+
+    {
+      static constexpr int expected[] = { 1, 2, 3 };
+      test_vector base({ 1, 2, 3 }, test_alloc(12));
+
+      test_vector copy(base);
+      ASTERIA_TEST_CHECK(copy.get_allocator().id() == 12);
+      ASTERIA_TEST_CHECK(copy.use_count() == 2);
+      ASTERIA_TEST_CHECK(base.use_count() == 2);
+      ASTERIA_TEST_CHECK(copy.data() == base.data());
+      check_contents(copy, expected, 3);
+
+      test_vector copy2(base, test_alloc(13));
+      ASTERIA_TEST_CHECK(copy2.get_allocator().id() == 13);
+      ASTERIA_TEST_CHECK(copy2.use_count() == 3);
+      ASTERIA_TEST_CHECK(copy2.data() == base.data());
+      check_contents(copy2, expected, 3);
+
+      const int* old_data = base.data();
+      test_vector moved(move(base));
+      ASTERIA_TEST_CHECK(moved.data() == old_data);
+      check_contents(moved, expected, 3);
+      ASTERIA_TEST_CHECK(base.empty());
+      ASTERIA_TEST_CHECK(base.capacity() == 0);
+      ASTERIA_TEST_CHECK(base.use_count() == 0);
+
+      test_vector moved2(move(moved), test_alloc(14));
+      ASTERIA_TEST_CHECK(moved2.get_allocator().id() == 14);
+      check_contents(moved2, expected, 3);
+      ASTERIA_TEST_CHECK(moved.empty());
+      ASTERIA_TEST_CHECK(moved.capacity() == 0);
+    }
+
+    {
+      test_vector lhs({ 1, 2 }, test_alloc(1));
+      test_vector rhs({ 3, 4, 5 }, test_alloc(2));
+
+      // Copy assignment shares storage; allocator propagation is off by default.
+      lhs = rhs;
+      ASTERIA_TEST_CHECK(lhs.get_allocator().id() == 1);
+      ASTERIA_TEST_CHECK(lhs.use_count() == 2);
+      ASTERIA_TEST_CHECK(lhs.data() == rhs.data());
+      static constexpr int expected[] = { 3, 4, 5 };
+      check_contents(lhs, expected, 3);
+
+      // Move assignment transfers storage. The source obtains the previous
+      // storage of the destination (allocators are not propagated here).
+      test_vector other({ 6, 7 }, test_alloc(3));
+      const int* old_data = other.data();
+      test_vector target({ 8 }, test_alloc(4));
+      target = move(other);
+      ASTERIA_TEST_CHECK(target.data() == old_data);
+      ASTERIA_TEST_CHECK(target.get_allocator().id() == 4);
+      static constexpr int expected2[] = { 6, 7 };
+      check_contents(target, expected2, 2);
+      static constexpr int expected_old_target[] = { 8 };
+      check_contents(other, expected_old_target, 1);
+      ASTERIA_TEST_CHECK(other.get_allocator().id() == 3);
+
+      // Initializer-list assignment.
+      target = { 9, 10, 11 };
+      static constexpr int expected3[] = { 9, 10, 11 };
+      check_contents(target, expected3, 3);
+
+      // Self-assignment.
+      target = target;
+      check_contents(target, expected3, 3);
+
+      // Swap.
+      test_vector a({ 1 }, test_alloc(5));
+      test_vector b({ 2, 3 }, test_alloc(5));
+      a.swap(b);
+      static constexpr int expected_a[] = { 2, 3 };
+      static constexpr int expected_b[] = { 1 };
+      check_contents(a, expected_a, 2);
+      check_contents(b, expected_b, 1);
+      swap(a, b);
+      check_contents(a, expected_b, 1);
+      check_contents(b, expected_a, 2);
+      ASTERIA_TEST_CHECK(a.get_allocator().id() == 5);
+      ASTERIA_TEST_CHECK(b.get_allocator().id() == 5);
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_iterators_and_access()
+  {
+    alloc_state::reset();
+
+    {
+      test_vector vec({ 1, 2, 3, 4 }, test_alloc(1));
+      const test_vector& cvec = vec;
+
+      size_t i = 0;
+      for(auto it = cvec.begin();  it != cvec.end();  ++ it) {
+        ASTERIA_TEST_CHECK(*it == static_cast<int>(i + 1));
+        ASTERIA_TEST_CHECK(it[0] == static_cast<int>(i + 1));
+        i ++;
+      }
+      ASTERIA_TEST_CHECK(i == 4);
+
+      test_vector reversed;
+      for(auto it = cvec.rbegin();  it != cvec.rend();  ++ it)
+        reversed.push_back(*it);
+      static constexpr int expected_rev[] = { 4, 3, 2, 1 };
+      check_contents(reversed, expected_rev, 4);
+
+      auto b = cvec.begin();
+      auto e = cvec.end();
+      ASTERIA_TEST_CHECK(e - b == 4);
+      ASTERIA_TEST_CHECK(b + 2 < e);
+      ASTERIA_TEST_CHECK(b[2] == 3);
+      ASTERIA_TEST_CHECK(*(e - 1) == 4);
+      ASTERIA_TEST_CHECK((2 + b) == b + 2);
+      ASTERIA_TEST_CHECK(b != e);
+      ASTERIA_TEST_CHECK(b <= e);
+      ASTERIA_TEST_CHECK(e >= b);
+      ASTERIA_TEST_CHECK(e > b);
+
+      // Mutable iterators.
+      for(auto it = vec.mut_begin();  it != vec.mut_end();  ++ it)
+        *it = *it * 10;
+      static constexpr int expected_mut[] = { 10, 20, 30, 40 };
+      check_contents(vec, expected_mut, 4);
+
+      auto rb = vec.mut_rbegin();
+      auto re = vec.mut_rend();
+      while(rb != re) {
+        *rb += 1;
+        ++ rb;
+      }
+      static constexpr int expected_mut2[] = { 11, 21, 31, 41 };
+      check_contents(vec, expected_mut2, 4);
+
+      // Reversed iteration is in reverse order.
+      test_vector slice;
+      for(auto it = cvec.rbegin();  it != cvec.rend();  ++ it)
+        slice.push_back(*it);
+      static constexpr int expected_slice[] = { 41, 31, 21, 11 };
+      check_contents(slice, expected_slice, 4);
+
+      // Move iterators.
+      test_vector moved;
+      for(auto it = vec.move_begin();  it != vec.move_end();  ++ it)
+        moved.push_back(*it);
+      check_contents(moved, expected_mut2, 4);
+
+      // Element access.
+      ASTERIA_TEST_CHECK(vec[1] == 21);
+      ASTERIA_TEST_CHECK(vec.at(2) == 31);
+      ASTERIA_TEST_CHECK(vec.front() == 11);
+      ASTERIA_TEST_CHECK(vec.back() == 41);
+      ASTERIA_TEST_CHECK(*vec.mut_ptr(0) == 11);
+      ASTERIA_TEST_CHECK(vec.mut_ptr(4) == nullptr);
+      vec.mut(0) = 5;
+      *vec.mut_ptr(1) = 6;
+      vec.mut_front() = 7;
+      vec.mut_back() = 8;
+      static constexpr int expected_mut3[] = { 7, 6, 31, 8 };
+      check_contents(vec, expected_mut3, 4);
+
+      ASTERIA_TEST_CHECK_CATCH(vec.at(4));
+      ASTERIA_TEST_CHECK_CATCH(vec.at(static_cast<test_vector::size_type>(-1)));
+    }
+
+    {
+      // Copy-on-write.
+      test_vector orig({ 1, 2, 3 }, test_alloc(2));
+      test_vector copy(orig);
+      ASTERIA_TEST_CHECK(orig.use_count() == 2);
+      ASTERIA_TEST_CHECK(copy.data() == orig.data());
+
+      copy.mut(1) = 20;
+      ASTERIA_TEST_CHECK(copy.unique());
+      ASTERIA_TEST_CHECK(orig.unique());
+      ASTERIA_TEST_CHECK(copy.data() != orig.data());
+      static constexpr int expected_orig[] = { 1, 2, 3 };
+      static constexpr int expected_copy[] = { 1, 20, 3 };
+      check_contents(orig, expected_orig, 3);
+      check_contents(copy, expected_copy, 3);
+
+      int* ptr = copy.mut_data();
+      ASTERIA_TEST_CHECK(ptr == copy.mut_ptr(0));
+      ptr[0] = 10;
+      static constexpr int expected_copy2[] = { 10, 20, 3 };
+      check_contents(copy, expected_copy2, 3);
+
+      test_vector shared({ 4, 5 }, test_alloc(3));
+      test_vector shared2(shared);
+      ASTERIA_TEST_CHECK(shared2.mut_ptr(0) != nullptr);
+      ASTERIA_TEST_CHECK(shared2.unique());
+      ASTERIA_TEST_CHECK(shared.unique());
+      static constexpr int expected_shared[] = { 4, 5 };
+      check_contents(shared, expected_shared, 2);
+      check_contents(shared2, expected_shared, 2);
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_capacity()
+  {
+    alloc_state::reset();
+
+    {
+      test_vector vec({ 1, 2, 3 }, test_alloc(1));
+      static constexpr int expected[] = { 1, 2, 3 };
+      check_contents(vec, expected, 3);
+      ASTERIA_TEST_CHECK(vec.unique());
+      ASTERIA_TEST_CHECK(vec.use_count() == 1);
+
+      vec.resize(5, 9);
+      static constexpr int expected2[] = { 1, 2, 3, 9, 9 };
+      check_contents(vec, expected2, 5);
+
+      vec.resize(2);
+      check_contents(vec, expected, 2);
+
+      vec.resize(0);
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.capacity() >= 3);
+
+      vec.assign(expected, expected + 3);
+      check_contents(vec, expected, 3);
+
+      vec.assign(size_t(3), 5);
+      static constexpr int fives[] = { 5, 5, 5 };
+      check_contents(vec, fives, 3);
+
+      vec.resize(5);
+      static constexpr int fives_zeros[] = { 5, 5, 5, 0, 0 };
+      check_contents(vec, fives_zeros, 5);
+
+      vec.assign(expected, expected + 3);
+      check_contents(vec, expected, 3);
+
+      vec.reserve(100);
+      ASTERIA_TEST_CHECK(vec.capacity() >= 100);
+      check_contents(vec, expected, 3);
+
+      auto cap = vec.capacity();
+      vec.reserve(10);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap);
+      check_contents(vec, expected, 3);
+
+      vec.shrink_to_fit();
+      ASTERIA_TEST_CHECK(vec.capacity() >= vec.size());
+      ASTERIA_TEST_CHECK(vec.capacity() < cap);
+      check_contents(vec, expected, 3);
+
+      vec.reserve(100);
+      cap = vec.capacity();
+      vec.reserve(0);
+      ASTERIA_TEST_CHECK(vec.capacity() < cap);
+      check_contents(vec, expected, 3);
+
+      // Clear preserves allocation when unique.
+      cap = vec.capacity();
+      vec.clear();
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.size() == 0);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap);
+      ASTERIA_TEST_CHECK(vec.use_count() == 1);
+
+      vec.shrink_to_fit();
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.capacity() == 0);
+
+      // Clearing a shared vector detaches and releases storage.
+      test_vector base({ 1, 2 }, test_alloc(2));
+      test_vector copy(base);
+      copy.clear();
+      ASTERIA_TEST_CHECK(copy.empty());
+      ASTERIA_TEST_CHECK(copy.capacity() == 0);
+      ASTERIA_TEST_CHECK(base.unique());
+      static constexpr int expected3[] = { 1, 2 };
+      check_contents(base, expected3, 2);
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_modifiers()
+  {
+    alloc_state::reset();
+
+    {
+      test_vector vec(test_alloc(1));
+      vec.append(size_t(3));
+      static constexpr int expected[] = { 0, 0, 0 };
+      check_contents(vec, expected, 3);
+
+      vec.append(size_t(2), 5);
+      static constexpr int expected2[] = { 0, 0, 0, 5, 5 };
+      check_contents(vec, expected2, 5);
+
+      vec.append({ 7, 8 });
+      static constexpr int expected3[] = { 0, 0, 0, 5, 5, 7, 8 };
+      check_contents(vec, expected3, 7);
+
+      static constexpr int extra[] = { 9, 10 };
+      vec.append(extra, extra + 2);
+      static constexpr int expected4[] = { 0, 0, 0, 5, 5, 7, 8, 9, 10 };
+      check_contents(vec, expected4, 9);
+
+      vec.emplace_back(11);
+      vec.push_back(12);
+      int lvalue = 13;
+      vec.push_back(lvalue);
+      int rvalue = 14;
+      vec.push_back(move(rvalue));
+      static constexpr int expected5[] = { 0, 0, 0, 5, 5, 7, 8, 9, 10, 11, 12, 13, 14 };
+      check_contents(vec, expected5, 13);
+    }
+
+    {
+      test_vector vec({ 1, 2, 3, 4 }, test_alloc(2));
+
+      vec.insert(2, 9);
+      static constexpr int expected[] = { 1, 2, 9, 3, 4 };
+      check_contents(vec, expected, 5);
+
+      int lvalue = 8;
+      vec.insert(1, lvalue);
+      static constexpr int expected2[] = { 1, 8, 2, 9, 3, 4 };
+      check_contents(vec, expected2, 6);
+
+      vec.insert(0, 7);
+      static constexpr int expected3[] = { 7, 1, 8, 2, 9, 3, 4 };
+      check_contents(vec, expected3, 7);
+
+      vec.insert(2, size_t(2), 6);
+      static constexpr int expected4[] = { 7, 1, 6, 6, 8, 2, 9, 3, 4 };
+      check_contents(vec, expected4, 9);
+
+      vec.insert(1, { 4, 5 });
+      static constexpr int expected5[] = { 7, 4, 5, 1, 6, 6, 8, 2, 9, 3, 4 };
+      check_contents(vec, expected5, 11);
+
+      static constexpr int range[] = { 1, 1 };
+      vec.insert(0, range, range + 2);
+      static constexpr int expected6[] = { 1, 1, 7, 4, 5, 1, 6, 6, 8, 2, 9, 3, 4 };
+      check_contents(vec, expected6, 13);
+
+      // Iterator-based insertions.
+      static constexpr int base_values[] = { 1, 2, 3 };
+      vec.assign(base_values, base_values + 3);
+      auto it = vec.insert(vec.begin() + 1, 9);
+      static constexpr int expected7[] = { 1, 9, 2, 3 };
+      check_contents(vec, expected7, 4);
+      ASTERIA_TEST_CHECK(*it == 9);
+
+      int value = 8;
+      it = vec.insert(vec.begin() + 2, value);
+      static constexpr int expected8[] = { 1, 9, 8, 2, 3 };
+      check_contents(vec, expected8, 5);
+      ASTERIA_TEST_CHECK(*it == 8);
+
+      it = vec.insert(vec.begin(), move(value));
+      static constexpr int expected9[] = { 8, 1, 9, 8, 2, 3 };
+      check_contents(vec, expected9, 6);
+      ASTERIA_TEST_CHECK(*it == 8);
+
+      it = vec.insert(vec.begin() + 1, size_t(2), 6);
+      static constexpr int expected10[] = { 8, 6, 6, 1, 9, 8, 2, 3 };
+      check_contents(vec, expected10, 8);
+      ASTERIA_TEST_CHECK(*it == 6);
+
+      it = vec.insert(vec.end(), { 4, 5 });
+      static constexpr int expected11[] = { 8, 6, 6, 1, 9, 8, 2, 3, 4, 5 };
+      check_contents(vec, expected11, 10);
+      ASTERIA_TEST_CHECK(*it == 4);
+
+      it = vec.insert(vec.begin(), range, range + 2);
+      static constexpr int expected12[] = { 1, 1, 8, 6, 6, 1, 9, 8, 2, 3, 4, 5 };
+      check_contents(vec, expected12, 12);
+      ASTERIA_TEST_CHECK(*it == 1);
+
+      // `erase`.
+      vec.erase(1, 2);
+      static constexpr int expected13[] = { 1, 6, 6, 1, 9, 8, 2, 3, 4, 5 };
+      check_contents(vec, expected13, 10);
+
+      it = vec.erase(vec.begin() + 1);
+      static constexpr int expected14[] = { 1, 6, 1, 9, 8, 2, 3, 4, 5 };
+      check_contents(vec, expected14, 9);
+      ASTERIA_TEST_CHECK(*it == 6);
+
+      it = vec.erase(vec.begin() + 1, vec.begin() + 3);
+      static constexpr int expected15[] = { 1, 9, 8, 2, 3, 4, 5 };
+      check_contents(vec, expected15, 7);
+      ASTERIA_TEST_CHECK(*it == 9);
+
+      vec.erase(vec.size());
+      check_contents(vec, expected15, 7);
+
+      vec.pop_back(2);
+      static constexpr int expected16[] = { 1, 9, 8, 2, 3 };
+      check_contents(vec, expected16, 5);
+
+      vec.pop_back();
+      static constexpr int expected17[] = { 1, 9, 8, 2 };
+      check_contents(vec, expected17, 4);
+
+      // `subvec`.
+      test_vector sub = vec.subvec(1, 2);
+      static constexpr int expected18[] = { 9, 8 };
+      check_contents(sub, expected18, 2);
+
+      test_vector sub2 = vec.subvec(2);
+      static constexpr int expected19[] = { 8, 2 };
+      check_contents(sub2, expected19, 2);
+
+      test_vector sub3 = vec.subvec(vec.size());
+      ASTERIA_TEST_CHECK(sub3.empty());
+
+      test_vector rest({ 1, 2, 3, 4 }, test_alloc(3));
+      rest.erase(1);
+      static constexpr int expected_rest[] = { 1 };
+      check_contents(rest, expected_rest, 1);
+
+      test_vector empty;
+      empty.erase(0);
+      empty.pop_back(0);
+      ASTERIA_TEST_CHECK(empty.empty());
+
+      ASTERIA_TEST_CHECK_CATCH(vec.at(vec.size()));
+      ASTERIA_TEST_CHECK_CATCH(vec.subvec(vec.size() + 1));
+      ASTERIA_TEST_CHECK_CATCH(vec.erase(vec.size() + 1, 1));
+    }
+
+    check_no_leaks();
+  }
+
+static void
+test_exception_safety()
+  {
+    alloc_state::reset();
+
+    // Allocation failure during `push_back`/`append`.
+    for(size_t n = 0;  n != 4;  ++ n) {
+      test_vector vec({ 1, 2, 3 }, test_alloc(1));
+      alloc_state::fail_after(n);
+      try {
+        for(int k = 0;  k != 100;  ++ k)
+          vec.push_back(k);
+        alloc_state::dont_fail();
+        ASTERIA_TEST_CHECK(vec.size() == 103);
+      }
+      catch(::std::bad_alloc&) {
+        alloc_state::dont_fail();
+        ASTERIA_TEST_CHECK(vec.size() >= 3);
+      }
+      alloc_state::dont_fail();
+    }
+
+    // Allocation failure during `reserve`.
+    for(size_t n = 0;  n != 4;  ++ n) {
+      test_vector vec({ 1, 2, 3 }, test_alloc(2));
+      alloc_state::fail_after(n);
+      try {
+        vec.reserve(1000);
+        alloc_state::dont_fail();
+        ASTERIA_TEST_CHECK(vec.capacity() >= 1000);
+      }
+      catch(::std::bad_alloc&) {
+        alloc_state::dont_fail();
+      }
+      alloc_state::dont_fail();
+      static constexpr int expected[] = { 1, 2, 3 };
+      check_contents(vec, expected, 3);
+    }
+
+    // Allocation failure during copy-on-write detach.
+    for(size_t n = 0;  n != 4;  ++ n) {
+      test_vector vec({ 1, 2, 3 }, test_alloc(3));
+      test_vector copy(vec);
+      alloc_state::fail_after(n);
+      try {
+        copy.mut(0) = 9;
+        alloc_state::dont_fail();
+        ASTERIA_TEST_CHECK(copy.at(0) == 9);
+      }
+      catch(::std::bad_alloc&) {
+        alloc_state::dont_fail();
+        static constexpr int expected[] = { 1, 2, 3 };
+        check_contents(vec, expected, 3);
+        check_contents(copy, expected, 3);
+      }
+      alloc_state::dont_fail();
+      ASTERIA_TEST_CHECK(vec.use_count() == 1 || vec.use_count() == 2);
+    }
+
+    // Allocation failure during `subvec`.
+    for(size_t n = 0;  n != 4;  ++ n) {
+      test_vector vec({ 1, 2, 3 }, test_alloc(4));
+      alloc_state::fail_after(n);
+      try {
+        test_vector sub = vec.subvec(1, 2);
+        alloc_state::dont_fail();
+        static constexpr int expected[] = { 2, 3 };
+        check_contents(sub, expected, 2);
+      }
+      catch(::std::bad_alloc&) {
+        alloc_state::dont_fail();
+      }
+      alloc_state::dont_fail();
+      static constexpr int expected2[] = { 1, 2, 3 };
+      check_contents(vec, expected2, 3);
+    }
+
+    check_no_leaks();
+
+    // Element copy/move constructors throwing during copy-on-write detach.
+    for(size_t n = 0;  n != 5;  ++ n) {
+      cow_vector<test_value, test_allocator<test_value>> vec{ test_value(1), test_value(2), test_value(3) };
+      cow_vector<test_value, test_allocator<test_value>> copy(vec);
+      ASTERIA_TEST_CHECK(vec.use_count() == 2);
+
+      tv_fail_after(n);
+      try {
+        copy.mut(0).value = 99;
+        tv_dont_throw();
+        ASTERIA_TEST_CHECK(copy.at(0).value == 99);
+      }
+      catch(::std::exception&) {
+        tv_dont_throw();
+        ASTERIA_TEST_CHECK(vec.size() == 3);
+        ASTERIA_TEST_CHECK(copy.size() == 3);
+        ASTERIA_TEST_CHECK(vec.at(0).value == 1);
+        ASTERIA_TEST_CHECK(copy.at(0).value == 1);
+      }
+      tv_dont_throw();
+    }
+
+    ASTERIA_TEST_CHECK(tv_live == 0);
+    ASTERIA_TEST_CHECK(tv_constructed == tv_destroyed);
+    check_no_leaks();
+
+    // Element move constructor throwing when reallocating unique storage.
+    for(size_t n = 0;  n != 5;  ++ n) {
+      cow_vector<test_value, test_allocator<test_value>> vec;
+      vec.reserve(2);
+      vec.emplace_back(1);
+      vec.emplace_back(2);
+      ASTERIA_TEST_CHECK(vec.unique());
+
+      tv_fail_after(n);
+      try {
+        vec.emplace_back(3);
+        tv_dont_throw();
+        ASTERIA_TEST_CHECK(vec.size() == 3);
+      }
+      catch(::std::exception&) {
+        tv_dont_throw();
+        ASTERIA_TEST_CHECK(vec.size() == 2);
+        ASTERIA_TEST_CHECK(vec.at(0).value == 1);
+        ASTERIA_TEST_CHECK(vec.at(1).value == 2);
+      }
+      tv_dont_throw();
+      ASTERIA_TEST_CHECK(vec.size() >= 2);
+    }
+
+    ASTERIA_TEST_CHECK(tv_live == 0);
+    ASTERIA_TEST_CHECK(tv_constructed == tv_destroyed);
+    check_no_leaks();
+  }
+
+}  // namespace
+
+int
+main()
+  {
+    test_construction();
+    test_iterators_and_access();
+    test_capacity();
+    test_modifiers();
+    test_exception_safety();
+  }

@@ -236,7 +236,7 @@ struct basic_storage
         ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
 
         // Find a spare bucket.
-        size_t orig = noadl::probe_origin(this->bucket_count(), this->hash(qval->first));
+        size_t orig = noadl::probe_origin(this->bucket_count(), this->hash((*qval).first));
         auto qbkt = noadl::linear_probe(this->bkts, orig, orig, this->bucket_count(),
               [&](const bucket_type&) { return false;  });
 
@@ -427,12 +427,12 @@ class storage_handle
       {
         // Decrement the reference count with acquire-release semantics to prevent
         // races on `*qstor`.
-        if((this->m_qstor == nullptr) && (qstor_new == nullptr))
+        if(!this->m_qstor && !qstor_new)
           return;
 
         auto qstor = noadl::exchange(this->m_qstor, qstor_new);
         auto qhead = reinterpret_cast<storage_header*>(noadl::unfancy(qstor));
-        if((qhead != nullptr) && (qhead->nref.decrement() == 0))
+        if(qhead && (qhead->nref.decrement() == 0))
           (*(reinterpret_cast<void (*)(storage_pointer)>(qhead->dtor)))(qstor);
       }
 
@@ -440,7 +440,7 @@ class storage_handle
     void
     do_destroy_storage(storage_pointer qstor) noexcept
       {
-        auto nblk = qstor->nblk;
+        auto nblk = (*qstor).nblk;
         storage_allocator st_alloc(*qstor);
         noadl::destroy(noadl::unfancy(qstor));
         allocator_traits<storage_allocator>::deallocate(st_alloc, qstor, nblk);
@@ -493,7 +493,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return false;
-        return qstor->nref.unique();
+        return (*qstor).nref.unique();
       }
 
     int
@@ -502,7 +502,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return qstor->nref.get();
+        return (*qstor).nref.get();
       }
 
     ASTERIA_PURE
@@ -512,7 +512,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return qstor->bucket_count();
+        return (*qstor).bucket_count();
       }
 
     ASTERIA_PURE
@@ -558,7 +558,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return reinterpret_cast<bucket_type*>(-1);
-        return qstor->bkts;
+        return (*qstor).bkts;
       }
 
     bucket_type*
@@ -567,9 +567,9 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return reinterpret_cast<bucket_type*>(-1);
-        if(!qstor->nref.unique())
+        if(!(*qstor).nref.unique())
           return nullptr;
-        return qstor->bkts;
+        return (*qstor).bkts;
       }
 
     ASTERIA_PURE
@@ -592,13 +592,13 @@ class storage_handle
 
         // Find an equivalent key using linear probing.
         // The load factor is kept below 0.5 so there is always at least one bucket available.
-        size_t orig = noadl::probe_origin(qstor->bucket_count(), qstor->hash(ykey));
-        auto qbkt = noadl::linear_probe(qstor->bkts, orig, orig, qstor->bucket_count(),
+        size_t orig = noadl::probe_origin((*qstor).bucket_count(), (*qstor).hash(ykey));
+        auto qbkt = noadl::linear_probe((*qstor).bkts, orig, orig, (*qstor).bucket_count(),
               [&](const bucket_type& r) { return this->as_key_equal() (r->first, ykey);  });
 
         static_assert(max_load_factor_reciprocal > 1);
         ASTERIA_ASSERT(qbkt);
-        tpos = static_cast<size_type>(qbkt - qstor->bkts);
+        tpos = static_cast<size_type>(qbkt - (*qstor).bkts);
 
         // If probing stopped due to an empty bucket, there is no equivalent key.
         if(!*qbkt)
@@ -614,8 +614,8 @@ class storage_handle
       {
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
-        ASTERIA_ASSERT_MSG(qstor->nref.unique(), "shared storage shall not be modified");
-        ASTERIA_ASSERT_MSG(qstor->nelem < this->capacity(), "no space for new elements");
+        ASTERIA_ASSERT_MSG((*qstor).nref.unique(), "shared storage shall not be modified");
+        ASTERIA_ASSERT_MSG((*qstor).nelem < this->capacity(), "no space for new elements");
 
         // Check whether the key exists already.
         if(this->find(tpos, ykey))
@@ -623,7 +623,7 @@ class storage_handle
 
         // Insert a new element otherwise.
         // Note that `tpos` shall have been set by `find()`.
-        qstor->adopt_value_unchecked(tpos, qstor->allocate_value(forward<paramsT>(params)...));
+        (*qstor).adopt_value_unchecked(tpos, (*qstor).allocate_value(forward<paramsT>(params)...));
         return true;
       }
 
@@ -632,27 +632,27 @@ class storage_handle
       {
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
-        ASTERIA_ASSERT_MSG(qstor->nref.unique(), "shared storage shall not be modified");
+        ASTERIA_ASSERT_MSG((*qstor).nref.unique(), "shared storage shall not be modified");
 
         if(tlen == 0)
           return;
 
         // Clear all buckets in the interval [tpos,tpos+tlen).
         for(size_t k = tpos;  k != tpos + tlen;  ++k)
-          if(auto qval = qstor->extract_value_opt(k))
-            qstor->free_value(qval);
+          if(auto qval = (*qstor).extract_value_opt(k))
+            (*qstor).free_value(qval);
 
         // Relocate elements that are not placed in their immediate locations.
         noadl::linear_probe(
-          qstor->bkts, tpos, tpos + tlen, qstor->bucket_count(),
+          (*qstor).bkts, tpos, tpos + tlen, (*qstor).bucket_count(),
           [&](bucket_type& r) {
             // Clear this bucket temporarily.
             auto qval = r.exchange(nullptr);
             ASTERIA_ASSERT(qval);
-            qstor->nelem -= 1;
+            (*qstor).nelem -= 1;
 
             // Insert it back.
-            qstor->adopt_value_unchecked(qval);
+            (*qstor).adopt_value_unchecked(qval);
             return false;
           });
       }
@@ -663,17 +663,18 @@ class storage_handle
       {
         // Allocate an array of `storage` of the same capacity as `sth`.
         ASTERIA_ASSERT(this != &sth);
-        ASTERIA_ASSERT(sth.m_qstor);
+        auto qold = sth.m_qstor;
+        ASTERIA_ASSERT(qold);
         storage_allocator st_alloc(this->as_allocator());
-        auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, sth.m_qstor->nblk);
+        auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, (*qold).nblk);
         noadl::construct(noadl::unfancy(qstor),
                  reinterpret_cast<void (*)(...)>(this->do_destroy_storage),
-                 this->as_allocator(), this->as_hasher(), sth.m_qstor->nblk);
+                 this->as_allocator(), this->as_hasher(), (*qold).nblk);
 
         // Set up the new storage and copy elements into the new storage.
         this->do_reset(qstor);
-        storage_traits<allocator_type, storage>::dispatch_clone(*qstor, *(sth.m_qstor));
-        return qstor->bkts;
+        storage_traits<allocator_type, storage>::dispatch_clone(*qstor, *qold);
+        return (*qstor).bkts;
       }
 
     ASTERIA_NEVER_INLINE
@@ -690,7 +691,7 @@ class storage_handle
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return qstor->bkts;
+        return (*qstor).bkts;
       }
 
     void
@@ -703,9 +704,9 @@ class storage_handle
 #ifdef ASTERIA_DEBUG
         // Ensure there are no duplicate keys.
         size_type tpos;
-        for(size_t k = 0;  k != qstor->bucket_count();  ++k)
-          if(auto qval = qstor->bkts[k].get())
-            ASTERIA_ASSERT(!sth.find(tpos, qval->first));
+        for(size_t k = 0;  k != (*qstor).bucket_count();  ++k)
+          if(auto qval = (*qstor).bkts[k].get())
+            ASTERIA_ASSERT(!sth.find(tpos, (*qval).first));
 #endif
 
         // Copy/move old elements from `sth`.

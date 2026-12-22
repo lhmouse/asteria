@@ -126,11 +126,11 @@ class storage_handle
       {
         // Decrement the reference count with acquire-release semantics to prevent
         // races on `*qstor`.
-        if((this->m_qstor == nullptr) && (qstor_new == nullptr))
+        if(!this->m_qstor && !qstor_new)
           return;
 
         auto qstor = noadl::exchange(this->m_qstor, qstor_new);
-        if((qstor != nullptr) && (qstor->nref.decrement() == 0))
+        if(qstor && ((*qstor).nref.decrement() == 0))
           this->do_destroy_storage(qstor);
       }
 
@@ -138,7 +138,7 @@ class storage_handle
     void
     do_destroy_storage(storage_pointer qstor) noexcept
       {
-        auto nblk = qstor->nblk;
+        auto nblk = (*qstor).nblk;
         storage_allocator st_alloc(*qstor);
         noadl::destroy(noadl::unfancy(qstor));
         allocator_traits<storage_allocator>::deallocate(st_alloc, qstor, nblk);
@@ -165,7 +165,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return false;
-        return qstor->nref.unique();
+        return (*qstor).nref.unique();
       }
 
     int
@@ -174,7 +174,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return qstor->nref.get();
+        return (*qstor).nref.get();
       }
 
     ASTERIA_PURE
@@ -184,7 +184,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return storage::max_nchar_for_nblk(qstor->nblk);
+        return storage::max_nchar_for_nblk((*qstor).nblk);
       }
 
     size_type
@@ -223,7 +223,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return nullptr;
-        return qstor->data;
+        return (*qstor).data;
       }
 
     value_type*
@@ -232,9 +232,9 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return nullptr;
-        if(!qstor->nref.unique())
+        if(!(*qstor).nref.unique())
           return nullptr;
-        return qstor->data;
+        return (*qstor).data;
       }
 
     ASTERIA_NEVER_INLINE
@@ -254,15 +254,15 @@ class storage_handle
 
         // Add a null character anyway. The user still has to keep track of it
         // if the storage is not fully utilized.
-        qstor->data[cap] = value_type();
+        (*qstor).data[cap] = value_type();
 
         // Copy characters into the new block. This shall not throw exceptions.
-        auto end = noadl::xmempcpy(qstor->data, src, len);
+        auto end = noadl::xmempcpy((*qstor).data, src, len);
         *end = value_type();
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return qstor->data;
+        return (*qstor).data;
       }
 
     void
@@ -276,7 +276,7 @@ class storage_handle
       {
         auto qstor = other.m_qstor;
         if(qstor)
-          qstor->nref.increment();
+          (*qstor).nref.increment();
         this->do_reset(qstor);
       }
 
