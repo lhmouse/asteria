@@ -289,7 +289,7 @@ struct storage_traits
                    storage_type& /*st_new*/, const storage_type& /*st_old*/)
       {
         noadl::sprintf_and_throw<domain_error>(
-              "cow_hashmap: `%s` not copy-constructible",
+              "cow_hashmap: `%s` is not copy-constructible",
               typeid(value_type).name());
       }
 
