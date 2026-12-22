@@ -13,12 +13,8 @@ struct storage_header
     mutable reference_counter<int> nref = { };
 
     unknown_function* dtor;
-    size_t nelem;
-
-    // This is the number of uninitialized elements in the beginning.
-    // This field is paramount for exception safety.
-    // It shall be zero for a fully initialized block.
-    size_t nskip;
+    size_t bpos;
+    size_t epos;
   };
 
 template<typename allocT>
@@ -34,16 +30,16 @@ struct basic_storage
     size_type nblk;
     union { value_type data[1];  };
 
-    basic_storage(unknown_function* xdtor, size_t xnskip, const allocator_type& xalloc,
-          size_type xnblk)
+    basic_storage(unknown_function* xdtor, const allocator_type& xalloc,
+          size_t insert_pos, size_type xnblk)
           noexcept(is_nothrow_copy_constructible<allocator_type>::value)
       :
         allocator_wrapper_base_for<allocT>::type(xalloc),
         nblk(xnblk)
       {
         this->dtor = xdtor;
-        this->nelem = xnskip;
-        this->nskip = xnskip;
+        this->bpos = insert_pos;
+        this->epos = insert_pos;
 
 #ifdef ASTERIA_DEBUG
         ::std::memset(static_cast<void*>(this->data), '*',
@@ -54,12 +50,12 @@ struct basic_storage
     ~basic_storage()
       {
         // Destroy all elements backwards.
-        size_t off = this->nelem;
-        while(off-- != this->nskip)
-          allocator_traits<allocator_type>::destroy(*this, this->data + off);
+        size_t before_bpos = this->bpos - 1;
+        for(size_t k = this->epos - 1;  k != before_bpos;  --k)
+          allocator_traits<allocator_type>::destroy(*this, this->data + k);
 
 #ifdef ASTERIA_DEBUG
-        this->nelem = static_cast<size_type>(0xBAD1BEEF);
+        this->bpos = this->epos = static_cast<size_type>(0xBAD1BEEF);
         ::std::memset(static_cast<void*>(this->data), '~',
                  sizeof(value_type) + (this->nblk - 1) * sizeof(basic_storage));
 #endif
@@ -90,11 +86,11 @@ struct basic_storage
     emplace_back_unchecked(paramsT&&... params)
       {
         ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
-        ASTERIA_ASSERT_MSG(this->nelem < max_nelem_for_nblk(this->nblk), "no space for new elements");
+        ASTERIA_ASSERT_MSG(this->epos < this->max_nelem_for_nblk(this->nblk), "no space for new elements");
 
-        size_t off = this->nelem;
+        size_t off = this->epos;
         allocator_traits<allocator_type>::construct(*this, this->data + off, forward<paramsT>(params)...);
-        this->nelem = static_cast<size_type>(off + 1U);
+        this->epos = static_cast<size_type>(off + 1U);
         return this->data[off];
       }
 
@@ -102,10 +98,10 @@ struct basic_storage
     pop_back_unchecked() noexcept
       {
         ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
-        ASTERIA_ASSERT_MSG(this->nelem > 0, "no element to pop");
+        ASTERIA_ASSERT_MSG(this->epos > this->bpos, "no element to pop");
 
-        size_t off = this->nelem - 1U;
-        this->nelem = static_cast<size_type>(off);
+        size_t off = this->epos - 1U;
+        this->epos = static_cast<size_type>(off);
         allocator_traits<allocator_type>::destroy(*this, this->data + off);
       }
   };
@@ -135,14 +131,14 @@ struct storage_traits
                 size_t prepend_count, size_t append_from, size_t append_count)
       {
         if(prepend_count != 0) {
-          ::std::memcpy(st_new.data + st_new.nskip - prepend_count,
+          ::std::memcpy(st_new.data + st_new.bpos - prepend_count,
                         st_old.data + prepend_from, sizeof(value_type) * prepend_count);
-          st_new.nskip -= prepend_count;
+          st_new.bpos -= prepend_count;
         }
         if(append_count != 0) {
-          ::std::memcpy(st_new.data + st_new.nelem, st_old.data + append_from,
+          ::std::memcpy(st_new.data + st_new.epos, st_old.data + append_from,
                         sizeof(value_type) * append_count);
-          st_new.nelem += append_count;
+          st_new.epos += append_count;
         }
       }
 
@@ -153,33 +149,33 @@ struct storage_traits
                 size_t prepend_count, size_t append_from, size_t append_count)
       {
         if(st_old.nref.unique()) {
-          size_t pos = st_new.nskip;
+          size_t pos = st_new.bpos;
           for(size_t k = prepend_count;  k != 0;  ) {
             --k;
             --pos;
             allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
                          ::std::move_if_noexcept(st_old.data[prepend_from + k]));
-            st_new.nskip = pos;
+            st_new.bpos = pos;
           }
           for(size_t k = 0;  k != append_count;  ++k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nelem,
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.epos,
                          ::std::move_if_noexcept(st_old.data[append_from + k]));
-            st_new.nelem += 1;
+            st_new.epos += 1;
           }
         }
         else {
-          size_t pos = st_new.nskip;
+          size_t pos = st_new.bpos;
           for(size_t k = prepend_count;  k != 0;  ) {
             --k;
             --pos;
             allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
                          st_old.data[prepend_from + k]);
-            st_new.nskip = pos;
+            st_new.bpos = pos;
           }
           for(size_t k = 0;  k != append_count;  ++k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nelem,
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.epos,
                          st_old.data[append_from + k]);
-            st_new.nelem += 1;
+            st_new.epos += 1;
           }
         }
       }
@@ -191,18 +187,18 @@ struct storage_traits
                 size_t append_from, size_t append_count)
       {
         if(st_old.nref.unique()) {
-          size_t pos = st_new.nskip;
+          size_t pos = st_new.bpos;
           for(size_t k = prepend_count;  k != 0;  ) {
             --k;
             --pos;
             allocator_traits<allocator_type>::construct(st_new, st_new.data + pos,
                          ::std::move_if_noexcept(st_old.data[prepend_from + k]));
-            st_new.nskip = pos;
+            st_new.bpos = pos;
           }
           for(size_t k = 0;  k != append_count;  ++k) {
-            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.nelem,
+            allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.epos,
                          ::std::move_if_noexcept(st_old.data[append_from + k]));
-            st_new.nelem += 1;
+            st_new.epos += 1;
           }
         }
         else
@@ -216,23 +212,23 @@ struct storage_traits
     dispatch_transfer(storage_type& st_new, storage_type& st_old, size_t prepend_from,
                       size_t prepend_count, size_t append_from, size_t append_count)
       {
-        ASTERIA_ASSERT(st_new.nskip <= st_new.nelem);
-        ASTERIA_ASSERT(st_new.nelem <= st_new.max_nelem_for_nblk(st_new.nblk));
+        ASTERIA_ASSERT(st_new.bpos <= st_new.epos);
+        ASTERIA_ASSERT(st_new.epos <= st_new.max_nelem_for_nblk(st_new.nblk));
 
-        ASTERIA_ASSERT(st_old.nskip <= prepend_from);
-        ASTERIA_ASSERT(prepend_from <= st_old.nelem);
-        ASTERIA_ASSERT(prepend_count <= st_old.nelem - prepend_from);
-        ASTERIA_ASSERT(prepend_count <= st_new.nskip);
-        ASTERIA_ASSERT(st_old.nskip <= append_from);
-        ASTERIA_ASSERT(append_from <= st_old.nelem);
-        ASTERIA_ASSERT(append_count <= st_old.nelem - append_from);
-        ASTERIA_ASSERT(append_count <= st_new.max_nelem_for_nblk(st_new.nblk) - st_new.nelem);
+        ASTERIA_ASSERT(st_old.bpos <= prepend_from);
+        ASTERIA_ASSERT(prepend_from <= st_old.epos);
+        ASTERIA_ASSERT(prepend_count <= st_old.epos - prepend_from);
+        ASTERIA_ASSERT(prepend_count <= st_new.bpos);
+        ASTERIA_ASSERT(st_old.bpos <= append_from);
+        ASTERIA_ASSERT(append_from <= st_old.epos);
+        ASTERIA_ASSERT(append_count <= st_old.epos - append_from);
+        ASTERIA_ASSERT(append_count <= st_new.max_nelem_for_nblk(st_new.nblk) - st_new.epos);
 
         return do_transfer(
-            is_move_constructible<value_type>(),              // 1. movable
+            is_move_constructible<value_type>(),              // movable
             conjunction<is_trivially_copyable<value_type>,
-                        is_std_allocator<allocator_type>>(),  // 2. trivial
-            is_copy_constructible<value_type>(),              // 3. copyable
+                        is_std_allocator<allocator_type>>(),  // trivial
+            is_copy_constructible<value_type>(),              // copyable
             st_new, st_old, prepend_from, prepend_count, append_from, append_count);
       }
   };
@@ -360,7 +356,8 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return storage::max_nelem_for_nblk((*qstor).nblk);
+        return storage::max_nelem_for_nblk((*qstor).nblk)
+               - reinterpret_cast<const storage_header&>(*qstor).bpos;
       }
 
     size_type
@@ -399,7 +396,7 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return reinterpret_cast<value_type*>(-1);
-        return (*qstor).data;
+        return (*qstor).data + reinterpret_cast<const storage_header&>(*qstor).bpos;
       }
 
     value_type*
@@ -410,7 +407,7 @@ class storage_handle
           return reinterpret_cast<value_type*>(-1);
         if(!(*qstor).nref.unique())
           return nullptr;
-        return (*qstor).data;
+        return (*qstor).data + reinterpret_cast<const storage_header&>(*qstor).bpos;
       }
 
     ASTERIA_PURE
@@ -420,7 +417,8 @@ class storage_handle
         auto qstor = this->m_qstor;
         if(!qstor)
           return 0;
-        return reinterpret_cast<const storage_header&>(*qstor).nelem;
+        return reinterpret_cast<const storage_header&>(*qstor).epos
+               - reinterpret_cast<const storage_header&>(*qstor).bpos;
       }
 
     template<typename... paramsT>
@@ -465,24 +463,23 @@ class storage_handle
 
     ASTERIA_NEVER_INLINE
     value_type*
-    reallocate_reserve(size_type nskip, size_type cap)
+    reallocate_reserve(size_type insert_pos, size_type cap)
       {
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
-        ASTERIA_ASSERT(nskip <= cap);
-        auto nblk = storage::min_nblk_for_nelem(cap);
+        auto nblk = storage::min_nblk_for_nelem(this->check_size_add(insert_pos, cap));
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(::std::addressof(*qstor),
-                 reinterpret_cast<unknown_function*>(this->do_destroy_storage), nskip,
-                 this->as_allocator(), nblk);
+                 reinterpret_cast<unknown_function*>(this->do_destroy_storage),
+                 this->as_allocator(), insert_pos, nblk);
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return (*qstor).data;
+        return (*qstor).data + reinterpret_cast<const storage_header&>(*qstor).bpos;
       }
 
     void
-    reallocate_finish(storage_handle& sth, size_type nskip)
+    reallocate_finish(storage_handle& sth, size_type insert_pos)
       {
         ASTERIA_ASSERT(this != &sth);
         auto qstor = this->m_qstor;
@@ -491,8 +488,12 @@ class storage_handle
         // Copy/move old elements from `sth`.
         if(sth.m_qstor)
           storage_traits<allocator_type, storage>::dispatch_transfer(
-                *qstor, *(sth.m_qstor), (*(sth.m_qstor)).nskip,
-                nskip - (*(sth.m_qstor)).nskip, nskip, (*(sth.m_qstor)).nelem - nskip);
+                *qstor, *(sth.m_qstor),
+                reinterpret_cast<const storage_header&>(*(sth.m_qstor)).bpos,
+                insert_pos,
+                reinterpret_cast<const storage_header&>(*(sth.m_qstor)).bpos + insert_pos,
+                reinterpret_cast<const storage_header&>(*(sth.m_qstor)).epos
+                  - reinterpret_cast<const storage_header&>(*(sth.m_qstor)).bpos - insert_pos);
       }
 
     void
