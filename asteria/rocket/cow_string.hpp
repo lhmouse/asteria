@@ -524,7 +524,7 @@ class basic_cow_string
       {
         return (this->size() < n)
                  ? this->append(n - this->size(), c)
-                 : this->pop_back(this->size() - n);
+                 : this->pop_back_n(this->size() - n);
       }
 
     constexpr
@@ -859,13 +859,13 @@ class basic_cow_string
     basic_cow_string&
     operator>>(size_type n) &
       {
-        return this->pop_back(n);
+        return this->pop_back_n(n);
       }
 
     basic_cow_string&&
     operator>>(size_type n) &&
       {
-        return move(this->pop_back(n));
+        return move(this->pop_back_n(n));
       }
 
     basic_cow_string&
@@ -1110,7 +1110,14 @@ class basic_cow_string
 
     // N.B. The return type and parameter are non-standard extensions.
     basic_cow_string&
-    pop_back(size_type n = 1)
+    pop_back()
+      {
+        return this->pop_back_n(1);
+      }
+
+    // N.B. The return type and parameter are non-standard extensions.
+    basic_cow_string&
+    pop_back_n(size_type n)
       {
         ASTERIA_ASSERT_MSG(n <= this->size(), "no enough characters to pop");
         if(n == 0)

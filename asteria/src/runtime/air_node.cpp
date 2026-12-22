@@ -3826,7 +3826,7 @@ solidify(AVM_Rod& rod) const
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
                     val.erase(0, n);
-                    val.append(n);
+                    val.append_n(n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -3874,15 +3874,15 @@ solidify(AVM_Rod& rod) const
                     // string >>> ; bytewise, fixed-width
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
-                    val.pop_back(n);
+                    val.pop_back_n(n);
                     val.insert(0, n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array >>> ; element-wise, fixed-width
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
-                    val.pop_back(n);
-                    val.insert(0, n);
+                    val.pop_back_n(n);
+                    val.insert_n(0, n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -3938,7 +3938,7 @@ solidify(AVM_Rod& rod) const
                     // array <<< ; element-wise, variable-width
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, PTRDIFF_MAX);
-                    val.append(n);
+                    val.append_n(n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -3985,13 +3985,13 @@ solidify(AVM_Rod& rod) const
                     // string <<< ; bytewise, variable-width
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
-                    val.pop_back(n);
+                    val.pop_back_n(n);
                   }
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, variable-width
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
-                    val.pop_back(n);
+                    val.pop_back_n(n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -5632,7 +5632,7 @@ solidify(AVM_Rod& rod) const
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
                     val.erase(0, n);
-                    val.append(n);
+                    val.append_n(n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -5674,15 +5674,15 @@ solidify(AVM_Rod& rod) const
                     // string >>> ; bytewise, fixed-width
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
-                    val.pop_back(n);
+                    val.pop_back_n(n);
                     val.insert(0, n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array >>> ; element-wise, fixed-width
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
-                    val.pop_back(n);
-                    val.insert(0, n);
+                    val.pop_back_n(n);
+                    val.insert_n(0, n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -5732,7 +5732,7 @@ solidify(AVM_Rod& rod) const
                     // array <<< ; element-wise, variable-width
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(irhs, 0, PTRDIFF_MAX);
-                    val.append(n);
+                    val.append_n(n);
                   }
                   else
                     throw Runtime_Error(xtc_format,
@@ -5773,13 +5773,13 @@ solidify(AVM_Rod& rod) const
                     // string <<< ; bytewise, variable-width
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
-                    val.pop_back(n);
+                    val.pop_back_n(n);
                   }
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, variable-width
                     V_array& val = lhs.open_array();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
-                    val.pop_back(n);
+                    val.pop_back_n(n);
                   }
                   else
                     throw Runtime_Error(xtc_format,

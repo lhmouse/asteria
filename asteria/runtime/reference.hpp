@@ -205,7 +205,7 @@ class Reference
           this->do_throw_not_dereferenceable();
 
         if(count <= subs->size())
-          subs->pop_back(count);
+          subs->pop_back_n(count);
         else
           this->m_stor.emplace<St_void>();
         return *this;

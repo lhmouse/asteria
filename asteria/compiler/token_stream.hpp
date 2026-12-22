@@ -89,7 +89,7 @@ class Token_Stream
     void
     shift(size_t count = 1)
       {
-        this->m_rtoks.pop_back(count);
+        this->m_rtoks.pop_back_n(count);
       }
 
     void

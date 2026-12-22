@@ -31,7 +31,7 @@ read_execute_print_single()
     while(libedit_gets(linestr)) {
       // Remove trailing new line characters, if any.
       more = linestr.ends_with("\n");
-      linestr.pop_back(more);
+      linestr.pop_back_n(more);
       repl_source.append(linestr);
 
       if(!heredoc.empty()) {
@@ -78,7 +78,7 @@ read_execute_print_single()
       if(!repl_source.ends_with(heredoc))
         return repl_printf("\n! heredoc not terminated properly");
 
-      repl_source.pop_back(heredoc.size());
+      repl_source.pop_back_n(heredoc.size());
     }
 
     // Remove leading and trailing blank lines.

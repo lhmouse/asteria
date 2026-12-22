@@ -939,7 +939,7 @@ do_print_to(const Unified_Sink& usink, Indent& indent, const Value& root)
         }
 
         // end
-        indent.cur.pop_back(indent.add.size());
+        indent.cur.pop_back_n(indent.add.size());
         usink.putn(indent.cur.data(), indent.cur.size());
         usink.putc(']');
       }
@@ -958,7 +958,7 @@ do_print_to(const Unified_Sink& usink, Indent& indent, const Value& root)
         }
 
         // end
-        indent.cur.pop_back(indent.add.size());
+        indent.cur.pop_back_n(indent.add.size());
         usink.putn(indent.cur.data(), indent.cur.size());
         usink.putc('}');
       }
