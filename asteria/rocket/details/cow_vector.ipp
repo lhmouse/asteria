@@ -230,7 +230,7 @@ struct storage_traits
         }
         else
           noadl::sprintf_and_throw<domain_error>(
-                "cow_vector: `%s` not copy-constructible",
+                "cow_vector: `%s` is not copy-constructible",
                 typeid(value_type).name());
       }
 

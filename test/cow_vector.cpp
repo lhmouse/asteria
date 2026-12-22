@@ -537,8 +537,9 @@ test_front_gap()
     }
 
     {
-      // Popping all elements leaves the whole allocation as a gap, which is
-      // reused by the next insertion at the beginning.
+      // Popping all elements leaves the whole allocation as a gap. Insertion
+      // into the empty vector starts at the end of the gap, as the
+      // front-insertion path is only used by non-empty vectors.
       test_vector vec({ 1, 2, 3 }, test_alloc(2));
       const int* p0 = vec.data();
       auto cap0 = vec.capacity();
@@ -559,7 +560,8 @@ test_front_gap()
       vec.insert(0, 9);
       static constexpr int expected[] = { 9 };
       check_contents(vec, expected, 1);
-      ASTERIA_TEST_CHECK(vec.data() == p0 + 2);
+      ASTERIA_TEST_CHECK(vec.data() == p0 + 3);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap0 - 3);
       ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
     }
 
@@ -808,6 +810,66 @@ test_front_gap()
       ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
     }
 
+    {
+      // `reserve()` shall not reallocate if the requested capacity does not
+      // exceed the current one, even if the latter is not a whole number of
+      // storage blocks owing to the gap before the first element.
+      test_vector vec({ 1, 2, 3, 4, 5 }, test_alloc(12));
+      vec.pop_front(2);
+      static constexpr int expected[] = { 3, 4, 5 };
+      check_contents(vec, expected, 3);
+
+      auto cap = vec.capacity();
+      const int* p0 = vec.data();
+      auto allocs = alloc_total_allocs;
+
+      vec.reserve(cap);
+      ASTERIA_TEST_CHECK(vec.capacity() == cap);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+      check_contents(vec, expected, 3);
+
+      vec.reserve(cap + 1);
+      ASTERIA_TEST_CHECK(vec.capacity() >= cap + 1);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+      check_contents(vec, expected, 3);
+
+      // `shrink_to_fit()` shall not reallocate if the capacity of the new
+      // allocation would not be smaller.
+      auto cap2 = vec.capacity();
+      const int* p1 = vec.data();
+      auto allocs2 = alloc_total_allocs;
+      vec.shrink_to_fit();
+      ASTERIA_TEST_CHECK(vec.capacity() == cap2);
+      ASTERIA_TEST_CHECK(vec.data() == p1);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs2);
+      check_contents(vec, expected, 3);
+    }
+
+    {
+      // `shrink_to_fit()` and `reserve(0)` shall reclaim the space left behind
+      // after elements are popped from the front, even if `capacity()` has
+      // become tight already.
+      test_vector vec({ 7 }, test_alloc(13));
+      vec.reserve(100);
+      auto cap = vec.capacity();
+      ASTERIA_TEST_CHECK(cap > 100);
+
+      // Fill the entire allocation, then pop all but the last element from the
+      // front, leaving a large gap before it.
+      vec.insert(vec.end(), cap - 1, 7);
+      vec.pop_front(cap - 1);
+      static constexpr int expected[] = { 7 };
+      check_contents(vec, expected, 1);
+      ASTERIA_TEST_CHECK(vec.capacity() == 1);
+
+      auto allocs = alloc_total_allocs;
+      vec.reserve(0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs + 1);
+      ASTERIA_TEST_CHECK(vec.capacity() == 1);
+      check_contents(vec, expected, 1);
+    }
+
     check_no_leaks();
   }
 
@@ -843,6 +905,29 @@ test_modifiers()
       vec.push_back(move(rvalue));
       static constexpr int expected5[] = { 0, 0, 0, 5, 5, 7, 8, 9, 10, 11, 12, 13, 14 };
       check_contents(vec, expected5, 13);
+    }
+
+    {
+      // Appending to an empty vector with spare room at the end shall not
+      // reallocate, and repeated `clear()`/`append()` cycles shall neither
+      // reallocate nor grow the allocation.
+      test_vector vec(test_alloc(4));
+      vec.reserve(100);
+      auto cap = vec.capacity();
+      auto allocs = alloc_total_allocs;
+
+      static constexpr int extra[] = { 4, 5 };
+      for(int k = 0;  k != 10;  ++ k) {
+        vec.append(size_t(1), k);
+        vec.clear();
+        vec.append({ k });
+        vec.clear();
+        vec.append(extra, extra + 1);
+        vec.clear();
+      }
+      ASTERIA_TEST_CHECK(vec.empty());
+      ASTERIA_TEST_CHECK(vec.capacity() == cap);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
     }
 
     {
