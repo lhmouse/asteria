@@ -81,7 +81,7 @@ class basic_linear_buffer
       :
         m_stor(alloc)
       {
-        if(ASTERIA_EXPECT(this->m_stor.as_allocator() == alloc)) {
+        if(ASTERIA_EXPECT(this->m_stor.as_allocator() == other.m_stor.as_allocator())) {
           // If the allocators compare equal, they can deallocate memory allocated by each other.
           this->do_exchange_with(other);
         }
