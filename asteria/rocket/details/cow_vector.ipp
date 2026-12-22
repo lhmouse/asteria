@@ -465,38 +465,6 @@ class storage_handle
 
     ASTERIA_NEVER_INLINE
     value_type*
-    reallocate_clone(storage_handle& sth)
-      {
-        // Get the number of existent elements.
-        // Note that `sth` shall not be empty prior to this call.
-        ASTERIA_ASSERT(sth.m_qstor);
-        auto len = sth.size();
-
-        // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
-        auto nblk = (*(sth.m_qstor)).nblk;
-        storage_allocator st_alloc(this->as_allocator());
-        auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
-        noadl::construct(::std::addressof(*qstor),
-                 reinterpret_cast<unknown_function*>(this->do_destroy_storage), len,
-                 this->as_allocator(), nblk);
-
-        if(len != 0)
-          try {
-            // Copy/move old elements from `sth`.
-            storage_traits<allocator_type, storage>::dispatch_transfer(*qstor, *(sth.m_qstor), 0, len, 0, 0);
-          }
-          catch(...) {
-            this->do_destroy_storage(qstor);
-            throw;
-          }
-
-        // Set up the new storage.
-        this->do_reset(qstor);
-        return (*qstor).data;
-      }
-
-    ASTERIA_NEVER_INLINE
-    value_type*
     reallocate_reserve(size_type nskip, size_type cap)
       {
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
