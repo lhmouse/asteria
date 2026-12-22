@@ -276,7 +276,8 @@ class cow_hashmap
         // Reallocate the storage. The length is left intact.
         // Note that this function shall preserve indices of buckets of cloned elements
         // in the new table.
-        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
+        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(),
+                           this->m_sth.as_key_equal());
         bkts = sth.reallocate_clone_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
         return bkts;
@@ -428,7 +429,8 @@ class cow_hashmap
           return *this;
 
         // Allocate new storage.
-        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
+        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(),
+                           this->m_sth.as_key_equal());
         sth.reallocate_reserve(rcap);
         sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
@@ -450,7 +452,8 @@ class cow_hashmap
           return *this;
 
         // Allocate new storage.
-        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
+        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(),
+                           this->m_sth.as_key_equal());
         sth.reallocate_reserve(rcap);
         sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
@@ -517,7 +520,8 @@ class cow_hashmap
           return *this;
 
         // Allocate new storage.
-        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(), this->m_sth.as_key_equal());
+        storage_handle sth(this->m_sth.as_allocator(), this->m_sth.as_hasher(),
+                           this->m_sth.as_key_equal());
         sth.reallocate_reserve(rcap);
         sth.reallocate_finish(this->m_sth);
         this->m_sth.exchange_with(sth);
@@ -643,7 +647,8 @@ class cow_hashmap
         }
 
         // Check for equivalent keys before reallocation.
-        // If one is found, `tpos` will point at that bucket, so we can return an iterator to it.
+        // If one is found, `tpos` will point at that bucket, so we can return
+        // an iterator to it.
         if(this->m_sth.find(tpos, ykey))
           return { iterator(this->do_mut_buckets(), tpos, this->bucket_count()), false };
 
