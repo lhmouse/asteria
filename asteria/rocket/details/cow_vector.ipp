@@ -148,13 +148,13 @@ struct storage_traits
           for(size_t off = 1;  off <= count;  ++off) {
             allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.bpos - 1,
                                                         move(st_old.data[st_old.epos - off]));
-            --st_new.bpos;
+            st_new.bpos --;
           }
         else
           for(size_t off = 1;  off <= count;  ++off) {
             allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.bpos - 1,
                                                         st_old.data[st_old.epos - off]);
-            --st_new.bpos;
+            st_new.bpos --;
           }
       }
 
@@ -169,7 +169,7 @@ struct storage_traits
           for(size_t off = 1;  off <= count;  ++off) {
             allocator_traits<allocator_type>::construct(st_new, st_new.data + st_new.bpos - 1,
                                                         move(st_old.data[st_old.epos - off]));
-            --st_new.bpos;
+            st_new.bpos --;
           }
         else
           noadl::sprintf_and_throw<domain_error>(
@@ -484,7 +484,7 @@ class storage_handle
         auto len = sth.size();
 
         // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
-        auto nblk = storage::min_nblk_for_nelem(sth.capacity());
+        auto nblk = storage::min_nblk_for_nelem(sth.size());
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(noadl::unfancy(qstor),
