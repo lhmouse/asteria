@@ -81,6 +81,25 @@ struct basic_storage
         return (nblk - 1) * sizeof(basic_storage) / sizeof(value_type) + 1;
       }
 
+    size_t
+    capacity_front() const noexcept
+      {
+        return this->bpos;
+      }
+
+    template<typename... paramsT>
+    value_type&
+    emplace_front_unchecked(paramsT&&... params)
+      {
+        ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
+        ASTERIA_ASSERT_MSG(this->bpos != 0, "no space for new elements");
+
+        size_t off = this->bpos - 1U;
+        allocator_traits<allocator_type>::construct(*this, this->data + off, forward<paramsT>(params)...);
+        this->bpos = static_cast<size_type>(off);
+        return this->data[off];
+      }
+
     template<typename... paramsT>
     value_type&
     emplace_back_unchecked(paramsT&&... params)
@@ -92,6 +111,17 @@ struct basic_storage
         allocator_traits<allocator_type>::construct(*this, this->data + off, forward<paramsT>(params)...);
         this->epos = static_cast<size_type>(off + 1U);
         return this->data[off];
+      }
+
+    void
+    pop_front_unchecked() noexcept
+      {
+        ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
+        ASTERIA_ASSERT_MSG(this->epos > this->bpos, "no element to pop");
+
+        size_t off = this->bpos;
+        this->bpos = static_cast<size_type>(off + 1U);
+        allocator_traits<allocator_type>::destroy(*this, this->data + off);
       }
 
     void
@@ -351,6 +381,16 @@ class storage_handle
 
     ASTERIA_PURE
     size_type
+    capacity_front() const noexcept
+      {
+        auto qstor = this->m_qstor;
+        if(!qstor)
+          return 0;
+        return reinterpret_cast<const storage_header&>(*qstor).bpos;
+      }
+
+    ASTERIA_PURE
+    size_type
     capacity() const noexcept
       {
         auto qstor = this->m_qstor;
@@ -423,6 +463,23 @@ class storage_handle
 
     template<typename... paramsT>
     value_type&
+    emplace_front_unchecked(paramsT&&... params)
+      {
+        auto qstor = this->m_qstor;
+        ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
+        return (*qstor).emplace_front_unchecked(forward<paramsT>(params)...);
+      }
+
+    void
+    pop_front_unchecked() noexcept
+      {
+        auto qstor = this->m_qstor;
+        ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
+        (*qstor).pop_front_unchecked();
+      }
+
+    template<typename... paramsT>
+    value_type&
     emplace_back_unchecked(paramsT&&... params)
       {
         auto qstor = this->m_qstor;
@@ -436,6 +493,31 @@ class storage_handle
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
         (*qstor).pop_back_unchecked();
+      }
+
+    template<typename... paramsT>
+    void
+    prepend_n_unchecked(size_t total, const paramsT&... params)
+      {
+        for(size_t k = 0;  k != total;  ++k)
+          this->emplace_front_unchecked(params...);
+      }
+
+    template<typename inputT>
+    void
+    prepend_range_unchecked(inputT first, inputT last)
+      {
+        for(auto it = ::std::make_reverse_iterator(move(last)),
+                 end = ::std::make_reverse_iterator(move(first));
+              it != end;  ++it)
+          this->emplace_front_unchecked(*it);
+      }
+
+    void
+    pop_front_n_unchecked(size_t total) noexcept
+      {
+        for(size_t k = 0;  k != total;  ++k)
+          this->pop_front_unchecked();
       }
 
     template<typename... paramsT>
@@ -455,7 +537,7 @@ class storage_handle
       }
 
     void
-    pop_n_unchecked(size_t total) noexcept
+    pop_back_n_unchecked(size_t total) noexcept
       {
         for(size_t k = 0;  k != total;  ++k)
           this->pop_back_unchecked();
