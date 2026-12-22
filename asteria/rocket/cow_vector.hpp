@@ -840,7 +840,10 @@ class cow_vector
           return ptr;
 
         // Reallocate the storage. The length is left intact.
-        ptr = this->m_sth.reallocate_clone(this->m_sth);
+        storage_handle sth(this->m_sth.as_allocator());
+        ptr = sth.reallocate_reserve(0, this->capacity());
+        sth.reallocate_finish(this->m_sth, 0);
+        this->m_sth.exchange_with(sth);
         return ptr;
       }
 
