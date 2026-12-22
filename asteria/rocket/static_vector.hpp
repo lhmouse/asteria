@@ -210,27 +210,6 @@ class static_vector
         return noadl::min(this->size() - tpos, tn);
       }
 
-    // This function is used to implement `insert()` after new elements have
-    // been appended. `tpos` is the position to insert. `old_size` is the old
-    // size before `append()`.
-    value_type*
-    do_swizzle_unchecked(size_type tpos, size_type old_size)
-      {
-        auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, old_size, this->size());
-        return ptr + tpos;
-      }
-
-    // This function is used to implement `erase()`.
-    value_type*
-    do_erase_unchecked(size_type tpos, size_type tlen)
-      {
-        auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, tpos + tlen, this->size());
-        this->m_sth.pop_n_unchecked(tlen);
-        return ptr + tpos;
-      }
-
   public:
     // iterators
     const_iterator
@@ -523,7 +502,7 @@ class static_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type kpos = this->size();
         this->push_back(value);
-        this->do_swizzle_unchecked(tpos, kpos);
+        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
         return *this;
       }
 
@@ -534,7 +513,7 @@ class static_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type kpos = this->size();
         this->push_back(move(value));
-        this->do_swizzle_unchecked(tpos, kpos);
+        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
         return *this;
       }
 
@@ -546,7 +525,7 @@ class static_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type kpos = this->size();
         this->append(n, params...);
-        this->do_swizzle_unchecked(tpos, kpos);
+        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
         return *this;
       }
 
@@ -557,7 +536,7 @@ class static_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type kpos = this->size();
         this->append(init);
-        this->do_swizzle_unchecked(tpos, kpos);
+        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
         return *this;
       }
 
@@ -570,7 +549,7 @@ class static_vector
         this->do_clamp_subvec(tpos, 0);  // just check
         size_type kpos = this->size();
         this->append(move(first), move(last));
-        this->do_swizzle_unchecked(tpos, kpos);
+        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
         return *this;
       }
 
@@ -580,8 +559,9 @@ class static_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type kpos = this->size();
         this->push_back(value);
-        auto tptr = this->do_swizzle_unchecked(tpos, kpos);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, kpos, this->size());
+        return iterator(ptr, tpos, this->size());
       }
 
     iterator
@@ -590,8 +570,9 @@ class static_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type kpos = this->size();
         this->push_back(move(value));
-        auto tptr = this->do_swizzle_unchecked(tpos, kpos);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, kpos, this->size());
+        return iterator(ptr, tpos, this->size());
       }
 
     // N.B. The parameter pack is a non-standard extension.
@@ -602,8 +583,9 @@ class static_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type kpos = this->size();
         this->append(n, params...);
-        auto tptr = this->do_swizzle_unchecked(tpos, kpos);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, kpos, this->size());
+        return iterator(ptr, tpos, this->size());
       }
 
     iterator
@@ -612,8 +594,9 @@ class static_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type kpos = this->size();
         this->append(init);
-        auto tptr = this->do_swizzle_unchecked(tpos, kpos);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, kpos, this->size());
+        return iterator(ptr, tpos, this->size());
       }
 
     template<typename inputT,
@@ -624,8 +607,9 @@ class static_vector
         size_type tpos = static_cast<size_type>(tins - this->begin());
         size_type kpos = this->size();
         this->append(move(first), move(last));
-        auto tptr = this->do_swizzle_unchecked(tpos, kpos);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, kpos, this->size());
+        return iterator(ptr, tpos, this->size());
       }
 
     // N.B. This is a non-standard extension.
@@ -633,7 +617,8 @@ class static_vector
     erase(size_type tpos, size_type tn = static_cast<size_type>(-1))
       {
         size_type tlen = this->do_clamp_subvec(tpos, tn);
-        this->do_erase_unchecked(tpos, tlen);
+        noadl::rotate(this->mut_data(), tpos, tpos + tlen, this->size());
+        this->m_sth.pop_n_unchecked(tlen);
         return *this;
       }
 
@@ -649,8 +634,10 @@ class static_vector
         ASTERIA_ASSERT_MSG(first <= last, "invalid range");
         size_type tpos = static_cast<size_type>(first - this->begin());
         size_type tlen = static_cast<size_type>(last - first);
-        auto tptr = this->do_erase_unchecked(tpos, tlen);
-        return iterator(tptr - tpos, tpos, this->size());
+        auto ptr = this->mut_data();
+        noadl::rotate(ptr, tpos, tpos + tlen, this->size());
+        this->m_sth.pop_n_unchecked(tlen);
+        return iterator(ptr, tpos, this->size());
       }
 
     // N.B. The return type and parameter are non-standard extensions.
