@@ -527,8 +527,11 @@ class cow_vector
       {
         // Check whether the storage is unique and there is enough space.
         size_type cap = this->capacity();
-        if(ASTERIA_EXPECT(this->m_sth.mut_data_opt() && (this->size() < cap)))
+        if(ASTERIA_EXPECT(this->m_sth.mut_data_opt() && (this->size() < cap))) {
+          if(this->empty())
+            this->m_sth.rewind_empty_unchecked(0);
           return this->m_sth.emplace_back_unchecked(forward<paramsT>(params)...);
+        }
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());

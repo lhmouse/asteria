@@ -134,6 +134,15 @@ struct basic_storage
         this->epos = static_cast<size_type>(off);
         allocator_traits<allocator_type>::destroy(*this, this->data + off);
       }
+
+    void
+    rewind_empty_unchecked(size_type pos) noexcept
+      {
+        ASTERIA_ASSERT_MSG(this->nref.unique(), "shared storage shall not be modified");
+        ASTERIA_ASSERT_MSG(this->epos == this->bpos, "storage not empty");
+
+        this->bpos = this->epos = pos;
+      }
   };
 
 template<typename allocT, typename storageT>
@@ -493,6 +502,14 @@ class storage_handle
         auto qstor = this->m_qstor;
         ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
         (*qstor).pop_back_unchecked();
+      }
+
+    void
+    rewind_empty_unchecked(size_type pos) noexcept
+      {
+        auto qstor = this->m_qstor;
+        ASTERIA_ASSERT_MSG(qstor, "no storage allocated");
+        (*qstor).rewind_empty_unchecked(pos);
       }
 
     template<typename... paramsT>
