@@ -82,7 +82,7 @@ struct basic_storage
       }
 
     size_t
-    capacity_front() const noexcept
+    capacity_before_front() const noexcept
       {
         return this->bpos;
       }
@@ -381,7 +381,7 @@ class storage_handle
 
     ASTERIA_PURE
     size_type
-    capacity_front() const noexcept
+    capacity_before_front() const noexcept
       {
         auto qstor = this->m_qstor;
         if(!qstor)
@@ -547,8 +547,13 @@ class storage_handle
     value_type*
     reallocate_reserve(size_type insert_pos, size_type cap)
       {
-        // Allocate an array of `storage` large enough for a header + `cap` instances of `value_type`.
-        auto nblk = storage::min_nblk_for_nelem(this->check_size_add(insert_pos, cap));
+        // Allocate an array of `storage` large enough for a header + `cap`
+        // instances of `value_type`. `insert_pos` of them are reserved in
+        // front of the first element. The pointer returned points to the
+        // beginning of the data array, not to the first element, which is
+        // `capacity_before_front()` elements further.
+        ASTERIA_ASSERT(insert_pos <= cap);
+        auto nblk = storage::min_nblk_for_nelem(this->check_size_add(0, cap));
         storage_allocator st_alloc(this->as_allocator());
         auto qstor = allocator_traits<storage_allocator>::allocate(st_alloc, nblk);
         noadl::construct(::std::addressof(*qstor),
@@ -557,7 +562,7 @@ class storage_handle
 
         // Set up the new storage.
         this->do_reset(qstor);
-        return (*qstor).data + reinterpret_cast<const storage_header&>(*qstor).bpos;
+        return (*qstor).data;
       }
 
     void

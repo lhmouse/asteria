@@ -1024,6 +1024,40 @@ test_modifiers()
     }
 
     {
+      // Empty iterator-based insertions shall not touch unique storage.
+      test_vector vec({ 1, 2, 3 }, test_alloc(6));
+      static constexpr int extra[] = { 4 };
+      initializer_list<int> blank = { };
+      auto allocs = alloc_total_allocs;
+      const int* p0 = vec.data();
+
+      auto it = vec.insert(vec.begin() + 1, input_iterator<int>(extra),
+                                                 input_iterator<int>(extra));
+      ASTERIA_TEST_CHECK(it == vec.begin() + 1);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      it = vec.insert(vec.begin() + 2, blank);
+      ASTERIA_TEST_CHECK(it == vec.begin() + 2);
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      it = vec.insert_n(vec.begin(), size_t(0), 9);
+      ASTERIA_TEST_CHECK(it == vec.begin());
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      it = vec.insert(vec.end(), input_iterator<int>(extra),
+                                    input_iterator<int>(extra));
+      ASTERIA_TEST_CHECK(it == vec.end());
+      ASTERIA_TEST_CHECK(vec.data() == p0);
+      ASTERIA_TEST_CHECK(alloc_total_allocs == allocs);
+
+      static constexpr int expected2[] = { 1, 2, 3 };
+      check_contents(vec, expected2, 3);
+    }
+
+    {
       test_vector vec({ 1, 2, 3, 4 }, test_alloc(2));
 
       vec.insert(2, 9);
@@ -1262,6 +1296,55 @@ test_input_iterator_insert()
           check_contents(vec, expected, 3);
         }
         alloc_state::dont_fail();
+      }
+    }
+
+    {
+      // Small element types have lots of slack in every storage block. Growth
+      // in the unknown-length path shall account for the elements inserted so
+      // far instead of assuming that the block is tightly packed.
+      using char_vector = cow_vector<char, test_allocator<char>>;
+      static char large_char[large_size];
+      for(size_t k = 0;  k != large_size;  ++ k)
+        large_char[k] = static_cast<char>(k % 251);
+
+      {
+        // Insert at the beginning, using size-based insertion.
+        char_vector vec;
+        vec.insert(0, input_iterator<char>(large_char),
+                      input_iterator<char>(large_char + large_size));
+        ASTERIA_TEST_CHECK(vec.size() == large_size);
+        ASTERIA_TEST_CHECK(::std::memcmp(vec.data(), large_char, large_size) == 0);
+      }
+
+      {
+        // Insert in the middle, using iterator-based insertion.
+        static constexpr char base[] = { 'a', 'b', 'c' };
+        char_vector vec(base, base + sizeof(base), test_allocator<char>(1));
+        auto it = vec.insert(vec.begin() + 1,
+                             input_iterator<char>(large_char),
+                             input_iterator<char>(large_char + large_size));
+        ASTERIA_TEST_CHECK(vec.size() == large_size + sizeof(base));
+        ASTERIA_TEST_CHECK(vec.front() == 'a');
+        ASTERIA_TEST_CHECK(vec.back() == 'c');
+        ASTERIA_TEST_CHECK(::std::memcmp(vec.data() + 1, large_char,
+                                         large_size) == 0);
+        ASTERIA_TEST_CHECK(*it == large_char[0]);
+        ASTERIA_TEST_CHECK(it - vec.begin() == 1);
+      }
+
+      {
+        // Insert at the end.
+        char_vector vec;
+        vec.insert(0, input_iterator<char>(large_char),
+                      input_iterator<char>(large_char + 2));
+        vec.insert(vec.end(), input_iterator<char>(large_char),
+                               input_iterator<char>(large_char + large_size));
+        ASTERIA_TEST_CHECK(vec.size() == large_size + 2);
+        ASTERIA_TEST_CHECK(vec[0] == large_char[0]);
+        ASTERIA_TEST_CHECK(vec[1] == large_char[1]);
+        ASTERIA_TEST_CHECK(vec[2] == large_char[0]);
+        ASTERIA_TEST_CHECK(vec[large_size + 1] == large_char[large_size - 1]);
       }
     }
 

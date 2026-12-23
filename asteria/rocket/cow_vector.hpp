@@ -362,6 +362,7 @@ class cow_vector
         storage_handle sth(this->m_sth.as_allocator());
         sth.reallocate_reserve(0, this->m_sth.round_up_capacity(cap));
         sth.reallocate_finish(this->m_sth, 0);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -378,7 +379,7 @@ class cow_vector
         // Don't reallocate if the storage is shared or tight. The allocation also
         // comprises the gap before the first element, which shall be reclaimed.
         size_type rcap = this->m_sth.round_up_capacity(this->size());
-        size_type total = this->m_sth.capacity() + this->m_sth.capacity_front();
+        size_type total = this->m_sth.capacity() + this->m_sth.capacity_before_front();
         if(!this->unique() || (total <= rcap))
           return *this;
 
@@ -386,6 +387,7 @@ class cow_vector
         storage_handle sth(this->m_sth.as_allocator());
         sth.reallocate_reserve(0, rcap);
         sth.reallocate_finish(this->m_sth, 0);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
         return *this;
       }
@@ -524,22 +526,19 @@ class cow_vector
     emplace_back(paramsT&&... params)
       {
         // Check whether the storage is unique and there is enough space.
-        auto ptr = this->m_sth.mut_data_opt();
         size_type cap = this->capacity();
-        size_type len = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (len < cap))) {
-          auto& elem = this->m_sth.emplace_back_unchecked(forward<paramsT>(params)...);
-          return elem;
-        }
+        if(ASTERIA_EXPECT(this->m_sth.mut_data_opt() && (this->size() < cap)))
+          return this->m_sth.emplace_back_unchecked(forward<paramsT>(params)...);
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
-        ptr = sth.reallocate_reserve(len, 17 | cap / 2);
-        auto& ref = sth.emplace_back_unchecked(forward<paramsT>(params)...);
-        sth.reallocate_finish(this->m_sth, len);
+        size_type cap_add = 17 | cap / 2;
+        sth.reallocate_reserve(this->size(), sth.check_size_add(this->size(), cap_add));
+        auto& elem = sth.emplace_back_unchecked(forward<paramsT>(params)...);
+        sth.reallocate_finish(this->m_sth, this->size());
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-        return ref;
+        return elem;
       }
 
     // N.B. The return type is a non-standard extension.
@@ -566,43 +565,43 @@ class cow_vector
         size_type cap = this->capacity();
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (this->m_sth.capacity_front() != 0)) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create the element directly in there.
+          if(this->unique() && (this->m_sth.capacity_before_front() != 0)) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create the element directly in there.
             this->m_sth.emplace_front_unchecked(value);
             return *this;
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for the new element and construct it in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(17 | cap / 2, cap);
-          sth.emplace_front_unchecked(value);
+          size_type cap_add = 17 | cap / 2;
+          sth.reallocate_reserve(cap_add - 1, sth.check_size_add(cap_add, this->capacity()));
+          sth.emplace_back_unchecked(value);
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return *this;
         }
 
-        // Append the element, possibly reallocating the storage.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, the new element is appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (kpos < cap))) {
+        if(ASTERIA_EXPECT(ptr && (this->size() < cap))) {
           this->m_sth.emplace_back_unchecked(value);
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - 1, this->size());
           return *this;
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with the new element at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, 17 | cap / 2);
+        size_type cap_add = 17 | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
         sth.emplace_back_unchecked(value);
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return *this;
       }
 
@@ -614,43 +613,43 @@ class cow_vector
         size_type cap = this->capacity();
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (this->m_sth.capacity_front() != 0)) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create the element directly in there.
+          if(this->unique() && (this->m_sth.capacity_before_front() != 0)) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create the element directly in there.
             this->m_sth.emplace_front_unchecked(move(value));
             return *this;
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for the new element and construct it in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(17 | cap / 2, cap);
-          sth.emplace_front_unchecked(move(value));
+          size_type cap_add = 17 | cap / 2;
+          sth.reallocate_reserve(cap_add - 1, sth.check_size_add(cap_add, this->capacity()));
+          sth.emplace_back_unchecked(move(value));
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return *this;
         }
 
-        // Append the element, possibly reallocating the storage.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, the new element is appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (kpos < cap))) {
+        if(ASTERIA_EXPECT(ptr && (this->size() < cap))) {
           this->m_sth.emplace_back_unchecked(move(value));
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - 1, this->size());
           return *this;
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with the new element at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, 17 | cap / 2);
+        size_type cap_add = 17 | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
         sth.emplace_back_unchecked(move(value));
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return *this;
       }
 
@@ -667,43 +666,43 @@ class cow_vector
           return *this;
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (n <= this->m_sth.capacity_front())) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create elements directly in there.
+          if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create elements directly in there.
             this->m_sth.prepend_n_unchecked(n, params...);
             return *this;
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for new elements and construct them in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(n | cap / 2, cap);
-          sth.prepend_n_unchecked(n, params...);
+          size_type cap_add = n | cap / 2;
+          sth.reallocate_reserve(cap_add - n, sth.check_size_add(cap_add, this->capacity()));
+          sth.append_n_unchecked(n, params...);
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return *this;
         }
 
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, new elements are appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (n <= cap - kpos))) {
+        if(ASTERIA_EXPECT(ptr && (n <= cap - this->size()))) {
           this->m_sth.append_n_unchecked(n, params...);
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - n, this->size());
           return *this;
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with new elements at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, n | cap / 2);
+        size_type cap_add = n | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
         sth.append_n_unchecked(n, params...);
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return *this;
       }
 
@@ -724,43 +723,43 @@ class cow_vector
                 static_cast<long long>(init.size()), static_cast<long long>(this->max_size()));
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (n <= this->m_sth.capacity_front())) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create elements directly in there.
+          if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create elements directly in there.
             this->m_sth.prepend_range_unchecked(init.begin(), init.end());
             return *this;
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for new elements and construct them in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(n | cap / 2, cap);
-          sth.prepend_range_unchecked(init.begin(), init.end());
+          size_type cap_add = n | cap / 2;
+          sth.reallocate_reserve(cap_add - n, sth.check_size_add(cap_add, this->capacity()));
+          sth.append_range_unchecked(init.begin(), init.end());
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return *this;
         }
 
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, new elements are appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (n <= cap - kpos))) {
+        if(ASTERIA_EXPECT(ptr && (n <= cap - this->size()))) {
           this->m_sth.append_range_unchecked(init.begin(), init.end());
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - n, this->size());
           return *this;
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with new elements at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, n | cap / 2);
+        size_type cap_add = n | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
         sth.append_range_unchecked(init.begin(), init.end());
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return *this;
       }
 
@@ -783,50 +782,54 @@ class cow_vector
 #ifdef __cpp_if_constexpr
           if constexpr (is_base_of<::std::bidirectional_iterator_tag,
                   typename iterator_traits<inputT>::iterator_category>::value)
-            if(this->unique() && (n <= this->m_sth.capacity_front())) {
-              // When inserting at the beginning, and there's a gap before the first
-              // element, create elements directly in there.
+            if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
+              // When inserting at the beginning, and there's a gap before the
+              // first element, create elements directly in there.
               this->m_sth.prepend_range_unchecked(move(first), move(last));
               return *this;
             }
-#endif
+#endif  // __cpp_if_constexpr
 
-          // Insert at the beginning: reserve a gap before the first element,
-          // keeping the free space after the last element unchanged.
-          size_type gap = (n | cap / 2) - n;
+          // Reserve a gap for new elements and construct them in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(gap, sth.check_size_add(cap, n));
+          size_type cap_add = n | cap / 2;
+          sth.reallocate_reserve(cap_add - n, sth.check_size_add(cap_add, this->capacity()));
           sth.append_range_unchecked(move(first), move(last));
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return *this;
         }
 
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, new elements are appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT((dist != 0) && (dist == n) && ptr && (n <= cap - kpos))) {
+        if(ASTERIA_EXPECT((dist != 0) && (dist == n) && ptr && (n <= cap - this->size()))) {
           this->m_sth.append_range_unchecked(move(first), move(last));
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - n, this->size());
           return *this;
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with new elements at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
         if(ASTERIA_EXPECT((dist != 0) && (dist == n))) {
           // The length is known.
-          sth.reallocate_reserve(kpos, n | cap / 2);
+          size_type cap_add = n | cap / 2;
+          ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
           sth.append_range_unchecked(move(first), move(last));
         }
         else {
           // The length is not known.
-          sth.reallocate_reserve(kpos, 17 | cap / 2);
+          size_type cap_add = 17 | cap / 2;
+          ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
           cap = sth.capacity();
           for(auto it = move(first);  it != last;  ++it) {
-            if(ASTERIA_UNEXPECT(sth.size() >= cap)) {
+            if(sth.size() + this->size() - tpos >= sth.capacity()) {
               storage_handle sth2(this->m_sth.as_allocator());
-              sth2.reallocate_reserve(kpos, sth.check_size_add(sth.size(), cap / 2));
+              cap_add = sth.size() | cap / 2;
+              ptr = sth2.reallocate_reserve(tpos, sth2.check_size_add(this->size(), cap_add));
               sth2.reallocate_finish(sth, 0);
               sth.exchange_with(sth2);
               cap = sth.capacity();
@@ -834,12 +837,9 @@ class cow_vector
             sth.emplace_back_unchecked(*it);
           }
         }
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return *this;
       }
 
@@ -850,43 +850,43 @@ class cow_vector
         size_type cap = this->capacity();
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (this->m_sth.capacity_front() != 0)) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create the element directly in there.
+          if(this->unique() && (this->m_sth.capacity_before_front() != 0)) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create the element directly in there.
             auto& elem = this->m_sth.emplace_front_unchecked(value);
             return iterator(::std::addressof(elem), tpos, this->size());
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for the new element and construct it in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(17 | cap / 2, cap);
-          auto& elem = sth.emplace_front_unchecked(value);
+          size_type cap_add = 17 | cap / 2;
+          sth.reallocate_reserve(cap_add - 1, sth.check_size_add(cap_add, this->capacity()));
+          auto& elem = sth.emplace_back_unchecked(value);
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return iterator(::std::addressof(elem), tpos, this->size());
         }
 
-        // Append the element, possibly reallocating the storage.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, the new element is appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (kpos < cap))) {
+        if(ASTERIA_EXPECT(ptr && (this->size() < cap))) {
           this->m_sth.emplace_back_unchecked(value);
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - 1, this->size());
           return iterator(ptr, tpos, this->size());
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with the new element at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, 17 | cap / 2);
+        size_type cap_add = 17 | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
         sth.emplace_back_unchecked(value);
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -897,43 +897,43 @@ class cow_vector
         size_type cap = this->capacity();
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (this->m_sth.capacity_front() != 0)) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create the element directly in there.
+          if(this->unique() && (this->m_sth.capacity_before_front() != 0)) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create the element directly in there.
             auto& elem = this->m_sth.emplace_front_unchecked(move(value));
             return iterator(::std::addressof(elem), tpos, this->size());
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for the new element and construct it in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(17 | cap / 2, cap);
-          auto& elem = sth.emplace_front_unchecked(move(value));
+          size_type cap_add = 17 | cap / 2;
+          sth.reallocate_reserve(cap_add - 1, sth.check_size_add(cap_add, this->capacity()));
+          auto& elem = sth.emplace_back_unchecked(move(value));
           sth.reallocate_finish(this->m_sth, 0);
           this->m_sth.exchange_with(sth);
           return iterator(::std::addressof(elem), tpos, this->size());
         }
 
-        // Append the element, possibly reallocating the storage.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, the new element is appended to the end and swapped to the
+        // target position.
         auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (kpos < cap))) {
+        if(ASTERIA_EXPECT(ptr && (this->size() < cap))) {
           this->m_sth.emplace_back_unchecked(move(value));
-          noadl::rotate(ptr, tpos, kpos, this->size());
+          noadl::rotate(ptr, tpos, this->size() - 1, this->size());
           return iterator(ptr, tpos, this->size());
         }
 
-        // Allocate new storage.
+        // Allocate new storage, with the new element at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, 17 | cap / 2);
+        size_type cap_add = 17 | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
         sth.emplace_back_unchecked(move(value));
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -950,43 +950,45 @@ class cow_vector
           return iterator(this->mut_data(), tpos, this->size());
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (n <= this->m_sth.capacity_front())) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create elements directly in there.
+          if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create elements directly in there.
             this->m_sth.prepend_n_unchecked(n, params...);
-            return iterator(this->mut_data(), tpos, this->size());
+            return iterator(this->m_sth.mut_data_opt(), tpos, this->size());
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for new elements and construct them in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(n | cap / 2, cap);
-          sth.prepend_n_unchecked(n, params...);
+          size_type cap_add = n | cap / 2;
+          auto ptr = sth.reallocate_reserve(cap_add - n,
+                sth.check_size_add(cap_add, this->capacity()));
+          sth.append_n_unchecked(n, params...);
           sth.reallocate_finish(this->m_sth, 0);
+          ptr += sth.capacity_before_front();
           this->m_sth.exchange_with(sth);
-          return iterator(this->mut_data(), tpos, this->size());
-        }
-
-        // Check whether the storage is unique and there is enough space.
-        auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (n <= cap - kpos))) {
-          this->m_sth.append_n_unchecked(n, params...);
-          noadl::rotate(ptr, tpos, kpos, this->size());
           return iterator(ptr, tpos, this->size());
         }
 
-        // Allocate new storage.
-        storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, n | cap / 2);
-        sth.append_n_unchecked(n, params...);
-        sth.reallocate_finish(this->m_sth, kpos);
-        this->m_sth.exchange_with(sth);
+        // Check whether the storage is unique and there is enough space. In
+        // this case, new elements are appended to the end and swapped to the
+        // target position.
+        auto ptr = this->m_sth.mut_data_opt();
+        if(ASTERIA_EXPECT(ptr && (n <= cap - this->size()))) {
+          this->m_sth.append_n_unchecked(n, params...);
+          noadl::rotate(ptr, tpos, this->size() - n, this->size());
+          return iterator(ptr, tpos, this->size());
+        }
 
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        // Allocate new storage, with new elements at `tpos`.
+        storage_handle sth(this->m_sth.as_allocator());
+        size_type cap_add = n | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
+        sth.append_n_unchecked(n, params...);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
+        this->m_sth.exchange_with(sth);
         return iterator(ptr, tpos, this->size());
       }
 
@@ -1006,43 +1008,45 @@ class cow_vector
                 static_cast<long long>(init.size()), static_cast<long long>(this->max_size()));
 
         if((tpos == 0) && (this->m_sth.size() != 0)) {
-          if(this->unique() && (n <= this->m_sth.capacity_front())) {
-            // When inserting at the beginning, and there's a gap before the first
-            // element, create elements directly in there.
+          if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
+            // When inserting at the beginning, and there's a gap before the
+            // first element, create elements directly in there.
             this->m_sth.prepend_range_unchecked(init.begin(), init.end());
-            return iterator(this->mut_data(), tpos, this->size());
+            return iterator(this->m_sth.mut_data_opt(), tpos, this->size());
           }
 
-          // Reallocate the storage with a larger gap before the first element,
-          // keeping the free space after the last element unchanged.
+          // Reserve a gap for new elements and construct them in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(n | cap / 2, cap);
-          sth.prepend_range_unchecked(init.begin(), init.end());
+          size_type cap_add = n | cap / 2;
+          auto ptr = sth.reallocate_reserve(cap_add - n,
+                sth.check_size_add(cap_add, this->capacity()));
+          sth.append_range_unchecked(init.begin(), init.end());
           sth.reallocate_finish(this->m_sth, 0);
+          ptr += sth.capacity_before_front();
           this->m_sth.exchange_with(sth);
-          return iterator(this->mut_data(), tpos, this->size());
-        }
-
-        // Check whether the storage is unique and there is enough space.
-        auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT(ptr && (n <= cap - kpos))) {
-          this->m_sth.append_range_unchecked(init.begin(), init.end());
-          noadl::rotate(ptr, tpos, kpos, this->size());
           return iterator(ptr, tpos, this->size());
         }
 
-        // Allocate new storage.
-        storage_handle sth(this->m_sth.as_allocator());
-        sth.reallocate_reserve(kpos, n | cap / 2);
-        sth.append_range_unchecked(init.begin(), init.end());
-        sth.reallocate_finish(this->m_sth, kpos);
-        this->m_sth.exchange_with(sth);
+        // Check whether the storage is unique and there is enough space. In
+        // this case, new elements are appended to the end and swapped to the
+        // target position.
+        auto ptr = this->m_sth.mut_data_opt();
+        if(ASTERIA_EXPECT(ptr && (n <= cap - this->size()))) {
+          this->m_sth.append_range_unchecked(init.begin(), init.end());
+          noadl::rotate(ptr, tpos, this->size() - n, this->size());
+          return iterator(ptr, tpos, this->size());
+        }
 
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        // Allocate new storage, with new elements at `tpos`.
+        storage_handle sth(this->m_sth.as_allocator());
+        size_type cap_add = n | cap / 2;
+        ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
+        sth.append_range_unchecked(init.begin(), init.end());
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
+        this->m_sth.exchange_with(sth);
         return iterator(ptr, tpos, this->size());
       }
 
@@ -1064,50 +1068,56 @@ class cow_vector
 #ifdef __cpp_if_constexpr
           if constexpr (is_base_of<::std::bidirectional_iterator_tag,
                   typename iterator_traits<inputT>::iterator_category>::value)
-            if(this->unique() && (n <= this->m_sth.capacity_front())) {
-              // When inserting at the beginning, and there's a gap before the first
-              // element, create elements directly in there.
+            if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
+              // When inserting at the beginning, and there's a gap before the
+              // first element, create elements directly in there.
               this->m_sth.prepend_range_unchecked(move(first), move(last));
-              return iterator(this->mut_data(), tpos, this->size());
+              return iterator(this->m_sth.mut_data_opt(), tpos, this->size());
             }
-#endif
+#endif  // __cpp_if_constexpr
 
-          // Insert at the beginning: reserve a gap before the first element,
-          // keeping the free space after the last element unchanged.
-          size_type gap = (n | cap / 2) - n;
+          // Reserve a gap for new elements and construct them in the back,
+          // and then move-append old elements after it. The reserved storage
+          // in the back is preserved.
           storage_handle sth(this->m_sth.as_allocator());
-          sth.reallocate_reserve(gap, sth.check_size_add(cap, n));
+          size_type cap_add = n | cap / 2;
+          auto ptr = sth.reallocate_reserve(cap_add - n,
+                sth.check_size_add(cap_add, this->capacity()));
           sth.append_range_unchecked(move(first), move(last));
           sth.reallocate_finish(this->m_sth, 0);
+          ptr += sth.capacity_before_front();
           this->m_sth.exchange_with(sth);
-          return iterator(this->mut_data(), tpos, this->size());
-        }
-
-        // Check whether the storage is unique and there is enough space.
-        auto ptr = this->m_sth.mut_data_opt();
-        size_type kpos = this->size();
-
-        if(ASTERIA_EXPECT((dist != 0) && (dist == n) && ptr && (n <= cap - kpos))) {
-          this->m_sth.append_range_unchecked(move(first), move(last));
-          noadl::rotate(ptr, tpos, kpos, this->size());
           return iterator(ptr, tpos, this->size());
         }
 
-        // Allocate new storage.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, new elements are appended to the end and swapped to the
+        // target position.
+        auto ptr = this->m_sth.mut_data_opt();
+        if(ASTERIA_EXPECT((dist != 0) && (dist == n) && ptr && (n <= cap - this->size()))) {
+          this->m_sth.append_range_unchecked(move(first), move(last));
+          noadl::rotate(ptr, tpos, this->size() - n, this->size());
+          return iterator(ptr, tpos, this->size());
+        }
+
+        // Allocate new storage, with new elements at `tpos`.
         storage_handle sth(this->m_sth.as_allocator());
         if(ASTERIA_EXPECT((dist != 0) && (dist == n))) {
           // The length is known.
-          sth.reallocate_reserve(kpos, n | cap / 2);
+          size_type cap_add = n | cap / 2;
+          ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
           sth.append_range_unchecked(move(first), move(last));
         }
         else {
           // The length is not known.
-          sth.reallocate_reserve(kpos, 17 | cap / 2);
+          size_type cap_add = 17 | cap / 2;
+          ptr = sth.reallocate_reserve(tpos, sth.check_size_add(this->size(), cap_add));
           cap = sth.capacity();
           for(auto it = move(first);  it != last;  ++it) {
-            if(ASTERIA_UNEXPECT(sth.size() >= cap)) {
+            if(sth.size() + this->size() - tpos >= sth.capacity()) {
               storage_handle sth2(this->m_sth.as_allocator());
-              sth2.reallocate_reserve(kpos, sth.check_size_add(sth.size(), cap / 2));
+              cap_add = sth.size() | cap / 2;
+              ptr = sth2.reallocate_reserve(tpos, sth2.check_size_add(this->size(), cap_add));
               sth2.reallocate_finish(sth, 0);
               sth.exchange_with(sth2);
               cap = sth.capacity();
@@ -1115,12 +1125,9 @@ class cow_vector
             sth.emplace_back_unchecked(*it);
           }
         }
-        sth.reallocate_finish(this->m_sth, kpos);
+        sth.reallocate_finish(this->m_sth, tpos);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
-
-        // Rearrange elements in the new storage.
-        ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -1265,6 +1272,7 @@ class cow_vector
         storage_handle sth(this->m_sth.as_allocator());
         ptr = sth.reallocate_reserve(0, this->capacity());
         sth.reallocate_finish(this->m_sth, 0);
+        ASTERIA_ASSERT(sth.capacity_before_front() == 0);
         this->m_sth.exchange_with(sth);
         return ptr;
       }
