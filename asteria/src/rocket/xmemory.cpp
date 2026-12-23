@@ -26,11 +26,13 @@ inline
 pool&
 do_get_pool_for_size(size_t& size)
   {
+    if(size > PTRDIFF_MAX)
+      throw ::std::bad_alloc();
+
+    // Round `size` up to the nearest power of two. Minimum is 32 bytes.
     uint32_t si = 5;
     uint64_t rsize64 = 1ULL << si;
-
     if(size > rsize64) {
-      // Round `size` up to the nearest power of two.
       si = static_cast<uint32_t>(64 - lzcnt64(size - 1ULL));
       rsize64 = 1ULL << si;
     }
@@ -124,6 +126,10 @@ xmemfree(xmeminfo& info, xmemopt opt) noexcept
 
     // Return all blocks to the system.
     do_deallocate_list(b);
+
+    // Clear the info structure to indicate the block has been freed.
+    info.data = nullptr;
+    info.count = 0;
   }
 
 void
