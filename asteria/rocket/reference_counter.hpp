@@ -57,12 +57,11 @@ class reference_counter
     value_type
     try_increment() noexcept
       {
-        auto old = this->m_nref.load(memory_order_relaxed);
+        value_type old = this->m_nref.load(memory_order_relaxed);
         for(;;)
           if(old == 0)
             return old;
-          else if(this->m_nref.compare_exchange_weak(old, old + 1,
-                                 memory_order_relaxed))
+          else if(this->m_nref.compare_exchange_weak(old, old + 1, memory_order_relaxed))
             return old + 1;
       }
 
@@ -70,7 +69,7 @@ class reference_counter
     value_type
     increment() noexcept
       {
-        auto old = this->m_nref.fetch_add(1, memory_order_relaxed);
+        value_type old = this->m_nref.fetch_add(1, memory_order_relaxed);
         ASTERIA_ASSERT(old >= 1);
         return old + 1;
       }
@@ -82,7 +81,7 @@ class reference_counter
     value_type
     decrement() noexcept
       {
-        auto old = this->m_nref.fetch_sub(1, memory_order_acq_rel);
+        value_type old = this->m_nref.fetch_sub(1, memory_order_acq_rel);
         ASTERIA_ASSERT(old >= 1);
         return old - 1;
       }
