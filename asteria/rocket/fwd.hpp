@@ -1268,7 +1268,7 @@ mulh128(uint64_t x, uint64_t y, uint64_t* lo = nullptr) noexcept
     __extension__ unsigned __int128 r = static_cast<unsigned __int128>(x) * y;
     ASTERIA_SET_IF(lo, static_cast<uint64_t>(r));
     return static_cast<uint64_t>(r >> 64);
-#elif defined _MSC_VER && defined _M_X64
+#elif defined _MSC_VER && defined _M_X64 && !defined _M_ARM64EC
     uint64_t xyl, xyh;
     xyl = _umul128(x, y, &xyh);
     ASTERIA_SET_IF(lo, xyl);
