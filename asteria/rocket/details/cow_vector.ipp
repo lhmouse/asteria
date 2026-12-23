@@ -440,7 +440,7 @@ class storage_handle
 
     ASTERIA_PURE
     const value_type*
-    data() const noexcept
+    data_opt() const noexcept
       {
         auto qstor = this->m_qstor;
         if(!qstor)
@@ -453,7 +453,7 @@ class storage_handle
       {
         auto qstor = this->m_qstor;
         if(!qstor)
-          return reinterpret_cast<value_type*>(-1);
+          return nullptr;
         if(!(*qstor).nref.unique())
           return nullptr;
         return (*qstor).data + reinterpret_cast<const storage_header&>(*qstor).bpos;

@@ -525,13 +525,15 @@ class cow_vector
     reference
     emplace_back(paramsT&&... params)
       {
-        // Check whether the storage is unique and there is enough space.
+        // Check whether the storage is unique and there is enough space. In
+        // this case, the new element is appended to the end.
+        auto ptr = this->m_sth.mut_data_opt();
+        if(ptr && this->empty())
+          this->m_sth.rewind_empty_unchecked(0);
+
         size_type cap = this->capacity();
-        if(ASTERIA_EXPECT(this->m_sth.mut_data_opt() && (this->size() < cap))) {
-          if(this->empty())
-            this->m_sth.rewind_empty_unchecked(0);
+        if(ASTERIA_EXPECT(ptr && (this->size() < cap)))
           return this->m_sth.emplace_back_unchecked(forward<paramsT>(params)...);
-        }
 
         // Allocate new storage.
         storage_handle sth(this->m_sth.as_allocator());
@@ -1259,7 +1261,7 @@ class cow_vector
     const value_type*
     data() const noexcept
       {
-        return this->m_sth.data();
+        return this->m_sth.data_opt();
       }
 
     // Get a pointer to mutable data.
