@@ -34,7 +34,7 @@ Executive_Context(Uxtc_function, Global_Context& xglobal, AIR_Status& xstatus,
     bool has_ellipsis = false;
 
     for(const auto& name : this->m_func->params())
-      if(name == "...")
+      if((name.size() == 3) && xmemeq(name.data(), "...", 4))
         has_ellipsis = true;
       else if(nargs == 0)
         this->do_mut_named_reference(nullptr, name).set_temporary(nullopt);
