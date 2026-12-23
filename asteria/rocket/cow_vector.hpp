@@ -783,7 +783,7 @@ class cow_vector
 
         if((tpos == 0) && (this->m_sth.size() != 0) && (dist != 0) && (dist == n)) {
 #ifdef __cpp_if_constexpr
-          if constexpr (is_base_of<::std::bidirectional_iterator_tag,
+          if constexpr(is_base_of<::std::bidirectional_iterator_tag,
                   typename iterator_traits<inputT>::iterator_category>::value)
             if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
               // When inserting at the beginning, and there's a gap before the
@@ -1069,7 +1069,7 @@ class cow_vector
 
         if((tpos == 0) && (this->m_sth.size() != 0) && (dist != 0) && (dist == n)) {
 #ifdef __cpp_if_constexpr
-          if constexpr (is_base_of<::std::bidirectional_iterator_tag,
+          if constexpr(is_base_of<::std::bidirectional_iterator_tag,
                   typename iterator_traits<inputT>::iterator_category>::value)
             if(this->unique() && (n <= this->m_sth.capacity_before_front())) {
               // When inserting at the beginning, and there's a gap before the
