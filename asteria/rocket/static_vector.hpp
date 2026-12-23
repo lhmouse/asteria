@@ -499,9 +499,8 @@ class static_vector
     insert(size_type tpos, const value_type& value)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
         this->push_back(value);
-        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
+        noadl::rotate(this->mut_data(), tpos, this->size() - 1, this->size());
         return *this;
       }
 
@@ -510,9 +509,8 @@ class static_vector
     insert(size_type tpos, value_type&& value)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
         this->push_back(move(value));
-        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
+        noadl::rotate(this->mut_data(), tpos, this->size() - 1, this->size());
         return *this;
       }
 
@@ -522,9 +520,8 @@ class static_vector
     insert_n(size_type tpos, size_type n, const paramsT&... params)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
         this->append_n(n, params...);
-        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
+        noadl::rotate(this->mut_data(), tpos, this->size() - n, this->size());
         return *this;
       }
 
@@ -533,9 +530,8 @@ class static_vector
     insert(size_type tpos, initializer_list<value_type> init)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
         this->append(init);
-        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
+        noadl::rotate(this->mut_data(), tpos, this->size() - init.size(), this->size());
         return *this;
       }
 
@@ -546,9 +542,9 @@ class static_vector
     insert(size_type tpos, inputT first, inputT last)
       {
         this->do_clamp_subvec(tpos, 0);  // just check
-        size_type kpos = this->size();
+        size_type old_size = this->size();
         this->append(move(first), move(last));
-        noadl::rotate(this->mut_data(), tpos, kpos, this->size());
+        noadl::rotate(this->mut_data(), tpos, old_size, this->size());
         return *this;
       }
 
@@ -556,10 +552,9 @@ class static_vector
     insert(const_iterator tins, const value_type& value)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
-        size_type kpos = this->size();
         this->push_back(value);
         auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        noadl::rotate(ptr, tpos, this->size() - 1, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -567,10 +562,9 @@ class static_vector
     insert(const_iterator tins, value_type&& value)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
-        size_type kpos = this->size();
         this->push_back(move(value));
         auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        noadl::rotate(ptr, tpos, this->size() - 1, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -580,10 +574,9 @@ class static_vector
     insert_n(const_iterator tins, size_type n, const paramsT&... params)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
-        size_type kpos = this->size();
         this->append_n(n, params...);
         auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        noadl::rotate(ptr, tpos, this->size() - n, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -591,10 +584,9 @@ class static_vector
     insert(const_iterator tins, initializer_list<value_type> init)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
-        size_type kpos = this->size();
         this->append(init);
         auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        noadl::rotate(ptr, tpos, this->size() - init.size(), this->size());
         return iterator(ptr, tpos, this->size());
       }
 
@@ -604,10 +596,10 @@ class static_vector
     insert(const_iterator tins, inputT first, inputT last)
       {
         size_type tpos = static_cast<size_type>(tins - this->begin());
-        size_type kpos = this->size();
+        size_type old_size = this->size();
         this->append(move(first), move(last));
         auto ptr = this->mut_data();
-        noadl::rotate(ptr, tpos, kpos, this->size());
+        noadl::rotate(ptr, tpos, old_size, this->size());
         return iterator(ptr, tpos, this->size());
       }
 
