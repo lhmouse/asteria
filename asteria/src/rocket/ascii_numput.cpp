@@ -1227,7 +1227,7 @@ do_frexp10_8(float value)
     // If there is a multiple of `u1` in the interval, it is unique and has
     // the maximum number of trailing zeroes. Otherwise, round to the largest
     // power of ten that is not greater than the interval width.
-    uint64_t rounded = ((mant_min * 2 * u1r) >> -u1sh) * u1;
+    uint64_t rounded = (mant_min * 2 * u1r >> -u1sh) * u1;
     if(rounded < mant_min)
       rounded += u1;
 
