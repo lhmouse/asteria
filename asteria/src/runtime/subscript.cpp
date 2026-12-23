@@ -25,7 +25,6 @@ apply_read_opt(const Value& parent) const
 
         const auto& arr = parent.as_array();
         auto w = wrap_array_index(arr.ssize(), altr.index);
-
         if(w.nprepend | w.nappend)
           return nullptr;
 
@@ -43,7 +42,6 @@ apply_read_opt(const Value& parent) const
                    describe_type(parent.type()));
 
         const auto& obj = parent.as_object();
-
         return obj.ptr(altr.key);
       }
 
@@ -57,7 +55,6 @@ apply_read_opt(const Value& parent) const
                    describe_type(parent.type()));
 
         const auto& arr = parent.as_array();
-
         if(arr.empty())
           return nullptr;
 
@@ -74,7 +71,6 @@ apply_read_opt(const Value& parent) const
                    describe_type(parent.type()));
 
         const auto& arr = parent.as_array();
-
         if(arr.empty())
           return nullptr;
 
@@ -92,12 +88,11 @@ apply_read_opt(const Value& parent) const
                    describe_type(parent.type()));
 
         const auto& arr = parent.as_array();
-
         if(arr.empty())
           return nullptr;
 
-        size_t off = probe_origin(arr.size(), altr.seed);
-        return arr.data() + off;
+        size_t index = probe_origin(arr.size(), altr.seed);
+        return arr.data() + index;
       }
 
       default:
@@ -122,7 +117,6 @@ apply_write_opt(Value& parent) const
 
         auto& arr = parent.open_array();
         auto w = wrap_array_index(arr.ssize(), altr.index);
-
         if(w.nprepend | w.nappend)
           return nullptr;
 
@@ -140,7 +134,6 @@ apply_write_opt(Value& parent) const
                    describe_type(parent.type()));
 
         auto& obj = parent.open_object();
-
         return obj.mut_ptr(altr.key);
       }
 
@@ -154,7 +147,6 @@ apply_write_opt(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           return nullptr;
 
@@ -171,7 +163,6 @@ apply_write_opt(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           return nullptr;
 
@@ -189,12 +180,11 @@ apply_write_opt(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           return nullptr;
 
-        size_t off = probe_origin(arr.size(), altr.seed);
-        return arr.mut_data() + off;
+        size_t index = probe_origin(arr.size(), altr.seed);
+        return arr.mut_data() + index;
       }
 
       default:
@@ -219,7 +209,6 @@ apply_open(Value& parent) const
 
         auto& arr = parent.open_array();
         auto w = wrap_array_index(arr.ssize(), altr.index);
-
         if(w.nprepend)
           arr.insert_n(arr.begin(), clamp_cast<size_t>(w.nprepend, 0U, SIZE_MAX));
         else if(w.nappend)
@@ -239,9 +228,7 @@ apply_open(Value& parent) const
                    describe_type(parent.type()));
 
         auto& obj = parent.open_object();
-
-        auto r = obj.try_emplace(altr.key);
-        return r.first->second;
+        return obj.try_emplace(altr.key).first->second;
       }
 
       case index_array_head: {
@@ -254,11 +241,10 @@ apply_open(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
-          arr.insert(arr.begin(), nullopt);
+          arr.insert(0, nullopt);
         else
-          arr.insert(arr.begin(), arr.front());
+          arr.insert(0, arr.front());
 
         return arr.mut_front();
       }
@@ -273,7 +259,6 @@ apply_open(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           arr.emplace_back();
         else
@@ -293,13 +278,12 @@ apply_open(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           throw Runtime_Error(xtc_format,
                    "Cannot write to random element of an empty array");
 
-        size_t off = probe_origin(arr.size(), altr.seed);
-        return *(arr.mut_data() + off);
+        size_t index = probe_origin(arr.size(), altr.seed);
+        return *(arr.mut_data() + index);
       }
 
       default:
@@ -324,13 +308,11 @@ apply_unset(Value& parent) const
 
         auto& arr = parent.open_array();
         auto w = wrap_array_index(arr.ssize(), altr.index);
-
         if(w.nprepend | w.nappend)
           return nullopt;
 
-        auto it = arr.mut_begin() + static_cast<ptrdiff_t>(w.rindex);
-        auto val = move(*it);
-        arr.erase(it);
+        auto val = move(arr.mut(w.rindex));
+        arr.erase(w.rindex, 1);
         return val;
       }
 
@@ -345,13 +327,8 @@ apply_unset(Value& parent) const
                    describe_type(parent.type()));
 
         auto& obj = parent.open_object();
-
-        auto it = obj.mut_find(altr.key);
-        if(it == obj.end())
-          return nullopt;
-
-        auto val = move(it->second);
-        obj.erase(it);
+        Value val;
+        obj.find_and_erase(val, altr.key);
         return val;
       }
 
@@ -365,13 +342,11 @@ apply_unset(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           return nullopt;
 
-        auto it = arr.mut_begin();
-        auto val = move(*it);
-        arr.erase(it);
+        auto val = move(arr.mut_front());
+        arr.pop_front();
         return val;
       }
 
@@ -385,13 +360,11 @@ apply_unset(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           return nullopt;
 
-        auto it = arr.mut_end() - 1;
-        auto val = move(*it);
-        arr.erase(it);
+        auto val = move(arr.mut_back());
+        arr.pop_back();
         return val;
       }
 
@@ -406,14 +379,12 @@ apply_unset(Value& parent) const
                    describe_type(parent.type()));
 
         auto& arr = parent.open_array();
-
         if(arr.empty())
           return nullopt;
 
-        size_t off = probe_origin(arr.size(), altr.seed);
-        auto it = arr.mut_begin() + static_cast<ptrdiff_t>(off);
-        auto val = move(*it);
-        arr.erase(it);
+        size_t index = probe_origin(arr.size(), altr.seed);
+        auto val = move(arr.mut(index));
+        arr.erase(index, 1);
         return val;
       }
 
