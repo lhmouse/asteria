@@ -32,6 +32,7 @@ constexpr cases[] =
     { 0x1p-148F,  "0x1.8p-149",       0, 0, 1 }, { 0x1p-148F,  "2.80259693e-45", 0, 0, 1 },  // ceiled, subnormal
     { 0x1p-149F,  "0x1.4p-149",       0, 0, 1 }, { 0x1p-149F,  "1.75162308e-45", 0, 0, 1 },  // truncated, min subnormal
     { 0x1p-149F,  "0x1p-149",         0, 0, 0 }, { 0x1p-149F,  "1.40129846e-45", 0, 0, 1 },  // exact, min subnormal
+    { 0x1p-149F,  "0x8.0000000000000001p-153", 0, 0, 1 },  // ceiled, min subnormal
     { 0,          "0x0.8p-149",       0, 1, 1 }, { 0,          "7.00649232e-46", 0, 1, 1 },  // underflowed, zero
     { 0,          "0x0.4p-149",       0, 1, 1 }, { 0,          "3.50324616e-46", 0, 1, 1 },  // underflowed, zero
   };

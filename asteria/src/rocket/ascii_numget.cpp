@@ -1660,10 +1660,11 @@ cast_F(float& value, float min, float max) noexcept
             this->m_inxct = 1;
 
             // The only chance that this very tiny value will become
-            // representable is when a carry happens. That is, the mantissa
-            // is at least 0x80000001. Being equal will not work, as it's
+            // representable is when a carry happens. That is, the mantissa is
+            // greater than 0x80000000, or equal to it with non-zero residual
+            // bits. An exact tie with no residual bits will not work, as it's
             // rounded to even.
-            if(bits <= 0x80000000U) {
+            if((bits == 0x80000000U) && !this->m_rem) {
               this->m_udfl = 1;
               ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
               break;
@@ -1846,10 +1847,11 @@ cast_D(double& value, double min, double max) noexcept
             this->m_inxct = 1;
 
             // The only chance that this very tiny value will become
-            // representable is when a carry happens. That is, the mantissa
-            // is at least 0x8000000000000001. Being equal will not work, as
-            // it's rounded to even.
-            if(bits <= 0x8000000000000000ULL) {
+            // representable is when a carry happens. That is, the mantissa is
+            // greater than 0x8000000000000000, or equal to it with non-zero
+            // residual bits. An exact tie with no residual bits will not work,
+            // as it's rounded to even.
+            if((bits == 0x8000000000000000ULL) && !this->m_rem) {
               this->m_udfl = 1;
               ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
               break;
