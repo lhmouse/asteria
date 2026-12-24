@@ -1303,7 +1303,7 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
       case value_class_infinitesimal:
         // Negative values overflow. Positive values are truncated.
         this->m_ovfl = this->m_sign;
-        this->m_udfl = (this->m_sign ^ 1) & 1;
+        this->m_udfl = this->m_sign ? 0 : 1;
         this->m_inxct = 1;
         value = 0;
         break;
