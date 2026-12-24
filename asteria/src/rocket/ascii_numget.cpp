@@ -1328,9 +1328,19 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
         // The value is finite, so cast it.
         this->m_ovfl = 0;
         this->m_udfl = 0;
-        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
+          value = 0;
+          break;
+        }
+        else if(this->m_exp > 100) {
+          this->m_ovfl = 1;
+          value = UINT64_MAX;
+          break;
+        }
+        else if(this->m_exp < -100) {
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           value = 0;
           break;
         }
@@ -1340,55 +1350,57 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
           value = 0;
           break;
         }
-        else if(this->m_exp < -10000) {
-          this->m_udfl = 1;
-          this->m_inxct = 1;
-          value = 0;
-          break;
-        }
-        else if(this->m_exp > 10000) {
-          this->m_ovfl = 1;
-          value = UINT64_MAX;
-          break;
-        }
+        else {
+          // Convert the mantissa to an unsigned integer.
+          value = this->m_mant;
 
-        int exp = static_cast<int>(this->m_exp);
-        value = this->m_mant;
+          if(this->m_exp != 0) {
+            // Multiply or divide the mantissa by `m_base` raised to `m_exp`.
+            bool ovfl = false;
+            uint64_t factor = this->m_base;
+            uint32_t abs_exp = static_cast<uint32_t>(::std::abs(this->m_exp));
+            for(uint32_t mask = 0x40000000U >> lzcnt32(abs_exp);  mask != 0;  mask >>= 1) {
+              factor = mulm(factor, factor, &ovfl);
+              if(abs_exp & mask)
+                factor = mulm(factor, this->m_base, &ovfl);
+            }
 
-        if(exp > 0) {
-          // Raise the mantissa.
-          bool ovfl = false;
-          do {
-            exp --;
-            value = mulm(value, this->m_base, &ovfl);
-          } while((exp != 0) && !ovfl);
+            if(ovfl && (this->m_exp < 0)) {
+              this->m_udfl = 1;
+              this->m_inxct = 1;
+              value = 0;
+              break;
+            }
 
-          if(ovfl) {
-            this->m_ovfl = 1;
-            value = UINT64_MAX;
-            break;
+            if(this->m_exp > 0) {
+              value = mulm(value, factor, &ovfl);
+
+              if(ovfl) {
+                this->m_ovfl = 1;
+                value = UINT64_MAX;
+                break;
+              }
+            }
+            else {
+              uint64_t value_before_division = value;
+              value /= factor;
+
+              if(value_before_division % factor != 0)
+                this->m_inxct = 1;
+
+              if(value == 0) {
+                this->m_udfl = 1;
+                break;
+              }
+            }
           }
-        }
-        else if(exp < 0) {
-          // Lower the mantissa.
-          uint64_t bits_out = 0;
-          do {
-            exp ++;
-            bits_out |= value % this->m_base;
-            value /= this->m_base;
-          } while((exp != 0) && (value != 0));
 
-          if(bits_out != 0)
+          if(this->m_rem != 0)
             this->m_inxct = 1;
 
-          if(value == 0) {
-            this->m_udfl = 1;
-            break;
-          }
+          ASTERIA_ASSERT(value != 0);
+          break;
         }
-
-        ASTERIA_ASSERT(value != 0);
-        break;
     }
 
     if(do_is_value_out_of_range(value, min, max))
@@ -1436,70 +1448,78 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
         // The value is finite, so cast it.
         this->m_ovfl = 0;
         this->m_udfl = 0;
-        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
           value = 0;
           break;
         }
-        else if(this->m_exp < -10000) {
+        else if(this->m_exp > 100) {
+          this->m_ovfl = 1;
+          value = this->m_sign ? INT64_MIN : INT64_MAX;
+          break;
+        }
+        else if(this->m_exp < -100) {
           this->m_udfl = 1;
           this->m_inxct = 1;
           value = 0;
           break;
         }
-        else if(this->m_exp > 10000) {
+        else if(this->m_mant > 0x7FFFFFFFFFFFFFFFULL + this->m_sign) {
           this->m_ovfl = 1;
-          value = INT64_MAX;
+          value = this->m_sign ? INT64_MIN : INT64_MAX;
           break;
         }
+        else {
+          // Convert the mantissa to a signed integer.
+          value = static_cast<int64_t>((this->m_mant - this->m_sign) ^ (0ULL - this->m_sign));
 
-        int exp = static_cast<int>(this->m_exp);
-        uint64_t bits = this->m_mant;
-        uint64_t umax = 0x7FFFFFFFFFFFFFFFULL + this->m_sign;
+          if(this->m_exp != 0) {
+            // Multiply or divide the mantissa by `m_base` raised to `m_exp`.
+            bool ovfl = false;
+            int64_t factor = this->m_base;
+            uint32_t abs_exp = static_cast<uint32_t>(::std::abs(this->m_exp));
+            for(uint32_t mask = 0x40000000U >> lzcnt32(abs_exp);  mask != 0;  mask >>= 1) {
+              factor = mulm(factor, factor, &ovfl);
+              if(abs_exp & mask)
+                factor = mulm(factor, this->m_base, &ovfl);
+            }
 
-        if(exp > 0) {
-          // Raise the mantissa.
-          bool ovfl = false;
-          do {
-            exp --;
-            bits = mulm(bits, this->m_base, &ovfl);
-          } while((exp != 0) && !ovfl);
+            if(ovfl && (this->m_exp < 0)) {
+              this->m_udfl = 1;
+              this->m_inxct = 1;
+              value = 0;
+              break;
+            }
 
-          if(ovfl) {
-            this->m_ovfl = 1;
-            value = static_cast<int64_t>(umax);
-            break;
+            if(this->m_exp > 0) {
+              value = mulm(value, factor, &ovfl);
+
+              if(ovfl) {
+                this->m_ovfl = 1;
+                value = this->m_sign ? INT64_MIN : INT64_MAX;
+                break;
+              }
+            }
+            else {
+              int64_t value_before_division = value;
+              value /= factor;
+
+              if(value_before_division % factor != 0)
+                this->m_inxct = 1;
+
+              if(value == 0) {
+                this->m_udfl = 1;
+                break;
+              }
+            }
           }
-        }
-        else if(exp < 0) {
-          // Lower the mantissa.
-          uint64_t bits_out = 0;
-          do {
-            exp ++;
-            bits_out |= bits % this->m_base;
-            bits /= this->m_base;
-          } while((exp != 0) && (bits != 0));
 
-          if(bits_out != 0)
+          if(this->m_rem != 0)
             this->m_inxct = 1;
 
-          if(bits == 0) {
-            this->m_udfl = 1;
-            value = 0;
-            break;
-          }
-        }
-
-        if(bits > umax) {
-          this->m_ovfl = 1;
-          value = static_cast<int64_t>(umax);
+          ASTERIA_ASSERT(value != 0);
           break;
         }
-
-        value = static_cast<int64_t>((bits - umax + INT64_MAX) ^ INT64_MAX ^ umax);
-        ASTERIA_ASSERT(value != 0);
-        break;
     }
 
     if(do_is_value_out_of_range(value, min, max))
