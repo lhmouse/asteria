@@ -26,6 +26,27 @@ parse_exponent(const ascii_numput& nump)
     return 0;
   }
 
+static void
+check_power_of_two(float value)
+  {
+    ascii_numput nump;
+    ascii_numget numg;
+    char* eptr;
+    float t;
+
+    nump.put_DF(value);
+    ASTERIA_TEST_CHECK(::strtof(nump.begin(), &eptr) == value);
+    ASTERIA_TEST_CHECK(eptr == nump.end());
+    numg.get(t, nump.begin(), nump.size());
+    ASTERIA_TEST_CHECK(t == value);
+
+    nump.put_DEF(value);
+    ASTERIA_TEST_CHECK(::strtof(nump.begin(), &eptr) == value);
+    ASTERIA_TEST_CHECK(eptr == nump.end());
+    numg.get(t, nump.begin(), nump.size());
+    ASTERIA_TEST_CHECK(t == value);
+  }
+
 static const struct {
   float input;
   const char* expected;
@@ -46,6 +67,12 @@ static const struct {
     {std::numeric_limits<float>::max(), "3.4028235e+38", 38},
     {std::numeric_limits<float>::min(), "1.1754944e-38", -38},
     {std::numeric_limits<float>::denorm_min(), "1.4012985e-45", -45},
+    // The rounding interval is asymmetric below exact powers of two.
+    {0x1p-103f, "9.8607615e-32", -32},
+    {0x1p-97f, "6.3108873e-30", -30},
+    {0x1p-47f, "7.1054275e-15", -15},
+    {0x1p+45f, "3.5184373e+13", 13},
+    {0x1p+96f, "7.9228164e+28", 28},
 };
 
 int main()
@@ -66,6 +93,12 @@ int main()
       ASTERIA_TEST_CHECK(::strcmp(nump.data(), "1.03173087e-16") == 0);
       ASTERIA_TEST_CHECK(nump.exponent() == -16);
     }
+
+    // The spacing of binary floating-point numbers is halved below an exact
+    // power of two, so the lower rounding boundary is not symmetric. Every
+    // power of two must round-trip.
+    for(int e = -149; e <= 127; ++ e)
+      check_power_of_two(static_cast<float>(::ldexp(1.0, e)));
 
     ascii_numput nump;
     ascii_numget numg;

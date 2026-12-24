@@ -25,6 +25,27 @@ parse_exponent(const ascii_numput& nump)
     return 0;
   }
 
+static void
+check_power_of_two(double value)
+  {
+    ascii_numput nump;
+    ascii_numget numg;
+    char* eptr;
+    double t;
+
+    nump.put_DD(value);
+    ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
+    ASTERIA_TEST_CHECK(eptr == nump.end());
+    numg.get(t, nump.begin(), nump.size());
+    ASTERIA_TEST_CHECK(t == value);
+
+    nump.put_DED(value);
+    ASTERIA_TEST_CHECK(::strtod(nump.begin(), &eptr) == value);
+    ASTERIA_TEST_CHECK(eptr == nump.end());
+    numg.get(t, nump.begin(), nump.size());
+    ASTERIA_TEST_CHECK(t == value);
+  }
+
 int main()
   {
     // The minimal rounding interval width is 10 units of the last digit.
@@ -35,6 +56,12 @@ int main()
       nump0.put_DED(0x1.fffffffffffffp-971);
       ASTERIA_TEST_CHECK(::strcmp(nump0.data(), "1.0020841800044863e-292") == 0);
     }
+
+    // The spacing of binary floating-point numbers is halved below an exact
+    // power of two, so the lower rounding boundary is not symmetric. Every
+    // power of two must round-trip.
+    for(int e = -1074; e <= 1023; ++ e)
+      check_power_of_two(::ldexp(1.0, e));
 
     ascii_numput nump;
     ascii_numget numg;

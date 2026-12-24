@@ -32,6 +32,13 @@ static const struct {
     {std::numeric_limits<double>::max(), "1.7976931348623157e+308", 308},
     {std::numeric_limits<double>::min(), "2.2250738585072014e-308", -308},
     {std::numeric_limits<double>::denorm_min(), "4.940656458412465e-324", -324},
+    // The rounding interval is asymmetric below exact powers of two.
+    {0x1p-44, "5.684341886080802e-14", -14},
+    {-0x1p-44, "-5.684341886080802e-14", -14},
+    {0x1p-500, "3.054936363499605e-151", -151},
+    {0x1p+500, "3.273390607896142e+150", 150},
+    {0x1p-1019, "1.7800590868057612e-307", -307},
+    {0x1p+1023, "8.98846567431158e+307", 307},
 };
 
 int main()

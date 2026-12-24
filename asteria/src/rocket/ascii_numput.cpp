@@ -1201,11 +1201,14 @@ do_frexp10_8(float value)
     const auto& mult = s_decimal_multipliers[mlo];
 
     // Raise the value to (0,0x1p24) and convert it to an integer. This
-    // produces 9 significant digits.
+    // produces 9 significant digits. The rounding boundaries are
+    // [-1/2 ULP,+1/2 ULP] for most numbers, except for a normalized power of
+    // two where they are [-1/4 ULP,+1/2 ULP].
     xbits = (0x800000ULL | frx.mant) << (frx.exp + mult.exp2 - 182);
     uint64_t xmult = (mult.mant + UINT32_MAX) >> 32;
     uint64_t xhalf_ulp = 1ULL << (frx.exp + mult.exp2 - 183);
-    uint64_t mant_min = (xbits - xhalf_ulp) * xmult / 1000000000ULL + 1ULL;
+    int is_pow2 = (frx.mant == 0) && (frx.exp > 1);
+    uint64_t mant_min = (xbits - (xhalf_ulp >> is_pow2)) * xmult / 1000000000ULL + 1ULL;
     uint64_t mant_diff = (xbits + xhalf_ulp) * (xmult - 1ULL) / 1000000000ULL - mant_min;
 
     // Round the mantissa to a multiple of `u1`, which is the smallest power
@@ -1296,10 +1299,13 @@ do_frexp10_17(double value)
     const auto& mult = s_decimal_multipliers[mlo];
 
     // Raise the value to (0,0x1p53) and convert it to an integer. This
-    // produces 18 significant digits.
+    // produces 18 significant digits. The rounding boundaries are
+    // [-1/2 ULP,+1/2 ULP] for most numbers, except for a normalized power of
+    // two where they are [-1/4 ULP,+1/2 ULP].
     bits = (0x10000000000000ULL | frx.mant) << (frx.exp + mult.exp2 - 1075);
     uint64_t half_ulp = 1ULL << (frx.exp + mult.exp2 - 1076);
-    uint64_t mant_min = mulh128(bits - half_ulp, mult.mant) + 1ULL;
+    int is_pow2 = (frx.mant == 0) && (frx.exp > 1);
+    uint64_t mant_min = mulh128(bits - (half_ulp >> is_pow2), mult.mant) + 1ULL;
     uint64_t mant_diff = mulh128(bits + half_ulp, mult.mant - 1ULL) - mant_min;
 
     // Round the mantissa to a multiple of `u1`, which is the smallest power
