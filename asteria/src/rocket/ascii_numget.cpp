@@ -917,13 +917,13 @@ do_is_value_out_of_range(valueT& value, valueT min, valueT max)
       return false;
   }
 
-constexpr uint32_t ss_zero[2] = { 0x00000000UL, 0x80000000UL };
-constexpr uint32_t ss_inf[2] = { 0x7F800000UL, 0xFF800000UL };
-constexpr uint32_t ss_qnan[2] = { 0x7FC00000UL, 0xFFC00000UL };
+constexpr uint32_t ss_zero[2] = { 0x00000000, 0x80000000 };
+constexpr uint32_t ss_inf[2] = { 0x7F800000, 0xFF800000 };
+constexpr uint32_t ss_qnan[2] = { 0x7FC00000, 0xFFC00000 };
 
-constexpr uint64_t sd_zero[2] = { 0x0000000000000000ULL, 0x8000000000000000ULL };
-constexpr uint64_t sd_inf[2] = { 0x7FF0000000000000ULL, 0xFFF0000000000000ULL };
-constexpr uint64_t sd_qnan[2] = { 0x7FF8000000000000ULL, 0xFFF8000000000000ULL };
+constexpr uint64_t sd_zero[2] = { 0x0000000000000000, 0x8000000000000000 };
+constexpr uint64_t sd_inf[2] = { 0x7FF0000000000000, 0xFFF0000000000000 };
+constexpr uint64_t sd_qnan[2] = { 0x7FF8000000000000, 0xFFF8000000000000 };
 
 }  // namespace
 
