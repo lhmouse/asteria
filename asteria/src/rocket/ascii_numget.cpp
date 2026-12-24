@@ -1365,14 +1365,14 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
         }
         else if(exp < 0) {
           // Lower the mantissa.
-          uint64_t out_bits = 0;
+          uint64_t bits_out = 0;
           do {
             exp ++;
-            out_bits |= value % this->m_base;
+            bits_out |= value % this->m_base;
             value /= this->m_base;
           } while((exp != 0) && (value != 0));
 
-          if(out_bits != 0)
+          if(bits_out != 0)
             this->m_inxct = 1;
 
           if(value == 0) {
@@ -1468,14 +1468,14 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
         }
         else if(exp < 0) {
           // Lower the mantissa.
-          uint64_t out_bits = 0;
+          uint64_t bits_out = 0;
           do {
             exp ++;
-            out_bits |= bits % this->m_base;
+            bits_out |= bits % this->m_base;
             bits /= this->m_base;
           } while((exp != 0) && (bits != 0));
 
-          if(out_bits != 0)
+          if(bits_out != 0)
             this->m_inxct = 1;
 
           if(bits == 0) {
