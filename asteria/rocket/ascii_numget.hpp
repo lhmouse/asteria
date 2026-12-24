@@ -20,8 +20,8 @@ class ascii_numget
         uint8_t m_inxct : 1;  // LSB lost
         uint8_t m_sign : 1;
         uint8_t m_cls : 3;
+        uint8_t m_rem : 1;  // non-zero residual bits; sticky
         uint8_t m_base;
-        uint8_t m_rem;  // LSB: nonzero residual; upper bits: residual high bits
       };
     };
     int64_t m_exp = 0;

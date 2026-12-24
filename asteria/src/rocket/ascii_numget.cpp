@@ -74,7 +74,7 @@ struct xuint
     uint64_t mant;
     bool has_point;
     bool valid;
-    uint8_t rem;
+    bool rem;
   };
 
 constexpr int8_t s_digit_values[256] =
@@ -105,7 +105,7 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
     xu.mant = 0;
     xu.has_point = false;
     xu.valid = false;
-    xu.rem = 0;
+    xu.rem = false;
 
     // Collect significant figures.
     bool mant_ovfl = false;
@@ -124,21 +124,22 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
       if(digit >= base)
         break;
 
-      // Accumulate this digit.
       xu.valid = true;
       rptr ++;
 
+      // Accumulate this digit.
       next_mant = mulm(xu.mant, base, &mant_ovfl);
       next_mant = addm(next_mant, digit, &mant_ovfl);
-      if(!mant_ovfl)
-        xu.mant = next_mant;
-      else {
+      if(mant_ovfl)
         xu.exp ++;
-        xu.rem |= digit != 0;
-      }
+      else
+        xu.mant = next_mant;
 
       if(xu.has_point)
         xu.exp --;
+
+      if(mant_ovfl && (digit != 0))
+        xu.rem = true;
     }
 
     // The base of exponent of hexadecimal floating-point numbers is
@@ -1364,14 +1365,14 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
         }
         else if(exp < 0) {
           // Lower the mantissa.
-          uint32_t inxct = 0;
+          uint64_t out_bits = 0;
           do {
             exp ++;
-            inxct |= static_cast<uint32_t>(value % this->m_base);
+            out_bits |= value % this->m_base;
             value /= this->m_base;
           } while((exp != 0) && (value != 0));
 
-          if(inxct != 0)
+          if(out_bits != 0)
             this->m_inxct = 1;
 
           if(value == 0) {
@@ -1467,14 +1468,14 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
         }
         else if(exp < 0) {
           // Lower the mantissa.
-          uint32_t inxct = 0;
+          uint64_t out_bits = 0;
           do {
             exp ++;
-            inxct |= static_cast<uint32_t>(value % this->m_base);
+            out_bits |= bits % this->m_base;
             bits /= this->m_base;
           } while((exp != 0) && (bits != 0));
 
-          if(inxct != 0)
+          if(out_bits != 0)
             this->m_inxct = 1;
 
           if(bits == 0) {
@@ -1540,147 +1541,153 @@ cast_F(float& value, float min, float max) noexcept
         // The value is finite, so cast it.
         this->m_ovfl = 0;
         this->m_udfl = 0;
-        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
+          // The value is an exact zero.
           ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
           break;
         }
         else if(this->m_exp < -10000) {
+          // The value underflows to zero.
           this->m_udfl = 1;
           this->m_inxct = 1;
           ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
           break;
         }
         else if(this->m_exp > 10000) {
+          // The value overflows to infinity.
           this->m_ovfl = 1;
           ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
           break;
         }
-
-        // Align the mantissa to the left, so its MSB is non-zero.
-        int exp = static_cast<int>(this->m_exp);
-        int sh = static_cast<int>(lzcnt64(this->m_mant));
-        uint32_t bits = static_cast<uint32_t>(this->m_mant << sh);  // lower
-        if(bits != 0)
-          this->m_inxct = 1;
-        bits = static_cast<uint32_t>((this->m_mant << sh) >> 32) | (bits >> 31);  // upper
-
-        if(this->m_base == 10) {
-          // Convert the base-10 exponent to a base-2 exponent.
-          if(exp < -343) {
-            this->m_udfl = 1;
-            this->m_inxct = 1;
-            ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
-            break;
-          }
-          else if(exp > 308) {
-            this->m_ovfl = 1;
-            ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
-            break;
-          }
-
-          uint32_t lo = static_cast<uint32_t>(343 + exp);
-          ASTERIA_ASSERT(lo < ::std::size(s_decimal_multipliers));
-
-          const auto& mult = s_decimal_multipliers[lo];
-          exp = mult.exp2;
-          uint64_t xmult = (mult.mant + UINT32_MAX) >> 32;
-          bits = static_cast<uint32_t>(bits * xmult >> 32);
-          ASTERIA_ASSERT(bits != 0);
-
-          // Re-align the mantissa, so its MSB is non-zero.
-          int rsh = static_cast<int>(lzcnt32(bits));
-          bits <<= rsh;
-          sh += rsh;
-        }
-
-        // Get the biased base-2 exponent.
-        exp = exp - sh + 190;
-
-        if(ASTERIA_EXPECT(exp >= 1)) {
-          // This value is at least normal, so round the mantissa.
-          constexpr uint32_t ulp = 1U << 8;
-          uint32_t bits_out = bits & (ulp - 1);
-          if((bits_out > 0) && (bits_out < ulp - 1))
-            this->m_inxct = 1;
-          bits_out <<= 1;
-          bits_out |= this->m_rem & 1U;
-
-          // Round the mantissa to even. If rounding effects a carry,
-          // the exponent shall be incremented.
-          bits >>= 8;
-          bits += ((ulp - 1 - bits_out) >> 31) & ((ulp - bits_out) >> 31 | bits) & 1;
-          sh = static_cast<int>(bits >> 24) & 1;
-          exp += sh;
-
-          if(exp > 254) {
-            this->m_ovfl = 1;
-            ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
-            break;
-          }
-
-          // If the exponent has been incremented, nudge the mantissa.
-          bits >>= sh;
-          bits &= 0x7FFFFF;
-        }
-        else if(exp >= -22) {
-          // This value is subnormal, so round the mantissa.
-          sh = 9 - exp;
-          uint32_t ulp = 1U << sh;
-          uint32_t bits_out = bits & (ulp - 1);
-          if((bits_out > 0) && (bits_out < ulp - 1))
-            this->m_inxct = 1;
-          bits_out <<= 1;
-          bits_out |= this->m_rem & 1U;
-
-          // Round the mantissa to even. If rounding effects a carry,
-          // the exponent shall be incremented.
-          bits >>= sh;
-          bits += ((ulp - 1 - bits_out) >> 31) & ((ulp - bits_out) >> 31 | bits) & 1;
-          sh = static_cast<int>(bits >> 23) & 1;
-          exp += sh;
-
-          // If the exponent has been incremented and the result is still
-          // subnormal, nudge the mantissa. In other words, if the result
-          // will have been normalized because the hidden bit will change
-          // from zero to one, the other bits of the mantissa will not
-          // change, and is not therefore nudged.
-          bits >>= sh & (exp >> 15);
-          bits &= 0x7FFFFF;
-        }
-        else if(exp == -23) {
-          // This is a special case. All bits are below the minimum
-          // subnormal value. The only chance that this very tiny value
-          // will become representable is when a carry happens. That is,
-          // the mantissa is at least 0x8000000000000001. Being equal
-          // will not work, as it's rounded to even.
-          this->m_inxct = 1;
-
-          if(bits <= 0x80000000U) {
-            this->m_udfl = 1;
-            ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
-            break;
-          }
-
-          // Accept the carry.
-          bits = 1;
-          exp = -22;
-        }
         else {
-          // The value is below subnormal.
-          this->m_udfl = 1;
-          this->m_inxct = 1;
-          ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
+          // Align the mantissa to the left, so its MSB is non-zero.
+          uint64_t xbits;
+          int biased_exp2;
+
+          if(this->m_base == 10) {
+            // Convert the base-10 exponent to a base-2 exponent.
+            if(this->m_exp < -343) {
+              this->m_udfl = 1;
+              this->m_inxct = 1;
+              ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
+              break;
+            }
+            else if(this->m_exp > 308) {
+              this->m_ovfl = 1;
+              ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
+              break;
+            }
+
+            uint32_t mlo = static_cast<uint32_t>(343 + this->m_exp);
+            ASTERIA_ASSERT(mlo < ::std::size(s_decimal_multipliers));
+            const auto& mult = s_decimal_multipliers[mlo];
+
+            // Align the mantissa, so its MSB is non-zero.
+            int sh = static_cast<int>(lzcnt64(this->m_mant));
+            xbits = mulh128(this->m_mant << sh, mult.mant);
+            int sh2 = static_cast<int>(lzcnt64(xbits));
+            xbits <<= sh2;
+            biased_exp2 = mult.exp2 + 190 - sh - sh2;
+          }
+          else {
+            // The exponent is base-2, so we just need to raise the mantissa
+            // so its MSB is non-zero.
+            int sh = static_cast<int>(lzcnt64(this->m_mant));
+            xbits = this->m_mant << sh;
+            biased_exp2 = static_cast<int>(this->m_exp) + 190 - sh;
+          }
+
+          // Shrink the mantissa from 64 bits to 32 bits, and check for
+          // precision loss.
+          uint32_t bits = static_cast<uint32_t>(xbits >> 32);
+          if(static_cast<uint32_t>(xbits) != 0) {
+            bits |= 1;
+            this->m_inxct = 1;
+          }
+
+          if(ASTERIA_EXPECT(biased_exp2 >= 1)) {
+            // This value is at least normal, so round the mantissa to even.
+            constexpr uint32_t ulp = 1U << 8;
+            uint32_t bits_out = (bits & (ulp - 1)) << 1 | this->m_rem;
+            bits >>= 8;
+            bits += ((ulp - 1 - bits_out) >> 31) & ((ulp - bits_out) >> 31 | bits) & 1;
+
+            if(bits_out != 0)
+              this->m_inxct = 1;
+
+            // If rounding effects a carry, the exponent shall be incremented.
+            int sh = static_cast<int>(bits >> 24) & 1;
+            biased_exp2 += sh;
+
+            // And this might overflow to infinity.
+            if(biased_exp2 > 254) {
+              this->m_ovfl = 1;
+              ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
+              break;
+            }
+
+            // If the exponent has been incremented, nudge the mantissa.
+            bits >>= sh;
+            bits &= 0x7FFFFF;
+          }
+          else if(biased_exp2 >= -22) {
+            // This value is subnormal, so round the mantissa to even.
+            int sh = 9 - biased_exp2;
+            uint32_t ulp = 1U << sh;
+            uint32_t bits_out = (bits & (ulp - 1)) << 1 | this->m_rem;
+            bits >>= sh;
+            bits += ((ulp - 1 - bits_out) >> 31) & ((ulp - bits_out) >> 31 | bits) & 1;
+
+            if(bits_out != 0)
+              this->m_inxct = 1;
+
+            // If rounding effects a carry, the exponent shall be incremented.
+            sh = static_cast<int>(bits >> 23) & 1;
+            biased_exp2 += sh;
+
+            // If the exponent has been incremented and the result is still
+            // subnormal, nudge the mantissa. In other words, if the result
+            // will have been normalized because the hidden bit will change
+            // from zero to one, the other bits of the mantissa will not
+            // change, and is not therefore nudged.
+            bits >>= sh & (biased_exp2 >> 15);
+            bits &= 0x7FFFFF;
+          }
+          else if(biased_exp2 == -23) {
+            // This is a special case. All bits are below the minimum
+            // subnormal value.
+            this->m_inxct = 1;
+
+            // The only chance that this very tiny value will become
+            // representable is when a carry happens. That is, the mantissa
+            // is at least 0x80000001. Being equal will not work, as it's
+            // rounded to even.
+            if(bits <= 0x80000000U) {
+              this->m_udfl = 1;
+              ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
+              break;
+            }
+
+            // Accept the carry.
+            bits = 1;
+            biased_exp2 = -22;
+          }
+          else {
+            // The value is below subnormal.
+            this->m_udfl = 1;
+            this->m_inxct = 1;
+            ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
+            break;
+          }
+
+          // Compose the value.
+          bits |= static_cast<uint32_t>(this->m_sign) << 31;
+          bits |= static_cast<uint32_t>(biased_exp2 & ~(biased_exp2 >> 15)) << 23;
+          ::memcpy(&value, &bits, sizeof(float));
+          ASTERIA_ASSERT(value != 0);
           break;
         }
-
-        // Compose the value.
-        bits |= static_cast<uint32_t>(this->m_sign) << 31;
-        bits |= static_cast<uint32_t>(exp & -exp >> 15) << 23;
-        ::memcpy(&value, &bits, sizeof(float));
-        ASTERIA_ASSERT(value != 0);
-        break;
     }
 
     if(do_is_value_out_of_range(value, min, max))
@@ -1728,144 +1735,145 @@ cast_D(double& value, double min, double max) noexcept
         // The value is finite, so cast it.
         this->m_ovfl = 0;
         this->m_udfl = 0;
-        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
+          // The value is an exact zero.
           ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
           break;
         }
         else if(this->m_exp < -10000) {
+          // The value underflows to zero.
           this->m_udfl = 1;
           this->m_inxct = 1;
           ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
           break;
         }
         else if(this->m_exp > 10000) {
+          // The value overflows to infinity.
           this->m_ovfl = 1;
           ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
           break;
         }
-
-        // Align the mantissa to the left, so its MSB is non-zero.
-        int exp = static_cast<int>(this->m_exp);
-        int sh = static_cast<int>(lzcnt64(this->m_mant));
-        uint64_t bits = this->m_mant << sh;
-
-        if(this->m_base == 10) {
-          // Convert the base-10 exponent to a base-2 exponent.
-          //   `exp10 = TRUNC((exp2 - 1) * LOG2)` where `LOG2 = 0.30103`
-          if(exp < -343) {
-            this->m_udfl = 1;
-            this->m_inxct = 1;
-            ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
-            break;
-          }
-          else if(exp > 308) {
-            this->m_ovfl = 1;
-            ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
-            break;
-          }
-
-          uint32_t lo = static_cast<uint32_t>(343 + exp);
-          ASTERIA_ASSERT(lo < ::std::size(s_decimal_multipliers));
-
-          const auto& mult = s_decimal_multipliers[lo];
-          exp = mult.exp2;
-          bits = mulh128(bits, mult.mant);
-          ASTERIA_ASSERT(bits != 0);
-
-          // Re-align the mantissa, so its MSB is non-zero.
-          int rsh = static_cast<int>(lzcnt64(bits));
-          bits <<= rsh;
-          sh += rsh;
-        }
-
-        // Get the biased base-2 exponent.
-        exp = exp - sh + 1086;
-
-        if(ASTERIA_EXPECT(exp >= 1)) {
-          // This value is at least normal, so round the mantissa.
-          constexpr uint64_t ulp = 1ULL << 11;
-          uint64_t bits_out = bits & (ulp - 1);
-          if((bits_out > 0) && (bits_out < ulp - 1))
-            this->m_inxct = 1;
-          bits_out <<= 1;
-          bits_out |= this->m_rem & 1U;
-
-          // Round the mantissa to even. If rounding effects a carry,
-          // the exponent shall be incremented.
-          bits >>= 11;
-          bits += ((ulp - 1 - bits_out) >> 63) & ((ulp - bits_out) >> 63 | bits) & 1;
-          sh = static_cast<int>(bits >> 53) & 1;
-          exp += sh;
-
-          if(exp > 2046) {
-            this->m_ovfl = 1;
-            ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
-            break;
-          }
-
-          // If the exponent has been incremented, nudge the mantissa.
-          bits >>= sh;
-          bits &= 0xFFFFFFFFFFFFF;
-        }
-        else if(exp >= -51) {
-          // This value is subnormal, so round the mantissa.
-          sh = 12 - exp;
-          uint64_t ulp = 1ULL << sh;
-          uint64_t bits_out = bits & (ulp - 1);
-          if((bits_out > 0) && (bits_out < ulp - 1))
-            this->m_inxct = 1;
-          bits_out <<= 1;
-          bits_out |= this->m_rem & 1U;
-
-          // Round the mantissa to even. If rounding effects a carry,
-          // the exponent shall be incremented.
-          bits >>= sh;
-          bits += ((ulp - 1 - bits_out) >> 63) & ((ulp - bits_out) >> 63 | bits) & 1;
-          sh = static_cast<int>(bits >> 52) & 1;
-          exp += sh;
-
-          // If the exponent has been incremented and the result is still
-          // subnormal, nudge the mantissa. In other words, if the result
-          // will have been normalized because the hidden bit will change
-          // from zero to one, the other bits of the mantissa will not
-          // change, and is not therefore nudged.
-          bits >>= sh & (exp >> 15);
-          bits &= 0xFFFFFFFFFFFFF;
-        }
-        else if(exp == -52) {
-          // This is a special case. All bits are below the minimum
-          // subnormal value. The only chance that this very tiny value
-          // will become representable is when a carry happens. That is,
-          // the mantissa is at least 0x8000000000000001. Being equal
-          // will not work, as it's rounded to even.
-          this->m_inxct = 1;
-
-          if(bits <= 0x8000000000000000ULL) {
-            this->m_udfl = 1;
-            ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
-            break;
-          }
-
-          // Accept the carry.
-          bits = 1;
-          exp = -51;
-        }
         else {
-          // The value is below subnormal.
-          this->m_udfl = 1;
-          this->m_inxct = 1;
-          ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
+          // Align the mantissa to the left, so its MSB is non-zero.
+          uint64_t bits;
+          int biased_exp2;
+
+          if(this->m_base == 10) {
+            // Convert the base-10 exponent to a base-2 exponent.
+            if(this->m_exp < -343) {
+              this->m_udfl = 1;
+              this->m_inxct = 1;
+              ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
+              break;
+            }
+            else if(this->m_exp > 308) {
+              this->m_ovfl = 1;
+              ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
+              break;
+            }
+
+            uint32_t mlo = static_cast<uint32_t>(343 + this->m_exp);
+            ASTERIA_ASSERT(mlo < ::std::size(s_decimal_multipliers));
+            const auto& mult = s_decimal_multipliers[mlo];
+
+            // Align the mantissa, so its MSB is non-zero.
+            int sh = static_cast<int>(lzcnt64(this->m_mant));
+            bits = mulh128(this->m_mant << sh, mult.mant);
+            int sh2 = static_cast<int>(lzcnt64(bits));
+            bits <<= sh2;
+            biased_exp2 = mult.exp2 + 1086 - sh - sh2;
+          }
+          else {
+            // The exponent is base-2, so we just need to raise the mantissa
+            // so its MSB is non-zero.
+            int sh = static_cast<int>(lzcnt64(this->m_mant));
+            bits = this->m_mant << sh;
+            biased_exp2 = static_cast<int>(this->m_exp) + 1086 - sh;
+          }
+
+          if(ASTERIA_EXPECT(biased_exp2 >= 1)) {
+            // This value is at least normal, so round the mantissa to even.
+            constexpr uint64_t ulp = 1ULL << 11;
+            uint64_t bits_out = (bits & (ulp - 1)) << 1 | this->m_rem;
+            bits >>= 11;
+            bits += ((ulp - 1 - bits_out) >> 63) & ((ulp - bits_out) >> 63 | bits) & 1;
+
+            if(bits_out != 0)
+              this->m_inxct = 1;
+
+            // If rounding effects a carry, the exponent shall be incremented.
+            int sh = static_cast<int>(bits >> 53) & 1;
+            biased_exp2 += sh;
+
+            // And this might overflow to infinity.
+            if(biased_exp2 > 2046) {
+              this->m_ovfl = 1;
+              ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
+              break;
+            }
+
+            // If the exponent has been incremented, nudge the mantissa.
+            bits >>= sh;
+            bits &= 0xFFFFFFFFFFFFF;
+          }
+          else if(biased_exp2 >= -51) {
+            // This value is subnormal, so round the mantissa to even.
+            int sh = 12 - biased_exp2;
+            uint64_t ulp = 1ULL << sh;
+            uint64_t bits_out = (bits & (ulp - 1)) << 1 | this->m_rem;
+            bits >>= sh;
+            bits += ((ulp - 1 - bits_out) >> 63) & ((ulp - bits_out) >> 63 | bits) & 1;
+
+            if(bits_out != 0)
+              this->m_inxct = 1;
+
+            // If rounding effects a carry, the exponent shall be incremented.
+            sh = static_cast<int>(bits >> 52) & 1;
+            biased_exp2 += sh;
+
+            // If the exponent has been incremented and the result is still
+            // subnormal, nudge the mantissa. In other words, if the result
+            // will have been normalized because the hidden bit will change
+            // from zero to one, the other bits of the mantissa will not
+            // change, and is not therefore nudged.
+            bits >>= sh & (biased_exp2 >> 15);
+            bits &= 0xFFFFFFFFFFFFF;
+          }
+          else if(biased_exp2 == -52) {
+            // This is a special case. All bits are below the minimum
+            // subnormal value.
+            this->m_inxct = 1;
+
+            // The only chance that this very tiny value will become
+            // representable is when a carry happens. That is, the mantissa
+            // is at least 0x8000000000000001. Being equal will not work, as
+            // it's rounded to even.
+            if(bits <= 0x8000000000000000ULL) {
+              this->m_udfl = 1;
+              ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
+              break;
+            }
+
+            // Accept the carry.
+            bits = 1;
+            biased_exp2 = -51;
+          }
+          else {
+            // The value is below subnormal.
+            this->m_udfl = 1;
+            this->m_inxct = 1;
+            ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
+            break;
+          }
+
+          // Compose the value.
+          bits |= static_cast<uint64_t>(this->m_sign) << 63;
+          bits |= static_cast<uint64_t>(biased_exp2 & ~(biased_exp2 >> 15)) << 52;
+          ::memcpy(&value, &bits, sizeof(double));
+          ASTERIA_ASSERT(value != 0);
           break;
         }
-
-        // Compose the value.
-        bits |= static_cast<uint64_t>(this->m_sign) << 63;
-        bits |= static_cast<uint64_t>(static_cast<uint32_t>(exp & -exp >> 15)) << 52;
-        ::memcpy(&value, &bits, sizeof(double));
-        ASTERIA_ASSERT(value != 0);
-        break;
     }
 
     if(do_is_value_out_of_range(value, min, max))
