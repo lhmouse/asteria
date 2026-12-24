@@ -97,10 +97,9 @@ constexpr int8_t s_digit_values[256] =
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
   };
 
-xuint
-do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
+void
+do_collect_digits(xuint& xu, const char*& rptr, const char* eptr, uint32_t base, int rdxp)
   {
-    xuint xu;
     xu.exp = 0;
     xu.mant = 0;
     xu.has_point = false;
@@ -159,7 +158,7 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
       rptr += 2;
     }
     else
-      return xu;
+      return;
 
     // Collect exponent digits.
     int64_t exp_sign = (rptr[-1] == '-') ? -1LL : 0LL;
@@ -181,8 +180,6 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
 
     if(exp_ovfl)
       xu.exp = INT64_MAX ^ exp_sign;
-
-    return xu;
   }
 
 #if 0
@@ -969,7 +966,8 @@ parse_BU(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 2, -1);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 2, -1);
     if(!xu.valid)
       return 0;
 
@@ -996,7 +994,8 @@ parse_XU(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 16, -1);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 16, -1);
     if(!xu.valid)
       return 0;
 
@@ -1021,7 +1020,8 @@ parse_DU(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 10, -1);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 10, -1);
     if(!xu.valid)
       return 0;
 
@@ -1049,7 +1049,8 @@ parse_BI(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 2, -1);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 2, -1);
     if(!xu.valid)
       return 0;
 
@@ -1077,7 +1078,8 @@ parse_XI(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 16, -1);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 16, -1);
     if(!xu.valid)
       return 0;
 
@@ -1103,7 +1105,8 @@ parse_DI(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 10, -1);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 10, -1);
     if(!xu.valid)
       return 0;
 
@@ -1134,7 +1137,8 @@ parse_BD(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 2, this->m_rdxp);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 2, this->m_rdxp);
     if(!xu.valid)
       return 0;
 
@@ -1165,7 +1169,8 @@ parse_XD(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 16, this->m_rdxp);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 16, this->m_rdxp);
     if(!xu.valid)
       return 0;
 
@@ -1194,7 +1199,8 @@ parse_DD(const char* str, size_t len) noexcept
 
     // Get at least one significant digit. The entire string will not
     // be otherwise accepted.
-    xuint xu = do_collect_digits(rptr, eptr, 10, this->m_rdxp);
+    xuint xu;
+    do_collect_digits(xu, rptr, eptr, 10, this->m_rdxp);
     if(!xu.valid)
       return 0;
 
