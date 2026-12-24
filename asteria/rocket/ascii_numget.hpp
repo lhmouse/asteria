@@ -12,20 +12,18 @@ class ascii_numget
   private:
     // Configuration
     char m_rdxp = '.';
-    char m_reserved;
     union {
-      uint16_t m_packed_bits = 0;
+      uint32_t m_packed_bits = 0;
       struct {
-        bool m_ovfl : 1;  // out of range; MSB lost
-        bool m_udfl : 1;  // too small; truncated to zero
-        bool m_inxct : 1;  // LSB lost
-        bool m_sign : 1;
+        uint8_t m_ovfl : 1;  // out of range; MSB lost
+        uint8_t m_udfl : 1;  // too small; truncated to zero
+        uint8_t m_inxct : 1;  // LSB lost
+        uint8_t m_sign : 1;
         uint8_t m_cls : 3;
-        bool m_more : 1;
         uint8_t m_base;
+        uint8_t m_rem;  // LSB: nonzero residual; upper bits: residual high bits
       };
     };
-
     int64_t m_exp = 0;
     uint64_t m_mant = 0;
 

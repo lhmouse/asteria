@@ -74,7 +74,7 @@ struct xuint
     uint64_t mant;
     bool has_point;
     bool valid;
-    bool more;
+    uint8_t rem;
   };
 
 constexpr int8_t s_digit_values[256] =
@@ -105,7 +105,7 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
     xu.mant = 0;
     xu.has_point = false;
     xu.valid = false;
-    xu.more = false;
+    xu.rem = 0;
 
     // Collect significant figures.
     bool mant_ovfl = false;
@@ -134,7 +134,7 @@ do_collect_digits(const char*& rptr, const char* eptr, uint32_t base, int rdxp)
         xu.mant = next_mant;
       else {
         xu.exp ++;
-        xu.more |= digit != 0;
+        xu.rem |= digit != 0;
       }
 
       if(xu.has_point)
@@ -933,10 +933,10 @@ parse_TB(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_cls = value_class_normal;
     this->m_base = 2;
     this->m_exp = 0;
-    this->m_more = false;
 
     if(do_subseq(rptr, eptr, "true")) {
       // `true` is treated as the integer negative one.
@@ -961,7 +961,7 @@ parse_BU(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
-    this->m_sign = 0;
+    this->m_packed_bits = 0;
     this->m_cls = value_class_normal;
 
     do_skip_base_prefix(rptr, eptr, 'b');
@@ -976,7 +976,7 @@ parse_BU(const char* str, size_t len) noexcept
     this->m_base = 2;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -988,7 +988,7 @@ parse_XU(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
-    this->m_sign = 0;
+    this->m_packed_bits = 0;
     this->m_cls = value_class_normal;
 
     do_skip_base_prefix(rptr, eptr, 'x');
@@ -1003,7 +1003,7 @@ parse_XU(const char* str, size_t len) noexcept
     this->m_base = 2;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1015,7 +1015,7 @@ parse_DU(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
-    this->m_sign = 0;
+    this->m_packed_bits = 0;
     this->m_cls = value_class_normal;
 
     // Get at least one significant digit. The entire string will not
@@ -1028,7 +1028,7 @@ parse_DU(const char* str, size_t len) noexcept
     this->m_base = 10;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1040,6 +1040,7 @@ parse_BI(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_sign = do_get_sign(rptr, eptr);
     this->m_cls = value_class_normal;
 
@@ -1055,7 +1056,7 @@ parse_BI(const char* str, size_t len) noexcept
     this->m_base = 2;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1067,6 +1068,7 @@ parse_XI(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_sign = do_get_sign(rptr, eptr);
     this->m_cls = value_class_normal;
 
@@ -1082,7 +1084,7 @@ parse_XI(const char* str, size_t len) noexcept
     this->m_base = 2;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1094,6 +1096,7 @@ parse_DI(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_sign = do_get_sign(rptr, eptr);
     this->m_cls = value_class_normal;
 
@@ -1107,7 +1110,7 @@ parse_DI(const char* str, size_t len) noexcept
     this->m_base = 10;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1119,6 +1122,7 @@ parse_BD(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_sign = do_get_sign(rptr, eptr);
     this->m_cls = do_get_special_value(rptr, eptr) & 0b111;
 
@@ -1137,7 +1141,7 @@ parse_BD(const char* str, size_t len) noexcept
     this->m_base = 2;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1149,6 +1153,7 @@ parse_XD(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_sign = do_get_sign(rptr, eptr);
     this->m_cls = do_get_special_value(rptr, eptr) & 0b111;
 
@@ -1167,7 +1172,7 @@ parse_XD(const char* str, size_t len) noexcept
     this->m_base = 2;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1179,6 +1184,7 @@ parse_DD(const char* str, size_t len) noexcept
     const char* const eptr = str + len;
     const char* rptr = str;
 
+    this->m_packed_bits = 0;
     this->m_sign = do_get_sign(rptr, eptr);
     this->m_cls = do_get_special_value(rptr, eptr) & 0b111;
 
@@ -1195,7 +1201,7 @@ parse_DD(const char* str, size_t len) noexcept
     this->m_base = 10;
     this->m_exp = xu.exp;
     this->m_mant = xu.mant;
-    this->m_more = xu.more;
+    this->m_rem = xu.rem;
 
     return static_cast<size_t>(rptr - str);
   }
@@ -1281,60 +1287,60 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
     switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = 0;
         break;
 
       case value_class_infinitesimal:
         // Negative values overflow. Positive values are truncated.
         this->m_ovfl = this->m_sign;
-        this->m_udfl = !this->m_sign;
-        this->m_inxct = true;
+        this->m_udfl = (this->m_sign ^ 1) & 1;
+        this->m_inxct = 1;
         value = 0;
         break;
 
       case value_class_infinity:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = this->m_sign ? 0ULL : UINT64_MAX;
         break;
 
       case value_class_nan:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
-        value = -static_cast<uint64_t>(INT64_MIN);
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
+        value = 0x8000000000000000ULL;
         break;
 
       default:
         // The value is finite, so cast it.
-        this->m_ovfl = false;
-        this->m_udfl = false;
-        this->m_inxct = this->m_more;
+        this->m_ovfl = 0;
+        this->m_udfl = 0;
+        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
           value = 0;
           break;
         }
         else if(this->m_sign) {
-          this->m_ovfl = true;
-          this->m_inxct = true;
+          this->m_ovfl = 1;
+          this->m_inxct = 1;
           value = 0;
           break;
         }
         else if(this->m_exp < -10000) {
-          this->m_udfl = true;
-          this->m_inxct = true;
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           value = 0;
           break;
         }
         else if(this->m_exp > 10000) {
-          this->m_ovfl = true;
+          this->m_ovfl = 1;
           value = UINT64_MAX;
           break;
         }
@@ -1348,24 +1354,28 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
           do {
             exp --;
             value = mulm(value, this->m_base, &ovfl);
-            this->m_ovfl |= ovfl;
           } while((exp != 0) && !ovfl);
 
           if(ovfl) {
+            this->m_ovfl = 1;
             value = UINT64_MAX;
             break;
           }
         }
         else if(exp < 0) {
           // Lower the mantissa.
+          uint32_t inxct = 0;
           do {
             exp ++;
-            this->m_inxct |= (value % this->m_base) != 0;
+            inxct |= static_cast<uint32_t>(value % this->m_base);
             value /= this->m_base;
           } while((exp != 0) && (value != 0));
 
+          if(inxct != 0)
+            this->m_inxct = 1;
+
           if(value == 0) {
-            this->m_udfl = true;
+            this->m_udfl = 1;
             break;
           }
         }
@@ -1374,7 +1384,8 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
         break;
     }
 
-    this->m_ovfl |= do_is_value_out_of_range(value, min, max);
+    if(do_is_value_out_of_range(value, min, max))
+      this->m_ovfl = 1;
   }
 
 void
@@ -1384,61 +1395,61 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
     switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = 0;
         break;
 
       case value_class_infinitesimal:
         // All values are truncated.
-        this->m_ovfl = false;
-        this->m_udfl = true;
-        this->m_inxct = true;
+        this->m_ovfl = 0;
+        this->m_udfl = 1;
+        this->m_inxct = 1;
         value = 0;
         break;
 
       case value_class_infinity:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = this->m_sign ? INT64_MIN : INT64_MAX;
         break;
 
       case value_class_nan:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = INT64_MIN;
         break;
 
       default:
         // The value is finite, so cast it.
-        this->m_ovfl = false;
-        this->m_udfl = false;
-        this->m_inxct = this->m_more;
+        this->m_ovfl = 0;
+        this->m_udfl = 0;
+        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
           value = 0;
           break;
         }
         else if(this->m_exp < -10000) {
-          this->m_udfl = true;
-          this->m_inxct = true;
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           value = 0;
           break;
         }
         else if(this->m_exp > 10000) {
-          this->m_ovfl = true;
+          this->m_ovfl = 1;
           value = INT64_MAX;
           break;
         }
 
         int exp = static_cast<int>(this->m_exp);
         uint64_t bits = this->m_mant;
-        uint64_t umax = this->m_sign ? -static_cast<uint64_t>(INT64_MIN) : INT64_MAX;
+        uint64_t umax = 0x7FFFFFFFFFFFFFFFULL + this->m_sign;
 
         if(exp > 0) {
           // Raise the mantissa.
@@ -1446,31 +1457,35 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
           do {
             exp --;
             bits = mulm(bits, this->m_base, &ovfl);
-            this->m_ovfl |= ovfl;
           } while((exp != 0) && !ovfl);
 
           if(ovfl) {
+            this->m_ovfl = 1;
             value = static_cast<int64_t>(umax);
             break;
           }
         }
         else if(exp < 0) {
           // Lower the mantissa.
+          uint32_t inxct = 0;
           do {
             exp ++;
-            this->m_inxct |= (bits % this->m_base) != 0;
+            inxct |= static_cast<uint32_t>(value % this->m_base);
             bits /= this->m_base;
           } while((exp != 0) && (bits != 0));
 
+          if(inxct != 0)
+            this->m_inxct = 1;
+
           if(bits == 0) {
-            this->m_udfl = true;
+            this->m_udfl = 1;
             value = 0;
             break;
           }
         }
 
         if(bits > umax) {
-          this->m_ovfl = true;
+          this->m_ovfl = 1;
           value = static_cast<int64_t>(umax);
           break;
         }
@@ -1480,7 +1495,8 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
         break;
     }
 
-    this->m_ovfl |= do_is_value_out_of_range(value, min, max);
+    if(do_is_value_out_of_range(value, min, max))
+      this->m_ovfl = 1;
   }
 
 void
@@ -1490,54 +1506,54 @@ cast_F(float& value, float min, float max) noexcept
     switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = 0;
         break;
 
       case value_class_infinitesimal:
         // All values are truncated.
-        this->m_ovfl = false;
-        this->m_udfl = true;
-        this->m_inxct = true;
+        this->m_ovfl = 0;
+        this->m_udfl = 1;
+        this->m_inxct = 1;
         ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
         break;
 
       case value_class_infinity:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
         break;
 
       case value_class_nan:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         ::memcpy(&value, ss_qnan + this->m_sign, sizeof(float));
         break;
 
       default:
         // The value is finite, so cast it.
-        this->m_ovfl = false;
-        this->m_udfl = false;
-        this->m_inxct = this->m_more;
+        this->m_ovfl = 0;
+        this->m_udfl = 0;
+        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
           ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
           break;
         }
         else if(this->m_exp < -10000) {
-          this->m_udfl = true;
-          this->m_inxct = true;
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
           break;
         }
         else if(this->m_exp > 10000) {
-          this->m_ovfl = true;
+          this->m_ovfl = 1;
           ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
           break;
         }
@@ -1546,19 +1562,20 @@ cast_F(float& value, float min, float max) noexcept
         int exp = static_cast<int>(this->m_exp);
         int sh = static_cast<int>(lzcnt64(this->m_mant));
         uint32_t bits = static_cast<uint32_t>(this->m_mant << sh);  // lower
-        this->m_inxct |= bits != 0;
+        if(bits != 0)
+          this->m_inxct = 1;
         bits = static_cast<uint32_t>((this->m_mant << sh) >> 32) | (bits >> 31);  // upper
 
         if(this->m_base == 10) {
           // Convert the base-10 exponent to a base-2 exponent.
           if(exp < -343) {
-            this->m_udfl = true;
-            this->m_inxct = true;
+            this->m_udfl = 1;
+            this->m_inxct = 1;
             ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
             break;
           }
           else if(exp > 308) {
-            this->m_ovfl = true;
+            this->m_ovfl = 1;
             ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
             break;
           }
@@ -1585,9 +1602,10 @@ cast_F(float& value, float min, float max) noexcept
           // This value is at least normal, so round the mantissa.
           constexpr uint32_t ulp = 1U << 8;
           uint32_t bits_out = bits & (ulp - 1);
-          this->m_inxct |= (bits_out > 0) && (bits_out < ulp - 1);
+          if((bits_out > 0) && (bits_out < ulp - 1))
+            this->m_inxct = 1;
           bits_out <<= 1;
-          bits_out |= this->m_more;
+          bits_out |= this->m_rem & 1U;
 
           // Round the mantissa to even. If rounding effects a carry,
           // the exponent shall be incremented.
@@ -1597,7 +1615,7 @@ cast_F(float& value, float min, float max) noexcept
           exp += sh;
 
           if(exp > 254) {
-            this->m_ovfl = true;
+            this->m_ovfl = 1;
             ::memcpy(&value, ss_inf + this->m_sign, sizeof(float));
             break;
           }
@@ -1611,9 +1629,10 @@ cast_F(float& value, float min, float max) noexcept
           sh = 9 - exp;
           uint32_t ulp = 1U << sh;
           uint32_t bits_out = bits & (ulp - 1);
-          this->m_inxct |= (bits_out > 0) && (bits_out < ulp - 1);
+          if((bits_out > 0) && (bits_out < ulp - 1))
+            this->m_inxct = 1;
           bits_out <<= 1;
-          bits_out |= this->m_more;
+          bits_out |= this->m_rem & 1U;
 
           // Round the mantissa to even. If rounding effects a carry,
           // the exponent shall be incremented.
@@ -1636,10 +1655,10 @@ cast_F(float& value, float min, float max) noexcept
           // will become representable is when a carry happens. That is,
           // the mantissa is at least 0x8000000000000001. Being equal
           // will not work, as it's rounded to even.
-          this->m_inxct = true;
+          this->m_inxct = 1;
 
           if(bits <= 0x80000000U) {
-            this->m_udfl = true;
+            this->m_udfl = 1;
             ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
             break;
           }
@@ -1650,8 +1669,8 @@ cast_F(float& value, float min, float max) noexcept
         }
         else {
           // The value is below subnormal.
-          this->m_udfl = true;
-          this->m_inxct = true;
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           ::memcpy(&value, ss_zero + this->m_sign, sizeof(float));
           break;
         }
@@ -1664,7 +1683,8 @@ cast_F(float& value, float min, float max) noexcept
         break;
     }
 
-    this->m_ovfl |= do_is_value_out_of_range(value, min, max);
+    if(do_is_value_out_of_range(value, min, max))
+      this->m_ovfl = 1;
   }
 
 void
@@ -1674,54 +1694,54 @@ cast_D(double& value, double min, double max) noexcept
     switch(this->m_cls) {
       case value_class_empty:
         // Zero is implied for convenience, but this operation fails.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         value = 0;
         break;
 
       case value_class_infinitesimal:
         // All values are truncated.
-        this->m_ovfl = false;
-        this->m_udfl = true;
-        this->m_inxct = true;
+        this->m_ovfl = 0;
+        this->m_udfl = 1;
+        this->m_inxct = 1;
         ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
         break;
 
       case value_class_infinity:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
         break;
 
       case value_class_nan:
         // All values overflow.
-        this->m_ovfl = true;
-        this->m_udfl = false;
-        this->m_inxct = false;
+        this->m_ovfl = 1;
+        this->m_udfl = 0;
+        this->m_inxct = 0;
         ::memcpy(&value, sd_qnan + this->m_sign, sizeof(double));
         break;
 
       default:
         // The value is finite, so cast it.
-        this->m_ovfl = false;
-        this->m_udfl = false;
-        this->m_inxct = this->m_more;
+        this->m_ovfl = 0;
+        this->m_udfl = 0;
+        this->m_inxct = this->m_rem != 0;
 
         if(this->m_mant == 0) {
           ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
           break;
         }
         else if(this->m_exp < -10000) {
-          this->m_udfl = true;
-          this->m_inxct = true;
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
           break;
         }
         else if(this->m_exp > 10000) {
-          this->m_ovfl = true;
+          this->m_ovfl = 1;
           ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
           break;
         }
@@ -1735,13 +1755,13 @@ cast_D(double& value, double min, double max) noexcept
           // Convert the base-10 exponent to a base-2 exponent.
           //   `exp10 = TRUNC((exp2 - 1) * LOG2)` where `LOG2 = 0.30103`
           if(exp < -343) {
-            this->m_udfl = true;
-            this->m_inxct = true;
+            this->m_udfl = 1;
+            this->m_inxct = 1;
             ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
             break;
           }
           else if(exp > 308) {
-            this->m_ovfl = true;
+            this->m_ovfl = 1;
             ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
             break;
           }
@@ -1767,9 +1787,10 @@ cast_D(double& value, double min, double max) noexcept
           // This value is at least normal, so round the mantissa.
           constexpr uint64_t ulp = 1ULL << 11;
           uint64_t bits_out = bits & (ulp - 1);
-          this->m_inxct |= (bits_out > 0) && (bits_out < ulp - 1);
+          if((bits_out > 0) && (bits_out < ulp - 1))
+            this->m_inxct = 1;
           bits_out <<= 1;
-          bits_out |= this->m_more;
+          bits_out |= this->m_rem & 1U;
 
           // Round the mantissa to even. If rounding effects a carry,
           // the exponent shall be incremented.
@@ -1779,7 +1800,7 @@ cast_D(double& value, double min, double max) noexcept
           exp += sh;
 
           if(exp > 2046) {
-            this->m_ovfl = true;
+            this->m_ovfl = 1;
             ::memcpy(&value, sd_inf + this->m_sign, sizeof(double));
             break;
           }
@@ -1793,9 +1814,10 @@ cast_D(double& value, double min, double max) noexcept
           sh = 12 - exp;
           uint64_t ulp = 1ULL << sh;
           uint64_t bits_out = bits & (ulp - 1);
-          this->m_inxct |= (bits_out > 0) && (bits_out < ulp - 1);
+          if((bits_out > 0) && (bits_out < ulp - 1))
+            this->m_inxct = 1;
           bits_out <<= 1;
-          bits_out |= this->m_more;
+          bits_out |= this->m_rem & 1U;
 
           // Round the mantissa to even. If rounding effects a carry,
           // the exponent shall be incremented.
@@ -1818,10 +1840,10 @@ cast_D(double& value, double min, double max) noexcept
           // will become representable is when a carry happens. That is,
           // the mantissa is at least 0x8000000000000001. Being equal
           // will not work, as it's rounded to even.
-          this->m_inxct = true;
+          this->m_inxct = 1;
 
           if(bits <= 0x8000000000000000ULL) {
-            this->m_udfl = true;
+            this->m_udfl = 1;
             ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
             break;
           }
@@ -1832,8 +1854,8 @@ cast_D(double& value, double min, double max) noexcept
         }
         else {
           // The value is below subnormal.
-          this->m_udfl = true;
-          this->m_inxct = true;
+          this->m_udfl = 1;
+          this->m_inxct = 1;
           ::memcpy(&value, sd_zero + this->m_sign, sizeof(double));
           break;
         }
@@ -1846,7 +1868,8 @@ cast_D(double& value, double min, double max) noexcept
         break;
     }
 
-    this->m_ovfl |= do_is_value_out_of_range(value, min, max);
+    if(do_is_value_out_of_range(value, min, max))
+      this->m_ovfl = 1;
   }
 
 }  // namespace asteria
