@@ -284,6 +284,76 @@ int main()
         assert -10 >> 1 == -5;
         assert 'abc' >> 1 == "ab";
 
+        // A negative shift count shifts in the opposite direction.
+        const iNeg = -0x80000000`00000000;
+        var dn = -2;
+
+        assert 12 <<< -2 == 3;
+        assert -10 <<< -1 == 9223372036854775803;
+        assert 12 >>> -2 == 48;
+        assert -10 >>> -1 == -20;
+        assert 12 << -2 == 3;
+        assert -10 << -1 == -5;
+        assert 12 >> -1 == 24;
+        assert -10 >> -1 == -20;
+
+        assert 12 <<< dn == 3;
+        assert -10 <<< dn == 4611686018427387901;
+        assert 12 >>> dn == 48;
+        assert -10 >>> dn == -40;
+        assert 12 << dn == 3;
+        assert -10 << dn == -3;
+        assert 12 >> dn == 48;
+        assert -10 >> dn == -40;
+
+        // Shift counts beyond the operand width saturate.
+        assert 123 <<< -63 == 0;
+        assert 123 >>> -63 == iNeg;
+        assert 123 <<< -64 == 0;
+        assert 123 >>> -64 == 0;
+        assert -1 <<< -63 == 1;
+        assert -1 >>> -63 == iNeg;
+        assert -1 <<< -64 == 0;
+        assert -1 >>> -64 == 0;
+        assert 1 <<< iNeg == 0;
+        assert 1 >>> iNeg == 0;
+        assert 0 << -63 == 0;
+        assert 0 >> iNeg == 0;
+        assert -1 >> -63 == iNeg;
+        assert catch( 1 >> -63 );
+        assert catch( 5 >> -62 );
+        assert catch( -3 >> -63 );
+        assert catch( 1 >> iNeg );
+        assert catch( -3 >> iNeg );
+
+        assert '12345678' <<< -2 == "\0\0" + "123456";
+        assert '12345678' >>> -2 == "345678\0\0";
+        assert '12345678' << -2 == "123456";
+        assert '12345678' >> -2 == "12345678\0\0";
+        assert 'abc' <<< -5 == "\0\0\0";
+        assert 'abc' >>> -5 == "\0\0\0";
+        assert 'abc' << -5 == "";
+        assert 'abc' >> -5 == "abc\0\0\0\0\0";
+
+        assert '12345678' <<< dn == "\0\0" + "123456";
+        assert '12345678' >>> dn == "345678\0\0";
+        assert '12345678' << dn == "123456";
+        assert '12345678' >> dn == "12345678\0\0";
+
+        assert [ 1, 2, 3 ] <<< -2 == [ null, null, 1 ];
+        assert [ 1, 2, 3 ] >>> -2 == [ 3, null, null ];
+        assert [ 1, 2, 3 ] << -2 == [ 1 ];
+        assert [ 1, 2, 3 ] >> -2 == [ 1, 2, 3, null, null ];
+        assert [ 1, 2, 3 ] <<< -5 == [ null, null, null ];
+        assert [ 1, 2, 3 ] >>> -5 == [ null, null, null ];
+        assert [ 1, 2, 3 ] << -5 == [];
+        assert [ 1, 2, 3 ] >> -5 == [ 1, 2, 3, null, null, null, null, null ];
+
+        assert [ 1, 2, 3 ] <<< dn == [ null, null, 1 ];
+        assert [ 1, 2, 3 ] >>> dn == [ 3, null, null ];
+        assert [ 1, 2, 3 ] << dn == [ 1 ];
+        assert [ 1, 2, 3 ] >> dn == [ 1, 2, 3, null, null ];
+
         assert false < true;
         assert 1 < 2;
         assert 1.0 < 2.0;
