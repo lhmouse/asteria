@@ -1359,9 +1359,9 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
             bool ovfl = false;
             uint64_t factor = this->m_base;
             uint32_t abs_exp = static_cast<uint32_t>(::std::abs(this->m_exp));
-            for(uint32_t mask = 0x40000000U >> lzcnt32(abs_exp);  mask != 0;  mask >>= 1) {
+            for(uint32_t m = 0x40000000U >> lzcnt32(abs_exp);  (m != 0) && !ovfl;  m >>= 1) {
               factor = mulm(factor, factor, &ovfl);
-              if(abs_exp & mask)
+              if(abs_exp & m)
                 factor = mulm(factor, this->m_base, &ovfl);
             }
 
@@ -1481,9 +1481,9 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
             bool ovfl = false;
             int64_t factor = this->m_base;
             uint32_t abs_exp = static_cast<uint32_t>(::std::abs(this->m_exp));
-            for(uint32_t mask = 0x40000000U >> lzcnt32(abs_exp);  mask != 0;  mask >>= 1) {
+            for(uint32_t m = 0x40000000U >> lzcnt32(abs_exp);  (m != 0) && !ovfl;  m >>= 1) {
               factor = mulm(factor, factor, &ovfl);
-              if(abs_exp & mask)
+              if(abs_exp & m)
                 factor = mulm(factor, this->m_base, &ovfl);
             }
 
