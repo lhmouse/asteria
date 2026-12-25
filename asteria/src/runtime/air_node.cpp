@@ -3799,38 +3799,36 @@ solidify(AVM_Rod& rod) const
                   Reference& top = ctx.stack().mut_top(1);
                   Value& lhs = assign ? top.dereference_mutable() : top.dereference_copy();
 
-                  if(rhs.type() != type_integer)
-                    throw Runtime_Error(xtc_format,
-                       "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
+                  const V_integer irhs = (rhs.type() == type_integer) ? rhs.as_integer()
+                        : throw Runtime_Error(xtc_format,
+                              "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
 
                   if(lhs.is_integer()) {
                     // integer <<< ; bitwise, fixed-width
                     V_integer& val = lhs.open_integer();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      if(n > 63)
+                    if(irhs > 0) {
+                      if(irhs > 63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << irhs);
                     }
                     else {
-                      if(n < -63)
+                      if(irhs < -63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> -n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> -irhs);
                     }
                   }
                   else if(lhs.is_string()) {
                     // string <<< ; bytewise, fixed-width
                     V_string& val = lhs.open_string();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.erase(0, rlen);
                       val.append_n(rlen, '\0');
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen, '\0');
                     }
@@ -3838,14 +3836,13 @@ solidify(AVM_Rod& rod) const
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, fixed-width
                     V_array& val = lhs.open_array();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.erase(0, rlen);
                       val.append_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen);
                     }
@@ -3877,38 +3874,36 @@ solidify(AVM_Rod& rod) const
                   Reference& top = ctx.stack().mut_top(1);
                   Value& lhs = assign ? top.dereference_mutable() : top.dereference_copy();
 
-                  if(rhs.type() != type_integer)
-                    throw Runtime_Error(xtc_format,
-                       "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
+                  const V_integer irhs = (rhs.type() == type_integer) ? rhs.as_integer()
+                        : throw Runtime_Error(xtc_format,
+                              "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
 
                   if(lhs.is_integer()) {
                     // integer >>> ; bitwise, fixed-width
                     V_integer& val = lhs.open_integer();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      if(n > 63)
+                    if(irhs > 0) {
+                      if(irhs > 63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> irhs);
                     }
                     else {
-                      if(n < -63)
+                      if(irhs < -63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -irhs);
                     }
                   }
                   else if(lhs.is_string()) {
                     // string >>> ; bytewise, fixed-width
                     V_string& val = lhs.open_string();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen, '\0');
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.erase(0, rlen);
                       val.append_n(rlen, '\0');
                     }
@@ -3916,14 +3911,13 @@ solidify(AVM_Rod& rod) const
                   else if(lhs.is_array()) {
                     // array >>> ; element-wise, fixed-width
                     V_array& val = lhs.open_array();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.erase(0, rlen);
                       val.append_n(rlen);
                     }
@@ -3955,51 +3949,48 @@ solidify(AVM_Rod& rod) const
                   Reference& top = ctx.stack().mut_top(1);
                   Value& lhs = assign ? top.dereference_mutable() : top.dereference_copy();
 
-                  if(rhs.type() != type_integer)
-                    throw Runtime_Error(xtc_format,
-                       "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
+                  const V_integer irhs = (rhs.type() == type_integer) ? rhs.as_integer()
+                        : throw Runtime_Error(xtc_format,
+                              "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
 
                   if(lhs.is_integer()) {
                     // integer << ; bitwise, variable-width, may overflow
                     V_integer& val = lhs.open_integer();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      if((val != 0) && ((n > 63) || (val >> (63 - n) != val >> 63)))
+                    if(irhs > 0) {
+                      if((val != 0) && ((irhs > 63) || (val >> (63 - irhs) != val >> 63)))
                         throw Runtime_Error(xtc_format,
                            "Arithmetic left shift overflow (operands were `$1` and `$2`)", lhs, rhs);
                       else if(val != 0)
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << irhs);
                     }
                     else {
-                      if(n < -63)
+                      if(irhs < -63)
                         val >>= 63;
                       else
-                        val >>= -n;
+                        val >>= -irhs;
                     }
                   }
                   else if(lhs.is_string()) {
                     // string << ; bytewise, variable-width
                     V_string& val = lhs.open_string();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, PTRDIFF_MAX);
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, PTRDIFF_MAX);
                       val.append_n(rlen, '\0');
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                     }
                   }
                   else if(lhs.is_array()) {
                     // array << ; element-wise, variable-width
                     V_array& val = lhs.open_array();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, PTRDIFF_MAX);
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, PTRDIFF_MAX);
                       val.append_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                     }
                   }
@@ -4030,52 +4021,49 @@ solidify(AVM_Rod& rod) const
                   Reference& top = ctx.stack().mut_top(1);
                   Value& lhs = assign ? top.dereference_mutable() : top.dereference_copy();
 
-                  if(rhs.type() != type_integer)
-                    throw Runtime_Error(xtc_format,
-                       "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
+                  const V_integer irhs = (rhs.type() == type_integer) ? rhs.as_integer()
+                        : throw Runtime_Error(xtc_format,
+                              "Invalid shift count (operands were `$1` and `$2`)", lhs, rhs);
 
                   if(lhs.is_integer()) {
                     // integer >> ; bitwise, variable-width, may overflow
                     V_integer& val = lhs.open_integer();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      if(n > 63)
+                    if(irhs > 0) {
+                      if(irhs > 63)
                         val >>= 63;
                       else
-                        val >>= n;
+                        val >>= irhs;
                     }
                     else {
                       // arithmetic left shift by the negated count
-                      if((val != 0) && ((n < -63) || (val >> (63 + n) != val >> 63)))
+                      if((val != 0) && ((irhs < -63) || (val >> (63 + irhs) != val >> 63)))
                         throw Runtime_Error(xtc_format,
                            "Arithmetic right shift overflow (operands were `$1` and `$2`)", lhs, rhs);
                       else if(val != 0)
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -irhs);
                     }
                   }
                   else if(lhs.is_string()) {
                     // string >> ; bytewise, variable-width
                     V_string& val = lhs.open_string();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, PTRDIFF_MIN, 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, PTRDIFF_MIN, 0);
                       val.append_n(rlen, '\0');
                     }
                   }
                   else if(lhs.is_array()) {
                     // array >> ; element-wise, variable-width
                     V_array& val = lhs.open_array();
-                    int64_t n = rhs.as_integer();
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, PTRDIFF_MIN, 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, PTRDIFF_MIN, 0);
                       val.append_n(rlen);
                     }
                   }
@@ -5698,31 +5686,29 @@ solidify(AVM_Rod& rod) const
                   if(lhs.is_integer()) {
                     // integer <<< ; bitwise, fixed-width
                     V_integer& val = lhs.open_integer();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      if(n > 63)
+                    if(irhs > 0) {
+                      if(irhs > 63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << irhs);
                     }
                     else {
-                      if(n < -63)
+                      if(irhs < -63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> -n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> -irhs);
                     }
                   }
                   else if(lhs.is_string()) {
                     // string <<< ; bytewise, fixed-width
                     V_string& val = lhs.open_string();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.erase(0, rlen);
                       val.append_n(rlen, '\0');
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen, '\0');
                     }
@@ -5730,14 +5716,13 @@ solidify(AVM_Rod& rod) const
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, fixed-width
                     V_array& val = lhs.open_array();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.erase(0, rlen);
                       val.append_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen);
                     }
@@ -5770,31 +5755,29 @@ solidify(AVM_Rod& rod) const
                   if(lhs.is_integer()) {
                     // integer >>> ; bitwise, fixed-width
                     V_integer& val = lhs.open_integer();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      if(n > 63)
+                    if(irhs > 0) {
+                      if(irhs > 63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) >> irhs);
                     }
                     else {
-                      if(n < -63)
+                      if(irhs < -63)
                         val = 0;
                       else
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -irhs);
                     }
                   }
                   else if(lhs.is_string()) {
                     // string >>> ; bytewise, fixed-width
                     V_string& val = lhs.open_string();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen, '\0');
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.erase(0, rlen);
                       val.append_n(rlen, '\0');
                     }
@@ -5802,14 +5785,13 @@ solidify(AVM_Rod& rod) const
                   else if(lhs.is_array()) {
                     // array >>> ; element-wise, fixed-width
                     V_array& val = lhs.open_array();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                       val.insert_n(0, rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.erase(0, rlen);
                       val.append_n(rlen);
                     }
@@ -5842,44 +5824,41 @@ solidify(AVM_Rod& rod) const
                   if(lhs.is_integer()) {
                     // integer << ; bitwise, variable-width, may overflow
                     V_integer& val = lhs.open_integer();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      if((val != 0) && ((n > 63) || (val >> (63 - n) != val >> 63)))
+                    if(irhs > 0) {
+                      if((val != 0) && ((irhs > 63) || (val >> (63 - irhs) != val >> 63)))
                         throw Runtime_Error(xtc_format,
                            "Arithmetic left shift overflow (operands were `$1` and `$2`)", lhs, irhs);
                       else if(val != 0)
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << irhs);
                     }
                     else {
-                      if(n < -63)
+                      if(irhs < -63)
                         val >>= 63;
                       else
-                        val >>= -n;
+                        val >>= -irhs;
                     }
                   }
                   else if(lhs.is_string()) {
                     // string << ; bytewise, variable-width
                     V_string& val = lhs.open_string();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, PTRDIFF_MAX);
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, PTRDIFF_MAX);
                       val.append_n(rlen, '\0');
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                     }
                   }
                   else if(lhs.is_array()) {
                     // array << ; element-wise, variable-width
                     V_array& val = lhs.open_array();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, PTRDIFF_MAX);
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, PTRDIFF_MAX);
                       val.append_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, -val.ssize(), 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, -val.ssize(), 0);
                       val.pop_back_n(rlen);
                     }
                   }
@@ -5911,45 +5890,42 @@ solidify(AVM_Rod& rod) const
                   if(lhs.is_integer()) {
                     // integer >> ; bitwise, variable-width, may overflow
                     V_integer& val = lhs.open_integer();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      if(n > 63)
+                    if(irhs > 0) {
+                      if(irhs > 63)
                         val >>= 63;
                       else
-                        val >>= n;
+                        val >>= irhs;
                     }
                     else {
                       // arithmetic left shift by the negated count
-                      if((val != 0) && ((n < -63) || (val >> (63 + n) != val >> 63)))
+                      if((val != 0) && ((irhs < -63) || (val >> (63 + irhs) != val >> 63)))
                         throw Runtime_Error(xtc_format,
                            "Arithmetic right shift overflow (operands were `$1` and `$2`)", lhs, irhs);
                       else if(val != 0)
-                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -n);
+                        val = static_cast<V_integer>(static_cast<uint64_t>(val) << -irhs);
                     }
                   }
                   else if(lhs.is_string()) {
                     // string >> ; bytewise, variable-width
                     V_string& val = lhs.open_string();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, PTRDIFF_MIN, 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, PTRDIFF_MIN, 0);
                       val.append_n(rlen, '\0');
                     }
                   }
                   else if(lhs.is_array()) {
                     // array >> ; element-wise, variable-width
                     V_array& val = lhs.open_array();
-                    int64_t n = irhs;
-                    if(n > 0) {
-                      size_t rlen = clamp_cast<size_t>(n, 0, val.ssize());
+                    if(irhs > 0) {
+                      size_t rlen = clamp_cast<size_t>(irhs, 0, val.ssize());
                       val.pop_back_n(rlen);
                     }
                     else {
-                      size_t rlen = -clamp_cast<size_t>(n, PTRDIFF_MIN, 0);
+                      size_t rlen = -clamp_cast<size_t>(irhs, PTRDIFF_MIN, 0);
                       val.append_n(rlen);
                     }
                   }
