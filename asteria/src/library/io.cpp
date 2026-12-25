@@ -258,7 +258,7 @@ std_io_read(optV_integer limit)
       if(nbatch == 0)
         break;
 
-      auto batch_pos = data.insert(data.end(), nbatch, '*');
+      auto batch_pos = data.insert_n(data.end(), nbatch, '*');
       nread = ::fread(&*batch_pos, 1, nbatch, sentry);
       if((nread != nbatch) && ::ferror(sentry))
         ASTERIA_THROW((

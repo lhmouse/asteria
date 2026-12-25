@@ -426,7 +426,7 @@ V_string
 do_copy_SHA_result(const ::std::array<unsigned char, N>& bytes)
   {
     V_string str;
-    auto wpos = str.insert(str.begin(), N * 2, '-');
+    auto wpos = str.insert_n(str.begin(), N * 2, '-');
 
     uint32_t ch;
     for(uint32_t value : bytes)

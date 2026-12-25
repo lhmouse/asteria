@@ -520,7 +520,7 @@ class PCRE2_Matcher
         if(err == PCRE2_ERROR_NOMEMORY) {
           // The output length should have been written to `out_len`.
           // Resize the buffer and try again.
-          out_str.assign(out_len, '/');
+          out_str.assign_n(out_len, '/');
           err = ::pcre2_substitute(this->m_code, sub_ptr, sub_len, 0,
                         PCRE2_SUBSTITUTE_EXTENDED | PCRE2_SUBSTITUTE_GLOBAL,
                         this->m_match, nullptr, reinterpret_cast<const uint8_t*>(rep.data()),
@@ -1492,7 +1492,7 @@ std_string_url_decode(V_string text)
 
       // Replace this sequence with the decoded byte.
       nread -= 2;
-      data.replace(nread - 1, 3, 1, static_cast<char>(value));
+      data.replace_n(nread - 1, 3, 1, static_cast<char>(value));
     }
     return data;
   }
@@ -1575,7 +1575,7 @@ std_string_url_query_decode(V_string text)
 
       // Replace this sequence with the decoded byte.
       nread -= 2;
-      data.replace(nread - 1, 3, 1, static_cast<char>(value));
+      data.replace_n(nread - 1, 3, 1, static_cast<char>(value));
     }
     return data;
   }

@@ -56,7 +56,7 @@ do_rsa_sign(const V_string& private_key_path, int type, const uint8_t* m, unsign
       ASTERIA_THROW(("Could not read private key file '$1'"), private_key_path);
 
     V_string sig;
-    sig.append(static_cast<uint32_t>(::RSA_size(rsa)), '/');
+    sig.append_n(static_cast<uint32_t>(::RSA_size(rsa)), '/');
     unsigned siglen;
     if(!::RSA_sign(type, m, mlen, reinterpret_cast<uint8_t*>(sig.mut_data()), &siglen, rsa))
       ASTERIA_THROW(("Could not sign data with private key file '$1'"), private_key_path);

@@ -447,7 +447,7 @@ std_filesystem_read(V_string path, optV_integer offset, optV_integer limit)
         break;
 
       nbatch = min(nbatch * 2, clamp_cast<size_t>(rlimit, 0, INT_MAX));
-      auto insert_pos = data.insert(data.end(), nbatch, '/');
+      auto insert_pos = data.insert_n(data.end(), nbatch, '/');
       ::ssize_t nread;
 
       if(offset) {

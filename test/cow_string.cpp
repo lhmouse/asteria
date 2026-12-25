@@ -445,7 +445,7 @@ test_modifiers()
       check_contents(str, "abcdefYZ!!");
       str.append("12345", 3);
       check_contents(str, "abcdefYZ!!123");
-      str.append(size_t(2), 'q');
+      str.append_n(size_t(2), 'q');
       check_contents(str, "abcdefYZ!!123qq");
 
       static constexpr char extra[] = "++";
@@ -511,11 +511,11 @@ test_modifiers()
       check_contents(str, "aXYZ1");
 
       str.assign("abcdef");
-      str.replace(1, 2, size_t(3), 'q');
+      str.replace_n(1, 2, size_t(3), 'q');
       check_contents(str, "aqqqdef");
 
       str.assign("abcdef");
-      str.replace(1, size_t(3), 'q');
+      str.replace_n(1, size_t(3), 'q');
       check_contents(str, "aqqq");
 
       static constexpr char range[] = "123";
@@ -549,7 +549,7 @@ test_modifiers()
       ASTERIA_TEST_CHECK(*it == 'X');
 
       str.assign("abcdef");
-      it = str.replace(str.begin() + 1, str.begin() + 3, size_t(2), 'z');
+      it = str.replace_n(str.begin() + 1, str.begin() + 3, size_t(2), 'z');
       check_contents(str, "azzdef");
       ASTERIA_TEST_CHECK(*it == 'z');
 
@@ -583,7 +583,7 @@ test_modifiers()
       check_contents(str, "abPQcdef");
 
       str.assign("abcdef");
-      str.insert(2, size_t(2), 'm');
+      str.insert_n(2, size_t(2), 'm');
       check_contents(str, "abmmcdef");
 
       static constexpr char range[] = "uvw";
@@ -613,7 +613,7 @@ test_modifiers()
       ASTERIA_TEST_CHECK(*it == 'X');
 
       str.assign("abcdef");
-      it = str.insert(str.begin() + 1, size_t(2), 'k');
+      it = str.insert_n(str.begin() + 1, size_t(2), 'k');
       check_contents(str, "akkbcdef");
       ASTERIA_TEST_CHECK(*it == 'k');
 
@@ -653,7 +653,7 @@ test_modifiers()
       empty.pop_back_n(0);
       empty.append("");
       empty.append("", 0);
-      empty.append(size_t(0), 'x');
+      empty.append_n(size_t(0), 'x');
       empty.insert(0, "");
       empty.replace(0, 0, "");
       ASTERIA_TEST_CHECK(empty.empty());
@@ -696,7 +696,7 @@ test_modifiers()
       check_contents(other, "hello");
       other.assign("abcdef", 3);
       check_contents(other, "abc");
-      other.assign(size_t(3), 'm');
+      other.assign_n(size_t(3), 'm');
       check_contents(other, "mmm");
       static constexpr char assign_range[] = "uv";
       other.assign(assign_range, assign_range + 2);
@@ -713,9 +713,9 @@ test_modifiers()
       auto allocs = alloc_total_allocs;
       const char* p0 = copy.c_str();
       copy.insert(0, "", size_t(0));
-      copy.insert(0, size_t(0), 'x');
+      copy.insert_n(0, size_t(0), 'x');
       copy.replace(0, 0, "", size_t(0));
-      copy.replace(0, 0, size_t(0), 'x');
+      copy.replace_n(0, 0, size_t(0), 'x');
       copy.erase(0, 0);
       copy.erase(copy.size(), 0);
       copy.pop_back_n(0);

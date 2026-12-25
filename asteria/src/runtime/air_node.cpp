@@ -3513,7 +3513,7 @@ solidify(AVM_Rod& rod) const
                     V_string& val = lhs.open_string();
                     const V_string& mask = rhs.as_string();
                     if(val.size() < mask.size())
-                      val.append(mask.size() - val.size(), 0);
+                      val.append_n(mask.size() - val.size(), 0);
                     auto it = val.mut_begin();
                     for(auto mc = mask.begin();  mc != mask.end();  ++it, ++mc)
                       *it = static_cast<char>(*it | *mc);
@@ -3560,7 +3560,7 @@ solidify(AVM_Rod& rod) const
                     V_string& val = lhs.open_string();
                     const V_string& mask = rhs.as_string();
                     if(val.size() < mask.size())
-                      val.append(mask.size() - val.size(), 0);
+                      val.append_n(mask.size() - val.size(), 0);
                     auto it = val.mut_begin();
                     for(auto mc = mask.begin();  mc != mask.end();  ++it, ++mc)
                       *it = static_cast<char>(*it ^ *mc);
@@ -3819,7 +3819,7 @@ solidify(AVM_Rod& rod) const
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
                     val.erase(0, n);
-                    val.append(n, '\0');
+                    val.append_n(n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, fixed-width
@@ -3875,7 +3875,7 @@ solidify(AVM_Rod& rod) const
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, val.ssize());
                     val.pop_back_n(n);
-                    val.insert(0, n, '\0');
+                    val.insert_n(0, n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array >>> ; element-wise, fixed-width
@@ -3932,7 +3932,7 @@ solidify(AVM_Rod& rod) const
                     // string <<< ; bytewise, variable-width
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(rhs.as_integer(), 0, PTRDIFF_MAX);
-                    val.append(n, '\0');
+                    val.append_n(n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, variable-width
@@ -5625,7 +5625,7 @@ solidify(AVM_Rod& rod) const
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
                     val.erase(0, n);
-                    val.append(n, '\0');
+                    val.append_n(n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, fixed-width
@@ -5675,7 +5675,7 @@ solidify(AVM_Rod& rod) const
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(irhs, 0, val.ssize());
                     val.pop_back_n(n);
-                    val.insert(0, n, '\0');
+                    val.insert_n(0, n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array >>> ; element-wise, fixed-width
@@ -5726,7 +5726,7 @@ solidify(AVM_Rod& rod) const
                     // string <<< ; bytewise, variable-width
                     V_string& val = lhs.open_string();
                     size_t n = clamp_cast<size_t>(irhs, 0, PTRDIFF_MAX);
-                    val.append(n, '\0');
+                    val.append_n(n, '\0');
                   }
                   else if(lhs.is_array()) {
                     // array <<< ; element-wise, variable-width

@@ -117,7 +117,7 @@ std_system_random_uuid_v4()
 
     // Format the UUID.
     V_string str;
-    auto siter = str.insert(str.end(), 36, '-');
+    auto siter = str.insert_n(str.end(), 36, '-');
     for(uint32_t windex = 0;  windex != 8;  windex ++) {
       if((windex >= 2) && (windex <= 5))
         siter ++;
@@ -173,7 +173,7 @@ std_system_random_uuid_v7()
 
     // Format the UUID.
     V_string str;
-    auto siter = str.insert(str.end(), 36, '-');
+    auto siter = str.insert_n(str.end(), 36, '-');
     for(uint32_t windex = 0;  windex != 8;  windex ++) {
       if((windex >= 2) && (windex <= 5))
         siter ++;
@@ -373,7 +373,7 @@ std_system_pipe(V_string cmd, optV_array argv, optV_array envp, optV_string inpu
 
       if(fds[0].revents & POLLIN) {
         // Read standard output.
-        output->append(out_batch, '/');
+        output->append_n(out_batch, '/');
         ::ssize_t io_n = ::read(out_r, output->mut_data() + output->size() - out_batch, out_batch);
         if(io_n < 0)
           ASTERIA_THROW((

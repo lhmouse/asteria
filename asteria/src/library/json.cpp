@@ -221,7 +221,7 @@ struct Indent
           return;
 
         this->cur = &"\n";
-        this->add.append(clamp_cast<size_t>(xadd, 0, 40), ' ');
+        this->add.append_n(clamp_cast<size_t>(xadd, 0, 40), ' ');
       }
   };
 

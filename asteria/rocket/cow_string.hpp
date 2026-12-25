@@ -281,7 +281,7 @@ class basic_cow_string
       :
         basic_cow_string(alloc)
       {
-        this->append(n, c);
+        this->append_n(n, c);
       }
 
     template<typename inputT,
@@ -523,7 +523,7 @@ class basic_cow_string
     resize(size_type n, value_type c = value_type())
       {
         return (this->size() < n)
-                 ? this->append(n - this->size(), c)
+                 ? this->append_n(n - this->size(), c)
                  : this->pop_back_n(this->size() - n);
       }
 
@@ -717,7 +717,7 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    append(size_type n, value_type c)
+    append_n(size_type n, value_type c)
       {
         if(n == 0)
           return *this;
@@ -798,7 +798,7 @@ class basic_cow_string
     basic_cow_string&
     push_back(value_type c)
       {
-        this->append(size_type(1), c);
+        this->append_n(size_type(1), c);
         return *this;
       }
 
@@ -917,14 +917,14 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    replace(size_type tpos, size_type tn, size_type n, value_type c)
+    replace_n(size_type tpos, size_type tn, size_type n, value_type c)
       {
         size_type tlen = this->do_clamp_substr(tpos, tn);
         if((tlen == 0) && (n == 0))
           return *this;
 
         size_type old_size = this->size();
-        this->append(n, c);
+        this->append_n(n, c);
         auto ptr = this->mut_data();
         noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
         this->m_ref.m_len -= tlen;
@@ -933,9 +933,9 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    replace(size_type tpos, size_type n, value_type c)
+    replace_n(size_type tpos, size_type n, value_type c)
       {
-        return this->replace(tpos, npos, n, c);
+        return this->replace_n(tpos, npos, n, c);
       }
 
     template<typename inputT,
@@ -993,13 +993,13 @@ class basic_cow_string
       }
 
     iterator
-    replace(const_iterator tfirst, const_iterator tlast, size_type n, value_type c)
+    replace_n(const_iterator tfirst, const_iterator tlast, size_type n, value_type c)
       {
         ASTERIA_ASSERT_MSG(tfirst <= tlast, "invalid range");
         size_type tpos = static_cast<size_type>(tfirst - this->begin());
         size_type tlen = static_cast<size_type>(tlast - tfirst);
         size_type old_size = this->size();
-        this->append(n, c);
+        this->append_n(n, c);
         auto ptr = this->mut_data();
         noadl::rotate(ptr, tpos, tpos + tlen, this->m_ref.m_len + 1);  // with null terminator
         this->m_ref.m_len -= tlen;
@@ -1044,9 +1044,9 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    insert(size_type tpos, size_type n, value_type c)
+    insert_n(size_type tpos, size_type n, value_type c)
       {
-        return this->replace(tpos, size_type(0), n, c);
+        return this->replace_n(tpos, size_type(0), n, c);
       }
 
     template<typename inputT,
@@ -1077,9 +1077,9 @@ class basic_cow_string
       }
 
     iterator
-    insert(const_iterator tins, size_type n, value_type c)
+    insert_n(const_iterator tins, size_type n, value_type c)
       {
-        return this->replace(tins, tins, n, c);
+        return this->replace_n(tins, tins, n, c);
       }
 
     template<typename inputT,
@@ -1093,19 +1093,19 @@ class basic_cow_string
     basic_cow_string&
     erase(size_type tpos, size_type tn = npos)
       {
-        return this->replace(tpos, tn, size_type(0), value_type());
+        return this->replace_n(tpos, tn, size_type(0), value_type());
       }
 
     iterator
     erase(const_iterator pos)
       {
-        return this->replace(pos, pos + 1, size_type(0), value_type());
+        return this->replace_n(pos, pos + 1, size_type(0), value_type());
       }
 
     iterator
     erase(const_iterator first, const_iterator last)
       {
-        return this->replace(first, last, size_type(0), value_type());
+        return this->replace_n(first, last, size_type(0), value_type());
       }
 
     // N.B. The return type and parameter are non-standard extensions.
@@ -1196,9 +1196,9 @@ class basic_cow_string
       }
 
     basic_cow_string&
-    assign(size_type n, value_type c)
+    assign_n(size_type n, value_type c)
       {
-        this->replace(size_type(0), npos, n, c);
+        this->replace_n(size_type(0), npos, n, c);
         return *this;
       }
 
@@ -2243,7 +2243,7 @@ basic_cow_string<charT, allocT>
 operator+(charT lhs, const basic_cow_string<charT, allocT>& rhs)
   {
     auto str = rhs;
-    str.insert(str.begin(), typename allocator_traits<allocT>::size_type(1), lhs);
+    str.insert_n(str.begin(), typename allocator_traits<allocT>::size_type(1), lhs);
     return str;
   }
 
@@ -2279,7 +2279,7 @@ inline
 basic_cow_string<charT, allocT>
 operator+(charT lhs, basic_cow_string<charT, allocT>&& rhs)
   {
-    rhs.insert(rhs.begin(), typename allocator_traits<allocT>::size_type(1), lhs);
+    rhs.insert_n(rhs.begin(), typename allocator_traits<allocT>::size_type(1), lhs);
     return rhs;
   }
 

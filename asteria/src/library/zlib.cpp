@@ -61,7 +61,7 @@ class Deflator
     do_output_deflate(cow_string& out, int flush)
       {
         constexpr size_t size_add = 4096;
-        auto ipos = out.insert(out.end(), size_add, '*');
+        auto ipos = out.insert_n(out.end(), size_add, '*');
         this->m_strm->avail_out = size_add;
         this->m_strm->next_out = reinterpret_cast<::Byte*>(&*ipos);
 
@@ -290,7 +290,7 @@ class Inflator
     do_output_inflate(cow_string& out, int flush)
       {
         constexpr size_t size_add = 4096;
-        auto ipos = out.insert(out.end(), size_add, '*');
+        auto ipos = out.insert_n(out.end(), size_add, '*');
         this->m_strm->avail_out = size_add;
         this->m_strm->next_out = reinterpret_cast<::Byte*>(&*ipos);
 
