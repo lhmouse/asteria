@@ -1365,16 +1365,9 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
                 factor = mulm(factor, this->m_base, &ovfl);
             }
 
-            if(ovfl && (this->m_exp < 0)) {
-              this->m_udfl = 1;
-              this->m_inxct = 1;
-              value = 0;
-              break;
-            }
-
             if(this->m_exp > 0) {
+              // Raise the mantissa.
               value = mulm(value, factor, &ovfl);
-
               if(ovfl) {
                 this->m_ovfl = 1;
                 value = UINT64_MAX;
@@ -1382,15 +1375,25 @@ cast_U(uint64_t& value, uint64_t min, uint64_t max) noexcept
               }
             }
             else {
+              // If the divisor overflows, then this is an underflow.
+              if(ovfl) {
+                this->m_udfl = 1;
+                this->m_inxct = 1;
+                value = 0;
+                break;
+              }
+
+              // Lower the mantissa by dividing it by the factor. The mantissa
+              // is not zero, so if it is a multiple of the factor, it cannot
+              // underflow.
               uint64_t value_before_division = value;
               value /= factor;
-
-              if(value_before_division % factor != 0)
+              if(value_before_division % factor != 0) {
                 this->m_inxct = 1;
-
-              if(value == 0) {
-                this->m_udfl = 1;
-                break;
+                if(value == 0) {
+                  this->m_udfl = 1;
+                  break;
+                }
               }
             }
           }
@@ -1484,16 +1487,9 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
                 factor = mulm(factor, this->m_base, &ovfl);
             }
 
-            if(ovfl && (this->m_exp < 0)) {
-              this->m_udfl = 1;
-              this->m_inxct = 1;
-              value = 0;
-              break;
-            }
-
             if(this->m_exp > 0) {
+              // Raise the mantissa.
               value = mulm(value, factor, &ovfl);
-
               if(ovfl) {
                 this->m_ovfl = 1;
                 value = this->m_sign ? INT64_MIN : INT64_MAX;
@@ -1501,15 +1497,25 @@ cast_I(int64_t& value, int64_t min, int64_t max) noexcept
               }
             }
             else {
+              // If the divisor overflows, then this is an underflow.
+              if(ovfl) {
+                this->m_udfl = 1;
+                this->m_inxct = 1;
+                value = 0;
+                break;
+              }
+
+              // Lower the mantissa by dividing it by the factor. The mantissa
+              // is not zero, so if it is a multiple of the factor, it cannot
+              // underflow.
               int64_t value_before_division = value;
               value /= factor;
-
-              if(value_before_division % factor != 0)
+              if(value_before_division % factor != 0) {
                 this->m_inxct = 1;
-
-              if(value == 0) {
-                this->m_udfl = 1;
-                break;
+                if(value == 0) {
+                  this->m_udfl = 1;
+                  break;
+                }
               }
             }
           }
