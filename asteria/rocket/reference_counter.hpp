@@ -41,19 +41,25 @@ class reference_counter
       }
 
   public:
+    // Returns true if the counter is equal to one. This function is implemented
+    // as a plain load which can be optimized out.
     bool
     unique() const noexcept
       {
-        return this->m_nref.load(memory_order_relaxed) == 1;
+        value_type nref;
+        static_assert(sizeof(nref) == sizeof(this->m_nref), "");
+        ::memcpy(::std::addressof(nref), ::std::addressof(this->m_nref), sizeof(nref));
+        return nref == 1;
       }
 
+    // Gets the current value of the counter.
     value_type
     get() const noexcept
       {
         return this->m_nref.load(memory_order_relaxed);
       }
 
-    // Increment the counter only if it is non-zero, and return its new value.
+    // Increments the counter only if it is non-zero, and return its new value.
     value_type
     try_increment() noexcept
       {
@@ -65,7 +71,7 @@ class reference_counter
             return old + 1;
       }
 
-    // Increment the counter and return its new value.
+    // Increments the counter and return its new value.
     value_type
     increment() noexcept
       {
@@ -74,7 +80,7 @@ class reference_counter
         return old + 1;
       }
 
-    // Decrement the counter and return its new value.
+    // Decrements the counter and return its new value.
     // This has to be done with acquire-release semantics, because the
     // operation which has decremented the counter to zero shall synchronize
     // with other write operations to associated shared resources.
