@@ -14,7 +14,7 @@ class Token_Stream
   private:
     Compiler_Options m_opts;
     Recursion_Sentry m_sentry;
-    cow_vector<Token> m_rtoks;  // stored in reverse order
+    cow_vector<Token> m_toks;
     Source_Location m_terminus;
 
   public:
@@ -71,31 +71,31 @@ class Token_Stream
     bool
     empty() const noexcept
       {
-        return this->m_rtoks.empty();
+        return this->m_toks.empty();
       }
 
     size_t
     size() const noexcept
       {
-        return this->m_rtoks.size();
+        return this->m_toks.size();
       }
 
     const Token*
     peek_opt(size_t offset = 0) const noexcept
       {
-        return this->m_rtoks.ptr(this->m_rtoks.size() + ~offset);
+        return this->m_toks.ptr(offset);
       }
 
     void
     shift(size_t count = 1)
       {
-        this->m_rtoks.pop_back_n(count);
+        this->m_toks.pop_front_n(count);
       }
 
     void
     clear() noexcept
       {
-        this->m_rtoks.clear();
+        this->m_toks.clear();
       }
 
     const cow_string&
@@ -107,7 +107,7 @@ class Token_Stream
     const Source_Location&
     next_sloc() const noexcept
       {
-        return this->m_rtoks.empty() ? m_terminus : this->m_rtoks.back().sloc();
+        return this->m_toks.empty() ? m_terminus : this->m_toks.front().sloc();
       }
 
     // This function parses characters from the input stream and fills

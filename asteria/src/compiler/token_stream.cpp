@@ -764,9 +764,9 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
     // Tokens are parsed and stored here in normal order.
     // We will have to reverse this sequence before storing it into `*this` if
     // it is accepted. The storage may be reused.
-    cow_vector<Token> tokens;
-    tokens.swap(this->m_rtoks);
-    tokens.clear();
+    cow_vector<Token> toks;
+    toks.swap(this->m_toks);
+    toks.clear();
     this->m_terminus = Source_Location(file, start_line, 1);
 
     // Save the position of an unterminated block comment.
@@ -840,11 +840,11 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
           }
         }
 
-        bool found = do_accept_numeric_literal(tokens, reader) ||
-                     do_accept_punctuator(tokens, reader) ||
-                     do_accept_string_literal(tokens, reader, '\"') ||
-                     do_accept_string_literal(tokens, reader, '\'') ||
-                     do_accept_identifier_or_keyword(tokens, reader);
+        bool found = do_accept_numeric_literal(toks, reader) ||
+                     do_accept_punctuator(toks, reader) ||
+                     do_accept_string_literal(toks, reader, '\"') ||
+                     do_accept_string_literal(toks, reader, '\'') ||
+                     do_accept_identifier_or_keyword(toks, reader);
         if(!found)
           throw Compiler_Error(xtc_status,
                     compiler_status_token_character_unrecognized, reader.tell());
@@ -860,8 +860,7 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
                 "Block comment unclosed\n[unmatched `/*` at '$1']", *bcomm);
 
     // Reverse the token sequence and accept it.
-    ::std::reverse(tokens.mut_begin(), tokens.mut_end());
-    this->m_rtoks = move(tokens);
+    this->m_toks = move(toks);
     this->m_terminus = Source_Location(file, reader.line() + 1, 1);
   }
 
