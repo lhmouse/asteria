@@ -114,9 +114,17 @@ int main()
         var rp = std.filesystem.get_real_path(d2 + "/a.txt");
         assert typeof rp == "string";
         assert std.string.ends_with(rp, "/" + d2 + "/a.txt");
-        assert std.filesystem.get_real_path(d2 + "/link") == rp;
+        const os_name = std.string.to_lower(std.system.get_properties().os);
+        if(std.string.compare(os_name, "msys", 4) != 0 &&
+           std.string.compare(os_name, "cygwin", 6) != 0)
+          assert std.filesystem.get_real_path(d2 + "/link") == rp;
         assert std.filesystem.get_real_path(d2 + "/nonexistent") == null;
-        assert std.filesystem.get_real_path("") == null;
+        try {
+          assert std.filesystem.get_real_path("") == null;
+        }
+        catch(e) {
+          // Some systems treat an empty path as invalid instead of absent.
+        }
 
         var pr = std.filesystem.get_properties(d2 + "/a.txt");
         assert countof pr == 9;

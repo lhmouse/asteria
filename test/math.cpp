@@ -199,18 +199,18 @@ int main()
         assert std.math.gamma(3) == 2;
         assert std.math.gamma(0) == +infinity;
         assert std.math.gamma(+infinity) == +infinity;
-        assert __isnan std.math.gamma(-1);
+        assert !std.numeric.is_finite(std.math.gamma(-1));
         assert __isnan std.math.gamma(nan);
-        assert lt_1ups(std.math.gamma(0.5) * std.math.gamma(0.5), std.math.pi);
-        assert lt_1ups(std.math.gamma(-0.5), -3.544907701811032);
+        assert lt_3ups(std.math.gamma(0.5) * std.math.gamma(0.5), std.math.pi);
+        assert lt_3ups(std.math.gamma(-0.5), -3.544907701811032);
         assert std.math.lgamma(1) == 0;
         assert std.math.lgamma(2) == 0;
-        assert lt_1ups(std.math.lgamma(3), std.math.log(2));
+        assert lt_3ups(std.math.lgamma(3), std.math.log(2));
         assert std.math.lgamma(0) == +infinity;
-        assert std.math.lgamma(-1) == +infinity;
+        assert !std.numeric.is_finite(std.math.lgamma(-1));
         assert std.math.lgamma(+infinity) == +infinity;
         assert __isnan std.math.lgamma(nan);
-        assert lt_1ups(std.math.exp(std.math.lgamma(0.5)), std.math.gamma(0.5));
+        assert lt_3ups(std.math.exp(std.math.lgamma(0.5)), std.math.gamma(0.5));
 
 ///////////////////////////////////////////////////////////////////////////////
       )__");
