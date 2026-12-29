@@ -103,6 +103,42 @@ int main()
       ASTERIA_TEST_CHECK(np2.exponent() == -1);
     }
 
+    // Maximum precision and maximum length in binary.
+    {
+      ascii_numput np4;
+      np4.set_radix_point('^');
+
+      np4.put_BU(::std::numeric_limits<uint64_t>::max(), 64);
+      ASTERIA_TEST_CHECK(np4.size() == 66);
+      ASTERIA_TEST_CHECK(np4.exponent() == 0);
+      ASTERIA_TEST_CHECK(np4.radix_point() == '^');
+      ASTERIA_TEST_CHECK(::strcmp(np4.data(),
+          "0b"
+          "11111111" "11111111" "11111111" "11111111"
+          "11111111" "11111111" "11111111" "11111111") == 0);
+
+      np4.put_BI(::std::numeric_limits<int64_t>::min(), 64);
+      ASTERIA_TEST_CHECK(np4.size() == 67);
+      ASTERIA_TEST_CHECK(np4.exponent() == 0);
+      ASTERIA_TEST_CHECK(np4.radix_point() == '^');
+      ASTERIA_TEST_CHECK(::strcmp(np4.data(),
+          "-0b10000000"
+          "00000000" "00000000" "00000000" "00000000"
+          "00000000" "00000000" "00000000") == 0);
+
+      // A shorter value with maximum precision pads with leading zeroes;
+      // the chunked stores must not cross the reserved boundaries.
+      np4.put_BU(100, 64);
+      ASTERIA_TEST_CHECK(np4.size() == 66);
+      ASTERIA_TEST_CHECK(np4.exponent() == 0);
+      ASTERIA_TEST_CHECK(np4.radix_point() == '^');
+      ASTERIA_TEST_CHECK(::strcmp(np4.data(),
+          "0b"
+          "00000000" "00000000" "00000000" "00000000"
+          "00000000" "00000000" "00000000"
+          "01100100") == 0);
+    }
+
     // Reusing an object for a value whose formatted string has no exponent
     // field must clear the previous exponent.
     {

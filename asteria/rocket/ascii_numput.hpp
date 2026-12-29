@@ -16,8 +16,11 @@ class ascii_numput
 
     // This storage must be sufficient for the longest result, which
     // at the moment is signed 64-bit integer in binary (`-0b111...1`
-    // takes 68 bytes along with the null terminator).
-    char m_stor[71];
+    // takes 68 bytes along with the null terminator). In addition, zero
+    // padding is written in chunks of `sizeof(intptr_t)` bytes, so a
+    // chunked store can extend up to `sizeof(intptr_t) - 1` bytes past
+    // the logical end of a write. Such overrun must be reserved too.
+    char m_stor[75];
 
     // These pointers may point to static, immutable storage.
     const char* m_data = "";
