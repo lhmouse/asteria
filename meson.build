@@ -139,7 +139,8 @@ test_src = [
   'test/switch_defer.cpp', 'test/for_each.cpp', 'test/github_102.cpp',
   'test/github_308.cpp', 'test/github_312.cpp', 'test/github_321.cpp',
   'test/cow_string.cpp', 'test/cow_vector.cpp', 'test/cow_hashmap.cpp',
-  'test/linear_buffer.cpp' ]
+  'test/linear_buffer.cpp', 'test/version.cpp', 'test/gc_api.cpp',
+  'test/debug.cpp', 'test/io.cpp' ]
 
 #===========================================================
 # Global configuration

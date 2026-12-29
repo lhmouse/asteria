@@ -25,7 +25,7 @@ class basic_tinyfmt_str
   private:
     string_type m_str;
     int64_t m_off = 0;
-    open_mode m_mode = tinyfmt_base::open_read_write;
+    open_mode m_mode = open_mode::open_read_write;
 
   public:
     basic_tinyfmt_str() noexcept(is_nothrow_default_constructible<string_type>::value)
@@ -50,7 +50,7 @@ class basic_tinyfmt_str
 
     template<typename xstrT,
     ASTERIA_ENABLE_IF(is_constructible<string_type, xstrT&&, const allocator_type&>::value)>
-    basic_tinyfmt_str(xstrT&& xstr, open_mode mode = tinyfmt_base::open_read_write,
+    basic_tinyfmt_str(xstrT&& xstr, open_mode mode = open_mode::open_read_write,
           const allocator_type& alloc = allocator_type())
           noexcept(is_nothrow_constructible<string_type, xstrT&&, const allocator_type>::value)
       :
@@ -235,15 +235,15 @@ class basic_tinyfmt_str
       {
         int64_t orig;
         switch(dir) {
-          case tinyfmt_base::seek_set:
+          case seek_dir::seek_set:
             orig = 0;
             break;
 
-          case tinyfmt_base::seek_cur:
+          case seek_dir::seek_cur:
             orig = this->m_off;
             break;
 
-          case tinyfmt_base::seek_end:
+          case seek_dir::seek_end:
             orig = static_cast<int64_t>(this->m_str.size());
             break;
 
@@ -277,7 +277,7 @@ class basic_tinyfmt_str
     size_t
     getn(char_type* s, size_t n) override
       {
-        if(!(this->m_mode & tinyfmt_base::open_read))
+        if(!(this->m_mode & open_mode::open_read))
           noadl::sprintf_and_throw<invalid_argument>(
                    "tinyfmt_str: stream not readable");
 
@@ -300,7 +300,7 @@ class basic_tinyfmt_str
     int
     getc() override
       {
-        if(!(this->m_mode & tinyfmt_base::open_read))
+        if(!(this->m_mode & open_mode::open_read))
           noadl::sprintf_and_throw<invalid_argument>(
                    "tinyfmt_str: stream not readable");
 
@@ -320,11 +320,11 @@ class basic_tinyfmt_str
     basic_tinyfmt_str&
     putn(const char_type* s, size_t n) override
       {
-        if(!(this->m_mode & tinyfmt_base::open_write))
+        if(!(this->m_mode & open_mode::open_write))
           noadl::sprintf_and_throw<invalid_argument>(
                    "tinyfmt_str: stream not writable");
 
-        if((this->m_mode & tinyfmt_base::open_append)
+        if((this->m_mode & (open_mode::open_append - open_mode::open_write))
              || (this->m_off == static_cast<int64_t>(this->m_str.size()))) {
           // This can be optimized a little.
           this->m_str.append(s, n);
@@ -354,11 +354,11 @@ class basic_tinyfmt_str
     basic_tinyfmt_str&
     putc(char_type c) override
       {
-        if(!(this->m_mode & tinyfmt_base::open_write))
+        if(!(this->m_mode & open_mode::open_write))
           noadl::sprintf_and_throw<invalid_argument>(
                    "tinyfmt_str: stream not writable");
 
-        if((this->m_mode & tinyfmt_base::open_append)
+        if((this->m_mode & (open_mode::open_append - open_mode::open_write))
              || (this->m_off == static_cast<int64_t>(this->m_str.size()))) {
           // This can be optimized a little.
           this->m_str.push_back(c);

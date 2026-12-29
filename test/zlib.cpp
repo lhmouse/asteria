@@ -60,6 +60,43 @@ int main()
         infl.flush();
         assert infl.output == "Hello";
 
+        assert std.zlib.inflate(std.zlib.deflate("hello hello hello")) == "hello hello hello";
+        assert std.zlib.inflate(std.zlib.deflate("")) == "";
+        assert std.zlib.inflate(std.zlib.deflate("abc", 0)) == "abc";
+        assert std.zlib.inflate(std.zlib.deflate("abc", 9)) == "abc";
+        assert std.zlib.inflate(std.zlib.deflate("abc", 99)) == "abc";
+        assert std.string.hex_encode(std.string.slice(std.zlib.gzip("x"), 0, 2)) == "1F8B";
+        assert std.zlib.gunzip(std.zlib.gzip("hello")) == "hello";
+        assert std.zlib.gunzip(std.zlib.gzip("")) == "";
+        assert std.zlib.gunzip(std.zlib.gzip("hello", 0)) == "hello";
+        assert std.zlib.gunzip(std.zlib.gzip("hello", 9)) == "hello";
+        assert catch( std.zlib.deflate("x", -1) ) != null;
+        assert catch( std.zlib.gzip("x", -1) ) != null;
+        assert catch( std.zlib.inflate("\xFF\xFF") ) != null;
+        assert catch( std.zlib.inflate(std.zlib.gzip("x")) ) != null;
+        assert catch( std.zlib.gunzip(std.zlib.deflate("x")) ) != null;
+        assert catch( std.zlib.Deflator("bogus") ) != null;
+        assert catch( std.zlib.Inflator("bogus") ) != null;
+        assert catch( std.zlib.Deflator("deflate", -1) ) != null;
+
+        var dl = std.zlib.Deflator("deflate");
+        dl.update("hi");
+        var done = dl.finish();
+        assert dl.output == done;
+        var il = std.zlib.Inflator("deflate");
+        il.update(done);
+        il.flush();
+        assert il.output == "hi";
+        dl.output = "";
+        dl.clear();
+        dl.update("bye");
+        var done2 = dl.finish();
+        il.output = "";
+        il.clear();
+        il.update(done2);
+        il.finish();
+        assert il.output == "bye";
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

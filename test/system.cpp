@@ -10,6 +10,7 @@ int main()
     // Set a variable in the parent process. It shall not be inherited by a
     // child process if an explicit environment is given to `pipe()`.
     ::setenv("ASTERIA_TEST_CHILD_ENV", "parent", 1);
+    ::setenv("ASTERIA_TEST_EMPTY_ENV", "", 1);
 
     Simple_Script code;
     code.reload_string(
@@ -190,6 +191,61 @@ int main()
           assert std.string.compare(next, prev) > 0;
           prev = next;
         }
+
+        // Process and environment information.
+        var cwd = std.system.get_working_directory();
+        assert typeof cwd == "string";
+        assert cwd != "";
+        assert std.filesystem.get_properties(cwd).is_directory == true;
+        assert std.system.get_environment_variable("ASTERIA_TEST_CHILD_ENV") == "parent";
+        assert std.system.get_environment_variable("ASTERIA_TEST_EMPTY_ENV") == "";
+        assert std.system.get_environment_variable("ASTERIA_TEST_NO_SUCH_VAR_42") == null;
+        var envs = std.system.get_environment_variables();
+        assert envs.ASTERIA_TEST_CHILD_ENV == "parent";
+        assert envs.ASTERIA_TEST_EMPTY_ENV == "";
+        assert envs.ASTERIA_TEST_NO_SUCH_VAR_42 == null;
+
+        var props = std.system.get_properties();
+        assert countof props == 4;
+        assert typeof props.os == "string";
+        assert typeof props.kernel == "string";
+        assert typeof props.arch == "string";
+        assert typeof props.nprocs == "integer";
+        assert props.os != "";
+        assert props.kernel != "";
+        assert props.arch != "";
+        assert props.nprocs > 0;
+
+        assert typeof std.system.get_pid() == "integer";
+        assert std.system.get_pid() > 0;
+        assert typeof std.system.get_ppid() == "integer";
+        assert std.system.get_ppid() > 0;
+        assert typeof std.system.get_uid() == "integer";
+        assert std.system.get_uid() >= 0;
+        assert typeof std.system.get_euid() == "integer";
+        assert std.system.get_euid() >= 0;
+
+        // Sleep durations that are not positive return immediately.
+        assert std.system.sleep(0) == 0;
+        assert std.system.sleep(-1) == 0;
+        assert std.system.sleep(-0.5) == 0;
+        assert std.system.sleep(nan) == 0;
+        assert typeof std.system.sleep(1) == "real";
+        assert std.system.sleep(1) >= 0;
+
+        assert std.system.call('bash', [ '-c', 'exit 42' ]) == 42;
+        assert std.system.call('true', [ ]) == 0;
+        assert catch( std.system.call('true', [ 42 ]) ) != null;
+        assert std.system.pipe('cat') == '';
+        assert std.system.pipe('cat', [ ], null, 'hello') == 'hello';
+        assert std.system.pipe('cat', [ ], [ 'FOO=bar' ], 'world') == 'world';
+        assert catch( std.system.pipe('true', [ 42 ]) ) != null;
+
+        var cname2 = std.string.format(".system-test_empty-$1", std.system.get_pid());
+        std.filesystem.write(cname2, '');
+        assert countof std.system.load_conf(cname2) == 0;
+        assert catch( std.system.load_conf(cname2 + ".missing") ) != null;
+        assert std.filesystem.remove(cname2) == 1;
 
 ///////////////////////////////////////////////////////////////////////////////
       )__");

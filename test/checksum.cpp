@@ -738,6 +738,53 @@ int main()
         assert std.checksum.sha512_file((__file>>3)+"txt") == "D89171F486A25433814A2A6156BDA24D3B48895548EBE2174F06B80E38892BDA08A19C25AAA5E2DFD58D1771A1568E94554F8BB7F3E9741116C2AA8032F848CB";
         assert catch( std.checksum.sha512_file("nonexistent") ) != null;
 
+        // `clear()` shall discard input data and reset the hasher.
+        h = std.checksum.CRC32();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.crc32("hello");
+        h = std.checksum.Adler32();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.adler32("hello");
+        h = std.checksum.FNV1a32();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.fnv1a32("hello");
+        h = std.checksum.MD5();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.md5("hello");
+        h = std.checksum.SHA1();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.sha1("hello");
+        h = std.checksum.SHA224();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.sha224("hello");
+        h = std.checksum.SHA256();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.sha256("hello");
+        h = std.checksum.SHA384();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.sha384("hello");
+        h = std.checksum.SHA512();
+        h.update("hello");
+        h.clear();
+        h.update("hello");
+        assert h.finish() == std.checksum.sha512("hello");
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

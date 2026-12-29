@@ -996,7 +996,7 @@ void
 std_json_format_to_file(V_string path, Value value, optV_string indent)
   {
     tinyfmt_file fmt;
-    fmt.open(path.safe_c_str(), tinyfmt::open_write | tinyfmt::open_binary);
+    fmt.open(path.safe_c_str(), tinyfmt::open_create_truncate | tinyfmt::open_binary);
     do_print_to(fmt.get_handle(), indent.value_or(&""), value);
     fmt.flush();
   }
@@ -1005,7 +1005,7 @@ void
 std_json_format_to_file(V_string path, Value value, V_integer indent)
   {
     tinyfmt_file fmt;
-    fmt.open(path.safe_c_str(), tinyfmt::open_write | tinyfmt::open_binary);
+    fmt.open(path.safe_c_str(), tinyfmt::open_create_truncate | tinyfmt::open_binary);
     do_print_to(fmt.get_handle(), indent, value);
     fmt.flush();
   }

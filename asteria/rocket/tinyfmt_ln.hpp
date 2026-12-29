@@ -24,7 +24,7 @@ class basic_tinyfmt_ln
 
   private:
     buffer_type m_ln;
-    open_mode m_mode = tinyfmt_base::open_read_write;
+    open_mode m_mode = open_mode::open_read_write;
 
   public:
     basic_tinyfmt_ln() noexcept(is_nothrow_default_constructible<buffer_type>::value)
@@ -49,7 +49,7 @@ class basic_tinyfmt_ln
 
     template<typename xlnT,
     ASTERIA_ENABLE_IF(is_constructible<buffer_type, xlnT&&, const allocator_type&>::value)>
-    basic_tinyfmt_ln(xlnT&& xln, open_mode mode = tinyfmt_base::open_read_write,
+    basic_tinyfmt_ln(xlnT&& xln, open_mode mode = open_mode::open_read_write,
           const allocator_type& alloc = allocator_type())
           noexcept(is_nothrow_constructible<buffer_type, xlnT&&, const allocator_type>::value)
       :
@@ -221,7 +221,7 @@ class basic_tinyfmt_ln
     size_t
     getn(char_type* s, size_t n) override
       {
-        if(!(this->m_mode & tinyfmt_base::open_read))
+        if(!(this->m_mode & open_mode::open_read))
           noadl::sprintf_and_throw<invalid_argument>(
              "tinyfmt_ln: stream not readable");
 
@@ -236,7 +236,7 @@ class basic_tinyfmt_ln
     int
     getc() override
       {
-        if(!(this->m_mode & tinyfmt_base::open_read))
+        if(!(this->m_mode & open_mode::open_read))
           noadl::sprintf_and_throw<invalid_argument>(
               "tinyfmt_ln: stream not readable");
 
@@ -250,7 +250,7 @@ class basic_tinyfmt_ln
     basic_tinyfmt_ln&
     putn(const char_type* s, size_t n) override
       {
-        if(!(this->m_mode & tinyfmt_base::open_write))
+        if(!(this->m_mode & open_mode::open_write))
           noadl::sprintf_and_throw<invalid_argument>(
               "tinyfmt_ln: stream not writable");
 
@@ -265,7 +265,7 @@ class basic_tinyfmt_ln
     basic_tinyfmt_ln&
     putc(char_type c) override
       {
-        if(!(this->m_mode & tinyfmt_base::open_write))
+        if(!(this->m_mode & open_mode::open_write))
           noadl::sprintf_and_throw<invalid_argument>(
                    "tinyfmt_ln: stream not writable");
 

@@ -121,18 +121,18 @@ class basic_tinyfmt_file
         char mstr[8] = "";
         size_t ml = 0;
 
-        switch(static_cast<uint32_t>(mode & tinyfmt_base::open_read_write)) {
-          case tinyfmt_base::open_read:
+        switch(static_cast<uint32_t>(mode & open_mode::open_read_write)) {
+          case open_mode::open_read:
             flags = O_RDONLY;
             mstr[ml++] = 'r';
             break;
 
-          case tinyfmt_base::open_write:
+          case open_mode::open_write:
             flags = O_WRONLY;
             mstr[ml++] = 'w';
             break;
 
-          case tinyfmt_base::open_read_write:
+          case open_mode::open_read_write:
             flags = O_RDWR;
             mstr[ml++] = 'r';
             mstr[ml++] = '+';
@@ -144,29 +144,29 @@ class basic_tinyfmt_file
                 path, mode);
         }
 
-        if(mode & tinyfmt_base::open_binary) {
+        if(mode & open_mode::open_binary) {
 #ifdef _O_BINARY
           flags |= _O_BINARY;
 #endif
           mstr[ml++] = 'b';
         }
 
-        if(mode & tinyfmt_base::open_exclusive)
+        if(mode & open_mode::open_exclusive)
           flags |= O_EXCL;
 
-        if(mode & tinyfmt_base::open_write) {
+        if(mode & open_mode::open_write) {
           // These flags make sense only when writing to a file. Should
           // we throw exceptions if they are specified with read-only
           // access? Maybe.
-          if(mode & tinyfmt_base::open_append) {
+          if(mode & (open_mode::open_append - open_mode::open_write)) {
             flags |= O_APPEND;
             mstr[0] = 'a';  // might be "w" or "r+"
           }
 
-          if(mode & tinyfmt_base::open_create)
+          if(mode & (open_mode::open_create - open_mode::open_write))
             flags |= O_CREAT;
 
-          if(mode & tinyfmt_base::open_truncate)
+          if(mode & (open_mode::open_truncate - open_mode::open_write))
             flags |= O_TRUNC;
         }
 

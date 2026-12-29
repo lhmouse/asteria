@@ -520,6 +520,124 @@ int main()
         assert catch( std.numeric.unpack_i32be("abc") ) != null;
         assert catch( std.numeric.unpack_f64le("abc") ) != null;
 
+        // Constants and their types.
+        assert std.numeric.integer_max == +9223372036854775807;
+        assert std.numeric.integer_min == -9223372036854775808;
+        assert typeof std.numeric.integer_max == "integer";
+        assert typeof std.numeric.integer_min == "integer";
+        assert typeof std.numeric.real_max == "real";
+        assert typeof std.numeric.real_min == "real";
+        assert typeof std.numeric.real_epsilon == "real";
+        assert typeof std.numeric.size_max == "integer";
+        assert std.numeric.real_max > 1.0e308;
+        assert std.numeric.real_min < -1.0e308;
+        assert std.numeric.real_epsilon == 0x1.0p-52;
+        assert std.numeric.size_max > 0;
+
+        assert std.numeric.sign(+0.0) == false;
+        assert std.numeric.sign(-0.0) == true;
+        assert std.numeric.sign(std.numeric.abs(-0.0)) == false;
+
+        assert std.numeric.iround(-0x1.0p63) == std.numeric.integer_min;
+        assert std.numeric.iceil(-0x1.0p63) == std.numeric.integer_min;
+        assert catch( std.numeric.iround(0x1.0p63) ) != null;
+        assert catch( std.numeric.itrunc(+infinity) ) != null;
+        assert catch( std.numeric.ifloor(0x1.0p63) ) != null;
+        assert std.numeric.sign(std.numeric.round(-0.4)) == true;
+        assert std.numeric.sign(std.numeric.round(-0.0)) == true;
+
+        assert catch( std.numeric.random(-infinity) ) != null;
+        assert catch( std.numeric.random(-0.0) ) != null;
+
+        assert std.numeric.remainder(5.5, 2) == -0.5;
+        assert std.numeric.sign(std.numeric.remainder(-0.0, 1)) == true;
+
+        assert std.numeric.frexp(0.5) == [0.5,0];
+        assert std.numeric.frexp(-2.0) == [-0.5,2];
+        assert std.numeric.frexp(0x1.0p-1074) == [0.5,-1073];
+        assert typeof std.numeric.frexp(1)[0] == "real";
+        assert typeof std.numeric.frexp(1)[1] == "integer";
+        assert std.numeric.ldexp(0.5, 1) == 1;
+        assert std.numeric.ldexp(1, 1024) == +infinity;
+        assert std.numeric.ldexp(1, -1074) == 0x1.0p-1074;
+        assert std.numeric.ldexp(1, -1075) == 0;
+
+        assert std.numeric.rotl(8, 0x123, 4) == 0x32;
+        assert std.numeric.rotr(8, 0x23, 4) == 0x32;
+        assert std.numeric.rotl(64, -1, 1) == -1;
+        assert std.numeric.rotr(64, -1, 1) == -1;
+        assert std.numeric.rotl(64, 1, -1) == std.numeric.integer_min;
+        assert std.numeric.rotl(1, 1, 1) == 1;
+        assert std.numeric.rotl(1, 0, 1) == 0;
+        assert std.numeric.rotr(1, 1, 1) == 1;
+        assert std.numeric.rotr(1, 0, 1) == 0;
+
+        assert std.numeric.format(0, 2) == "0b0";
+        assert std.numeric.format(0, 16) == "0x0";
+        assert std.numeric.format(0, 10, 10) == "0e+00";
+        assert std.numeric.format(0x10, 2, 2) == "0b1p+04";
+        assert std.numeric.format(0x10, 16, 2) == "0x1p+04";
+        assert std.numeric.format(100, 10, 10) == "1e+02";
+        assert std.numeric.format(-100, 10, 10) == "-1e+02";
+        assert std.numeric.format(0.5) == "0.5";
+        assert std.numeric.format(1.0) == "1";
+        assert catch( std.numeric.format(1, 16, 10) ) != null;
+        assert catch( std.numeric.format(1, 2, 16) ) != null;
+        assert catch( std.numeric.format(1, 10, 3) ) != null;
+
+        assert typeof std.numeric.parse("9223372036854775807") == "integer";
+        assert std.numeric.parse("9223372036854775807") == std.numeric.integer_max;
+        assert typeof std.numeric.parse("9223372036854775808") == "real";
+        assert typeof std.numeric.parse("-9223372036854775808") == "integer";
+        assert std.numeric.parse("-9223372036854775808") == std.numeric.integer_min;
+        assert typeof std.numeric.parse("-9223372036854775809") == "real";
+        assert typeof std.numeric.parse("0x7fffffffffffffff") == "integer";
+        assert typeof std.numeric.parse("0x8000000000000000") == "real";
+        assert std.numeric.parse("0x1.0p1024") == +infinity;
+        assert std.numeric.parse("1e-400") == 0;
+        assert std.numeric.sign(std.numeric.parse("1e-400")) == false;
+        assert catch( std.numeric.parse("INF") ) != null;
+        assert catch( std.numeric.parse("0b") ) != null;
+        assert catch( std.numeric.parse("0x") ) != null;
+        assert catch( std.numeric.parse("1.2.3") ) != null;
+
+        assert std.string.hex_encode(std.numeric.pack_i8(-1)) == "FF";
+        assert std.string.hex_encode(std.numeric.pack_i16be([0x12345])) == "2345";
+        assert std.string.hex_encode(std.numeric.pack_i32le([-1])) == "FFFFFFFF";
+        assert std.string.hex_encode(std.numeric.pack_i64be([-1])) == "FFFFFFFFFFFFFFFF";
+        assert std.numeric.unpack_i64be("\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF") == [-1];
+        assert std.numeric.unpack_i64le("\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF") == [-1];
+        assert std.numeric.pack_i16be([]) == "";
+        assert std.numeric.pack_i16le([]) == "";
+        assert std.numeric.pack_i32be([]) == "";
+        assert std.numeric.pack_i32le([]) == "";
+        assert std.numeric.pack_i64be([]) == "";
+        assert std.numeric.pack_i64le([]) == "";
+        assert std.numeric.pack_f32be([]) == "";
+        assert std.numeric.pack_f32le([]) == "";
+        assert std.numeric.pack_f64be([]) == "";
+        assert std.numeric.pack_f64le([]) == "";
+        assert std.numeric.unpack_i16be("") == [];
+        assert std.numeric.unpack_i16le("") == [];
+        assert std.numeric.unpack_i32be("") == [];
+        assert std.numeric.unpack_i32le("") == [];
+        assert std.numeric.unpack_i64be("") == [];
+        assert std.numeric.unpack_i64le("") == [];
+        assert std.numeric.unpack_f32be("") == [];
+        assert std.numeric.unpack_f32le("") == [];
+        assert std.numeric.unpack_f64be("") == [];
+        assert std.numeric.unpack_f64le("") == [];
+        assert catch( std.numeric.unpack_i16be("a") ) != null;
+        assert catch( std.numeric.unpack_i16le("a") ) != null;
+        assert catch( std.numeric.unpack_i32be("abc") ) != null;
+        assert catch( std.numeric.unpack_i32le("abc") ) != null;
+        assert catch( std.numeric.unpack_i64be("abc") ) != null;
+        assert catch( std.numeric.unpack_i64le("abc") ) != null;
+        assert catch( std.numeric.unpack_f32be("abc") ) != null;
+        assert catch( std.numeric.unpack_f32le("abc") ) != null;
+        assert catch( std.numeric.unpack_f64be("abc") ) != null;
+        assert catch( std.numeric.unpack_f64le("abc") ) != null;
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

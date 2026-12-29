@@ -416,6 +416,172 @@ int main()
         assert std.string.iconv("UTF-8", "\x43\x41\x54\xC3\xA8", "GB18030") == "CAT猫";
         assert std.string.iconv("UTF-8", "\x43\x41\x54\x94\x4C", "SHIFT-JIS") == "CAT猫";
 
+        // Additional boundary cases.
+        assert std.string.slice("", 0) == "";
+        assert std.string.slice("", 0, 0) == "";
+        assert std.string.slice("", 0, 1) == "";
+        assert std.string.slice("hello", 1, -1) == "";
+        assert std.string.slice("hello", 1, 0) == "";
+        assert std.string.slice("hello", -1, -1) == "";
+        assert std.string.slice("hello", -9, 0) == "";
+        assert std.string.slice("hello", -9, 2) == "";
+        assert std.string.slice("hello", -9, 5) == "h";
+        assert std.string.slice("hello", -9, 7) == "hel";
+        assert std.string.slice("hello", std.numeric.integer_max, -1) == "";
+
+        assert std.string.replace_slice("hello", 2, null, "##") == "he##";
+        assert std.string.replace_slice("hello", 2, 0, "##") == "he##llo";
+        assert std.string.replace_slice("hello", -9, 0, "##") == "##hello";
+        assert std.string.replace_slice("hello", -2, 1, "01234", 99) == "helo";
+        assert std.string.replace_slice("hello", -2, 1, "01234", -9) == "hel01234o";
+        assert std.string.replace_slice("hello", -2, 1, "01234", 1, -1) == "helo";
+
+        assert std.string.compare("abcd", "abcc", null) >  0;
+        assert std.string.compare("abcd", "abcd", -1) == 0;
+        assert std.string.compare("abcd", "abcc", 0) == 0;
+
+        assert std.string.starts_with("hi", "hello") == false;
+        assert std.string.ends_with("hi", "hello") == false;
+        assert std.string.starts_with("hello", "hello") == true;
+        assert std.string.ends_with("hello", "hello") == true;
+
+        assert std.string.find("hello hello", -5, "lo") == 9;
+        assert std.string.find("hello", 0, -1, "h") == null;
+        assert std.string.find("hello", 0, -1, "") == 0;
+        assert std.string.rfind("hello hello", -6, "lo") == 9;
+        assert std.string.rfind("hello", 0, -1, "h") == null;
+        assert std.string.rfind("hello", 0, -1, "") == 0;
+        assert std.string.replace("hello hello", -5, "llo", "X") == "hello heX";
+        assert std.string.replace("hello", 2, 0, "l", "L") == "hello";
+        assert std.string.replace("hello", 2, null, "l", "L") == "heLLo";
+        assert std.string.replace("hello", 2, 3, "l", "L") == "heLLo";
+
+        assert std.string.find_any_of("hello", -3, "aeiou") == 4;
+        assert std.string.find_any_of("hello", 1, -1, "aeiou") == null;
+        assert std.string.rfind_any_of("hello", -3, "aeiou") == 4;
+        assert std.string.rfind_any_of("hello", 1, -1, "aeiou") == null;
+        assert std.string.find_not_of("hello", -3, "lo") == null;
+        assert std.string.find_not_of("hello", 1, -1, "lo") == null;
+        assert std.string.rfind_not_of("hello", -3, "lo") == null;
+        assert std.string.rfind_not_of("hello", 1, -1, "lo") == null;
+
+        assert std.string.trim("  hi  ", "") == "  hi  ";
+        assert std.string.trim(" \t ") == "";
+        assert std.string.trim("ab", "ab") == "";
+        assert std.string.triml("aaaa", "a") == "";
+        assert std.string.trimr("aaaa", "a") == "";
+        assert std.string.triml("aaaa", "") == "aaaa";
+        assert std.string.trimr("aaaa", "") == "aaaa";
+
+        assert std.string.padl("abcdef", 8) == "  abcdef";
+        assert std.string.padr("abcdef", 8) == "abcdef  ";
+        assert std.string.padl("hello", 5) == "hello";
+        assert std.string.padr("hello", 5) == "hello";
+        assert std.string.padl("hello", 7, "ab") == "abhello";
+        assert std.string.padr("hello", 8, "ab") == "helloab";
+        assert catch( std.string.padl("hello", 10, "") ) != null;
+        assert catch( std.string.padr("hello", 10, "") ) != null;
+
+        assert std.string.to_upper("a1!z") == "A1!Z";
+        assert std.string.to_lower("A1!Z") == "a1!z";
+        assert std.string.to_upper("a\xFFz") == "A\xFFZ";
+        assert std.string.to_lower("A\xFFZ") == "a\xFFz";
+
+        assert std.string.translate("hello", "el") == "ho";
+        assert std.string.translate("hello", "el", null) == "ho";
+        assert std.string.translate("hello", "el", "a") == "hao";
+        assert std.string.translate("hello", "el", "abcdefg") == "habbo";
+        assert std.string.translate("hello", "xyz") == "hello";
+
+        assert catch( std.string.explode("abc", "", 0) ) != null;
+        assert catch( std.string.explode("abc", "", -1) ) != null;
+        assert std.string.explode("aa``bb", "``", 1) == [ "aa``bb" ];
+        assert std.string.explode("abc", "", 1) == [ "abc" ];
+        assert std.string.implode([ ]) == "";
+        assert std.string.implode([ "a", "b" ]) == "ab";
+        assert catch( std.string.implode([ 1, 2 ]) ) != null;
+
+        assert std.string.hex_encode("hi", "\r\n") == "68\r\n69";
+        assert std.string.hex_decode(" \t\r\n") == "";
+        assert catch( std.string.hex_decode("6 8") ) != null;
+        assert catch( std.string.base32_decode("NBSW Y3DP") ) != null;
+        assert std.string.base32_decode("NBSWY3DP NBSWY3DP") == "hellohello";
+        assert catch( std.string.base64_decode("aGV sbG8=") ) != null;
+        assert std.string.base64_decode("aGVs bG8= aGVs bG8=") == "hellohello";
+        assert catch( std.string.base64_decode("aGVsbG8") ) != null;
+        assert catch( std.string.base64_decode("aG=sbG8=") ) != null;
+        assert catch( std.string.base64_decode("====") ) != null;
+        assert catch( std.string.base32_decode("NBSWY3D===") ) != null;
+        assert catch( std.string.base32_decode("NBSWY3D!") ) != null;
+
+        assert std.string.url_decode("abc!*'();:@&=+$,/?#[]-._~") == "abc!*'();:@&=+$,/?#[]-._~";
+        assert std.string.url_query_decode("a+b%20c") == "a b c";
+        assert catch( std.string.url_decode("%") ) != null;
+        assert catch( std.string.url_decode("%2") ) != null;
+        assert catch( std.string.url_decode("%zz") ) != null;
+        assert std.string.url_decode("%00%7F%80") == "\x00\x7F\x80";
+
+        // UTF-8 boundary code points and invalid sequences.
+        assert std.string.utf8_validate("\x00") == true;
+        assert std.string.utf8_validate("\xC2\x80") == true;        // U+0080
+        assert std.string.utf8_validate("\xE0\xA0\x80") == true;    // U+0800
+        assert std.string.utf8_validate("\xF0\x90\x80\x80") == true;  // U+10000
+        assert std.string.utf8_validate("\xF4\x8F\xBF\xBF") == true;  // U+10FFFF
+        assert std.string.utf8_validate("\xE0\x80\x80") == false;  // overlong
+        assert std.string.utf8_validate("\xED\xA0\x80") == false;  // surrogate
+        assert std.string.utf8_validate("\xF4\x90\x80\x80") == false;  // > U+10FFFF
+        assert std.string.utf8_validate("\xE4\xB8") == false;      // truncated
+
+        assert std.string.utf8_encode(0) == "\x00";
+        assert std.string.utf8_encode(0x7F) == "\x7F";
+        assert std.string.utf8_encode(0x80) == "\xC2\x80";
+        assert std.string.utf8_encode(0x800) == "\xE0\xA0\x80";
+        assert std.string.utf8_encode(0x10000) == "\xF0\x90\x80\x80";
+        assert std.string.utf8_encode(0x10FFFF) == "\xF4\x8F\xBF\xBF";
+        assert catch( std.string.utf8_encode(0xD800) ) != null;
+        assert catch( std.string.utf8_encode(0xDFFF) ) != null;
+        assert catch( std.string.utf8_encode(0x110000) ) != null;
+        assert catch( std.string.utf8_encode(-1) ) != null;
+        assert std.string.utf8_encode(0xD800, true) == "\uFFFD";
+        assert std.string.utf8_encode(-1, true) == "\uFFFD";
+
+        assert std.string.utf8_decode("\x00\x7F") == [ 0, 127 ];
+        assert std.string.utf8_decode("\xC2\x80\xE0\xA0\x80\xF0\x90\x80\x80") == [ 0x80, 0x800, 0x10000 ];
+        assert catch( std.string.utf8_decode("\xE0\x80\x80") ) != null;
+        assert catch( std.string.utf8_decode("\xED\xA0\x80") ) != null;
+        assert catch( std.string.utf8_decode("\xF4\x90\x80\x80") ) != null;
+        assert catch( std.string.utf8_decode("\xE4\xB8") ) != null;
+        assert std.string.utf8_decode("\xED\xA0\x80", true) == [ 0xED, 0xA0, 0x80 ];
+        assert std.string.utf8_decode("\xE4\xB8", true) == [ 0xE4, 0xB8 ];
+
+        assert catch( std.string.format("$") ) != null;
+        assert catch( std.string.format("$x") ) != null;
+        assert catch( std.string.format("${") ) != null;
+        assert std.string.format("x${}y") == "xy";
+        assert std.string.format("$9") == "(no arg)";
+        assert std.string.format("${12}", 'a', 'b') == "(no arg)";
+        assert std.string.format("${2}", 'a', 'b') == "b";
+        assert std.string.format("${102}", 'a', 'b') == "(no arg)";
+
+        assert catch( std.string.pcre_find("abc", "(") ) != null;
+        assert catch( std.string.pcre_find("abc", "a", [ "bogus" ]) ) != null;
+        assert catch( std.string.PCRE("a", [ "bogus" ]) ) != null;
+        assert std.string.pcre_find("abc123def", 2, 4, '\d+') == [ 3, 3 ];
+        assert std.string.pcre_find("abc123", -3, '\d+') == [ 3, 3 ];
+        assert std.string.pcre_match("ABC", 'abc', [ 'caseless' ]) == [ "ABC" ];
+        assert std.string.pcre_match("abc123def", 3, 3, '\d+') == [ "123" ];
+        assert std.string.pcre_replace("abc123def456", 3, 6, '\d+', 'X') == "abcXdef456";
+        assert std.string.pcre_replace("abc123def456", -6, '\d+', 'X') == "abc123defX";
+
+        assert catch( std.string.iconv("UTF-8", "\xFF") ) != null;
+        assert catch( std.string.iconv("UTF-8", "\xC3") ) != null;
+
+        assert std.string.visual_length("") == 0;
+        assert std.string.visual_length("hello world") == 11;
+        assert catch( std.string.visual_length("a\tb") ) != null;
+        assert catch( std.string.visual_length("a\nb") ) != null;
+        assert catch( std.string.visual_length("\xFF") ) != null;
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

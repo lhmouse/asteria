@@ -111,6 +111,48 @@ int main()
         }
         assert std.json.format(r) == '[' * depth + ']' * depth;
 
+        // Additional boundary cases.
+        assert std.json.format("/") == "\"\\/\"";
+        assert std.json.format("😂") == "\"\\uD83D\\uDE02\"";
+        assert std.json.format("\x7F") == "\"\\u007F\"";
+        assert std.json.format("\x01\x1F") == "\"\\u0001\\u001F\"";
+        assert std.json.format([[1]], 100) == std.json.format([[1]], 40);
+
+        assert std.json.parse("[1,2,]") == [1,2];
+        assert std.json.parse("+42") == 42;
+        assert std.json.parse("042") == 42;
+        assert typeof std.json.parse("42") == "real";
+        assert std.json.parse("\xEF\xBB\xBF42") == 42;
+        assert std.json.parse("\"\\uD83D\\uDE02\"") == "😂";
+        assert std.json.parse("\"\\/\"") == "/";
+        assert catch( std.json.parse("\"\\uD800\"") ) != null;
+        assert catch( std.json.parse("\"\\uDC00\"") ) != null;
+        assert catch( std.json.parse("\"\\uD800\\u0041\"") ) != null;
+        assert catch( std.json.parse("\"\\u12\"") ) != null;
+        assert catch( std.json.parse("\"\\uZZZZ\"") ) != null;
+        assert catch( std.json.parse("\"\\x\"") ) != null;
+        assert catch( std.json.parse("\"a\nb\"") ) != null;
+        assert catch( std.json.parse("\"a\x01b\"") ) != null;
+        assert catch( std.json.parse("{\"a\":1,\"a\":2}") ) != null;
+        assert catch( std.json.parse("1e400") ) != null;
+        assert catch( std.json.parse("1.") ) != null;
+        assert catch( std.json.parse(".5") ) != null;
+        assert catch( std.json.parse("1e") ) != null;
+        assert catch( std.json.parse("+") ) != null;
+        assert catch( std.json.parse("nul") ) != null;
+
+        var jname = std.string.format(".json-test-$1", std.system.get_pid());
+        std.filesystem.remove(jname);
+        std.json.format_to_file(jname, {a:1, b:[true,"x"]}, 2);
+        var jv = std.json.parse_file(jname);
+        assert jv.a == 1;
+        assert jv.b == [true,"x"];
+        std.json.format_to_file(jname, 42);
+        assert std.json.parse_file(jname) == 42;
+        assert catch( std.json.parse_file(jname + ".missing") ) != null;
+        assert catch( std.json.format_to_file(".no-such-dir-xyz-42/x", 1) ) != null;
+        assert std.filesystem.remove(jname) == 1;
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

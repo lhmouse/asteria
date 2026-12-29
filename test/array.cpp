@@ -256,6 +256,93 @@ int main()
         assert std.array.ksort({foo:1,bar:2}) == [['bar',2],['foo',1]];
         assert std.array.ksort({foo:1,bar:2,def:false}) == [['bar',2],['def',false],['foo',1]];
 
+        // Additional boundary cases.
+        assert std.array.slice([], 0) == [];
+        assert std.array.slice([], 0, 0) == [];
+        assert std.array.slice([0,1,2,3,4], 1, -1) == [];
+        assert std.array.slice([0,1,2,3,4], 1, 0) == [];
+        assert std.array.slice([0,1,2,3,4], -1, -1) == [];
+        assert std.array.slice([0,1,2,3,4], -9, 0) == [];
+        assert std.array.slice([0,1,2,3,4], -9, 2) == [];
+        assert std.array.slice([0,1,2,3,4], -9, 7) == [0,1,2];
+        assert std.array.slice([0,1,2,3,4], std.numeric.integer_max, -1) == [];
+
+        assert std.array.replace_slice([0,1,2,3], 1, null, ["x"]) == [0,"x"];
+        assert std.array.replace_slice([0,1,2,3], 1, 0, ["x"]) == [0,"x",1,2,3];
+        assert std.array.replace_slice([0,1,2,3], -9, 0, ["x"]) == ["x",0,1,2,3];
+        assert std.array.replace_slice([0,1,2,3], -2, 1, ["a","b"], 99) == [0,1,3];
+        assert std.array.replace_slice([0,1,2,3], -2, 1, ["a","b"], -9) == [0,1,"a","b",3];
+        assert std.array.replace_slice([0,1,2,3], -2, 1, ["a","b"], 1, -1) == [0,1,3];
+
+        // Omitting `target` compares elements with `null`.
+        assert std.array.find([0,1,null,2]) == 2;
+        assert std.array.find_not([0,1,null,2]) == 0;
+        assert std.array.rfind([0,1,null,2]) == 2;
+        assert std.array.rfind_not([0,1,null,2]) == 3;
+        assert std.array.count([0,1,null,2]) == 1;
+        assert std.array.count_not([0,1,null,2]) == 3;
+        assert std.array.exclude([0,1,null,2]) == [0,1,2];
+        assert std.array.find_not([null,null]) == null;
+        assert std.array.count_not([null,null]) == 0;
+
+        assert std.array.find([0,1,2,3,2,1,0], -3, 2, 1) == 5;
+        assert std.array.find([0,1,2,3], 1, -1, 1) == null;
+        assert std.array.count([0,1,2,3,1,1], -4, 2, 1) == 0;
+        assert std.array.count([0,1,2,3,1,1], -4, 4, 1) == 2;
+        assert std.array.exclude([0,1,2,3,1], 1, 2, 1) == [0,2,3,1];
+        assert std.array.rfind([0,1,2,3,2,1,0], -3, 3, 2) == 4;
+
+        assert std.array.is_sorted([1,2,3], func(x,y) = 0) == true;
+        assert std.array.is_sorted([3,2,1], func(x,y) = 1) == false;
+        assert catch( std.array.is_sorted([1,"a"]) ) != null;
+        assert catch( std.array.is_sorted([nan]) ) != null;
+
+        assert std.array.binary_search([], 1) == null;
+        assert std.array.lower_bound([], 1) == 0;
+        assert std.array.upper_bound([], 1) == 0;
+        assert std.array.equal_range([], 1) == [ 0, 0 ];
+        assert std.array.binary_search([10,11,12,13,14], 12, func(x,y) = (x % 10 <=> y % 10)) == 2;
+        assert std.array.binary_search([10,11,12,13,14], 13, func(x,y) = (x % 10 <=> y % 10)) == 3;
+        assert std.array.binary_search([10,11,12,13,14], 19, func(x,y) = (x % 10 <=> y % 10)) == null;
+        assert std.array.lower_bound([10,11,12,13,14], 12, func(x,y) = (x % 10 <=> y % 10)) == 2;
+        assert std.array.upper_bound([10,11,12,13,14], 12, func(x,y) = (x % 10 <=> y % 10)) == 3;
+        assert std.array.equal_range([10,11,12,13,14], 12, func(x,y) = (x % 10 <=> y % 10)) == [ 2, 1 ];
+
+        assert std.array.sort([]) == [];
+        assert std.array.sort([1]) == [1];
+        assert std.array.usort([]) == [];
+        assert std.array.usort([1]) == [1];
+        assert std.array.usort([2,1,2,1]) == [1,2];
+        assert std.array.sort([3,2,1], func(x,y) = (y <=> x)) == [3,2,1];
+        assert catch( std.array.sort([1,"a"]) ) != null;
+        assert catch( std.array.sort([nan,1]) ) != null;
+
+        assert std.array.ksort({}, func(x,y) = (y <=> x)) == [];
+        assert std.array.ksort({a:1,b:2,c:3}, func(x,y) = (y <=> x)) == [["c",3],["b",2],["a",1]];
+
+        assert std.array.max_of([]) == null;
+        assert std.array.max_of([null,null]) == null;
+        assert std.array.max_of([5,null]) == 5;
+        assert std.array.min_of([null,null]) == null;
+        assert std.array.min_of([null,5]) == 5;
+
+        assert std.array.rotate([1,2,3], 3) == [1,2,3];
+        assert std.array.rotate([1,2,3], -3) == [1,2,3];
+        assert std.array.rotate([1,2,3], 6) == [1,2,3];
+        assert std.array.rotate([1,2,3], -6) == [1,2,3];
+        assert std.array.rotate([1,2,3], 1) == [3,1,2];
+        assert std.array.rotate([1,2,3], -1) == [2,3,1];
+
+        assert std.array.shuffle([], 42) == [];
+        assert std.array.shuffle([1], 42) == [1];
+        assert std.array.shuffle([1,2,3], 0) == std.array.shuffle([1,2,3], 0);
+        assert std.array.shuffle([1,2,3], 1) == std.array.shuffle([1,2,3], 1);
+
+        assert std.array.generate(func(x,v) = v, 3) == [null,null,null];
+
+        assert countof std.array.copy_keys({}) == 0;
+        assert countof std.array.copy_values({}) == 0;
+
 ///////////////////////////////////////////////////////////////////////////////
       )__");
     code.execute();

@@ -217,7 +217,7 @@ void
 std_ini_format_to_file(V_string path, V_object value)
   {
     tinyfmt_file fmt;
-    fmt.open(path.safe_c_str(), tinyfmt::open_write | tinyfmt::open_binary);
+    fmt.open(path.safe_c_str(), tinyfmt::open_create_truncate | tinyfmt::open_binary);
     do_format_to(fmt, value);
     fmt.flush();
   }
