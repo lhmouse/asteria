@@ -61,6 +61,15 @@ class Source_Location
         return this->m_column;
       }
 
+    Source_Location&
+    reset(const cow_string& xfile, int xline, int xcolumn) noexcept
+      {
+        this->m_file = xfile;
+        this->m_line = xline;
+        this->m_column = xcolumn;
+        return *this;
+      }
+
     tinyfmt&
     print_to(tinyfmt& fmt) const;
   };

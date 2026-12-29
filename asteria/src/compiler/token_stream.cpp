@@ -767,7 +767,7 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
     cow_vector<Token> toks;
     toks.swap(this->m_toks);
     toks.clear();
-    this->m_terminus = Source_Location(file, start_line, 1);
+    this->m_terminus.reset(file, start_line, 1);
 
     // Save the position of an unterminated block comment.
     opt<Source_Location> bcomm;
@@ -860,8 +860,8 @@ reload(const cow_string& file, int start_line, tinyfmt&& cbuf)
                 "Block comment unclosed\n[unmatched `/*` at '$1']", *bcomm);
 
     // Reverse the token sequence and accept it.
-    this->m_toks = move(toks);
-    this->m_terminus = Source_Location(file, reader.line() + 1, 1);
+    this->m_toks.swap(toks);
+    this->m_terminus.reset(file, reader.line() + 1, 1);
   }
 
 }  // namespace asteria
