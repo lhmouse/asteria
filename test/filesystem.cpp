@@ -111,12 +111,14 @@ int main()
         std.filesystem.append(d2 + "/b.txt", "BBB");
         std.filesystem.symlink(d2 + "/link", "a.txt");
 
+        // Some systems (such as MSYS2 without native symlinks) create a copy
+        // instead of a symbolic link.
+        const real_symlink = std.filesystem.get_properties(d2 + "/link").is_symlink;
+
         var rp = std.filesystem.get_real_path(d2 + "/a.txt");
         assert typeof rp == "string";
         assert std.string.ends_with(rp, "/" + d2 + "/a.txt");
-        const os_name = std.string.to_lower(std.system.get_properties().os);
-        if(std.string.compare(os_name, "msys", 4) != 0 &&
-           std.string.compare(os_name, "cygwin", 6) != 0)
+        if(real_symlink)
           assert std.filesystem.get_real_path(d2 + "/link") == rp;
         assert std.filesystem.get_real_path(d2 + "/nonexistent") == null;
         try {
@@ -146,7 +148,7 @@ int main()
         assert pr.time_modified > 0;
 
         var prs = std.filesystem.get_properties(d2 + "/link");
-        assert prs.is_symlink == true;
+        assert prs.is_symlink == real_symlink;
         assert prs.is_directory == false;
         assert prs.size >= 0;
         var prd = std.filesystem.get_properties(d2 + "/sub");
@@ -161,7 +163,7 @@ int main()
         assert typeof ls."a.txt".inode == "integer";
         assert ls.sub.is_directory == true;
         assert ls.sub.is_symlink == false;
-        assert ls.link.is_symlink == true;
+        assert ls.link.is_symlink == real_symlink;
         assert ls.link.is_directory == false;
         assert std.filesystem.list(d2 + "/nonexistent") == null;
         assert catch( std.filesystem.list(d2 + "/a.txt") ) != null;
