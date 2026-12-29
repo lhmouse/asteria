@@ -354,7 +354,7 @@ do_accept_expression_opt(Token_Stream& tstrm)
     if(!do_accept_expression(units, tstrm))
       return nullopt;
 
-    Statement::S_expression xexpr = { move(sloc), move(units) };
+    Statement::S_expression xexpr = { sloc, move(units) };
     return move(xexpr);
   }
 
@@ -366,11 +366,10 @@ do_accept_expression_and_check(cow_vector<Expression_Unit>& units,
     if(!do_accept_expression(units, tstrm))
       return false;
 
-    if(!units.back().may_be_void())
-      return true;
-
-    Expression_Unit::S_check_argument xunit = { move(sloc), by_ref };
-    units.emplace_back(move(xunit));
+    if(units.back().may_be_void()) {
+      Expression_Unit::S_check_argument xunit = { sloc, by_ref };
+      units.emplace_back(move(xunit));
+    }
     return true;
   }
 
@@ -382,7 +381,7 @@ do_accept_expression_as_rvalue_opt(Token_Stream& tstrm)
     if(!do_accept_expression_and_check(units, tstrm, false))
       return nullopt;
 
-    Statement::S_expression xexpr = { move(sloc), move(units) };
+    Statement::S_expression xexpr = { sloc, move(units) };
     return move(xexpr);
   }
 
@@ -479,7 +478,7 @@ do_accept_variable_definition_opt(Token_Stream& tstrm)
       if(!qinit)
         qinit.emplace();
 
-      Statement::variable_declaration decl = { move(sloc), move(*qdecl), move(*qinit) };
+      Statement::variable_declaration decl = { sloc, move(*qdecl), move(*qinit) };
       decls.emplace_back(move(decl));
 
       // Look for the separator.
@@ -524,7 +523,7 @@ do_accept_immutable_variable_definition_opt(Token_Stream& tstrm)
         throw Compiler_Error(xtc_status,
                   compiler_status_equals_sign_expected, tstrm.next_sloc());
 
-      Statement::variable_declaration decl = { move(sloc), move(*qdecl), move(*qinit) };
+      Statement::variable_declaration decl = { sloc, move(*qdecl), move(*qinit) };
       decls.emplace_back(move(decl));
 
       // Look for the separator.
@@ -569,7 +568,7 @@ do_accept_reference_definition_opt(Token_Stream& tstrm)
         throw Compiler_Error(xtc_status,
                   compiler_status_arrow_expected, tstrm.next_sloc());
 
-      Statement::reference_declaration decl = { move(sloc), move(*qname), move(*qinit) };
+      Statement::reference_declaration decl = { sloc, move(*qname), move(*qinit) };
       decls.emplace_back(move(decl));
 
       // Look for the separator.
@@ -671,7 +670,7 @@ do_accept_function_definition_opt(Token_Stream& tstrm)
     Statement::S_return xendf = { move(cl_sloc), true, Statement::S_expression() };
     body.emplace_back(move(xendf));
 
-    Statement::S_function xstmt = { move(sloc), move(*qname), move(params), move(body) };
+    Statement::S_function xstmt = { sloc, move(*qname), move(params), move(body) };
     return move(xstmt);
   }
 
@@ -695,7 +694,7 @@ do_accept_defer_statement_opt(Token_Stream& tstrm)
       throw Compiler_Error(xtc_status,
                 compiler_status_semicolon_expected, tstrm.next_sloc());
 
-    Statement::S_defer xstmt = { move(sloc), move(*kexpr) };
+    Statement::S_defer xstmt = { sloc, move(*kexpr) };
     return move(xstmt);
   }
 
@@ -1219,7 +1218,7 @@ do_accept_break_statement_opt(Token_Stream& tstrm, scope_flags scope)
       throw Compiler_Error(xtc_status,
                 compiler_status_semicolon_expected, tstrm.next_sloc());
 
-    Statement::S_break xstmt = { move(sloc), target };
+    Statement::S_break xstmt = { sloc, target };
     return move(xstmt);
   }
 
@@ -1257,7 +1256,7 @@ do_accept_continue_statement_opt(Token_Stream& tstrm, scope_flags scope)
       throw Compiler_Error(xtc_status,
                 compiler_status_semicolon_expected, tstrm.next_sloc());
 
-    Statement::S_continue xstmt = { move(sloc), target };
+    Statement::S_continue xstmt = { sloc, target };
     return move(xstmt);
   }
 
@@ -1281,7 +1280,7 @@ do_accept_throw_statement_opt(Token_Stream& tstrm)
       throw Compiler_Error(xtc_status,
                 compiler_status_semicolon_expected, tstrm.next_sloc());
 
-    Statement::S_throw xstmt = { move(sloc), move(*kexpr) };
+    Statement::S_throw xstmt = { sloc, move(*kexpr) };
     return move(xstmt);
   }
 
@@ -1329,7 +1328,7 @@ do_accept_return_statement_opt(Token_Stream& tstrm)
                 tstrm.next_sloc());
 
     xexpr.sloc = move(arg_sloc);
-    Statement::S_return xstmt = { move(sloc), refsp.value_or(false), move(xexpr) };
+    Statement::S_return xstmt = { sloc, refsp.value_or(false), move(xexpr) };
     return move(xstmt);
   }
 
@@ -1365,7 +1364,7 @@ do_accept_assert_statement_opt(Token_Stream& tstrm)
       throw Compiler_Error(xtc_status,
                 compiler_status_semicolon_expected, tstrm.next_sloc());
 
-    Statement::S_assert xstmt = { move(sloc), move(*kexpr), move(*kmsg) };
+    Statement::S_assert xstmt = { sloc, move(*kexpr), move(*kmsg) };
     return move(xstmt);
   }
 
@@ -1414,7 +1413,7 @@ do_accept_try_statement_opt(Token_Stream& tstrm, scope_flags scope)
       throw Compiler_Error(xtc_status,
                 compiler_status_nondeclarative_statement_expected, tstrm.next_sloc());
 
-    Statement::S_try xstmt = { move(sloc), move(*qbtry), move(sloc_catch), move(*kexcept),
+    Statement::S_try xstmt = { sloc, move(*qbtry), move(sloc_catch), move(*kexcept),
                                move(*qbcatch) };
     return move(xstmt);
   }
@@ -1856,7 +1855,7 @@ do_accept_closure_function(cow_vector<Expression_Unit>& units, Token_Stream& tst
 
     auto unique_name = sformat("__closure:$1:$2", sloc.line(), sloc.column());
 
-    Expression_Unit::S_closure_function xunit = { move(sloc), move(unique_name), move(params),
+    Expression_Unit::S_closure_function xunit = { sloc, move(unique_name), move(params),
                                                   move(qblock->stmts) };
     units.emplace_back(move(xunit));
     return true;
@@ -2177,7 +2176,7 @@ do_accept_variadic_function_call(cow_vector<Expression_Unit>& units, Token_Strea
                 compiler_status_closing_parenthesis_expected, tstrm.next_sloc(),
                 "[unmatched `(` at '$1']", op_sloc);
 
-    Expression_Unit::S_variadic_call xunit = { move(sloc), move(args) };
+    Expression_Unit::S_variadic_call xunit = { sloc, move(args) };
     units.emplace_back(move(xunit));
     return true;
   }
@@ -2235,7 +2234,7 @@ do_accept_import_function_call(cow_vector<Expression_Unit>& units, Token_Stream&
                 status_if_unmatched, tstrm.next_sloc(),
                 "[unmatched `(` at '$1']", op_sloc);
 
-    Expression_Unit::S_import_call xunit = { move(sloc), move(args) };
+    Expression_Unit::S_import_call xunit = { sloc, move(args) };
     units.emplace_back(move(xunit));
     return true;
   }
@@ -2389,7 +2388,7 @@ do_accept_postfix_function_call(cow_vector<Expression_Unit>& units, Token_Stream
                 status_if_unmatched, tstrm.next_sloc(),
                 "[unmatched `(` at '$1']", sloc);
 
-    Expression_Unit::S_function_call xunit = { move(sloc), move(args) };
+    Expression_Unit::S_function_call xunit = { sloc, move(args) };
     units.emplace_back(move(xunit));
     return true;
   }
@@ -2528,7 +2527,7 @@ do_accept_infix_ternary_opt(Token_Stream& tstrm)
                 compiler_status_colon_expected, tstrm.next_sloc(),
                 "[unmatched `$1` at '$2']", !assign ? "?" : "?=", sloc);
 
-    Infix_Element::S_ternary xelem = { move(sloc), assign, move(btrue), { } };
+    Infix_Element::S_ternary xelem = { sloc, assign, move(btrue), { } };
     return move(xelem);
   }
 
