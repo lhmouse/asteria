@@ -334,9 +334,9 @@ struct storage_traits
           ASTERIA_ASSERT(st_old.nelem == 0);
         }
         else
-          do_copy_insert(is_copy_constructible<value_type>(),  // copyable
-                         false_type(),                         // cloning
-                         st_new, st_old);
+          storage_traits::do_copy_insert(is_copy_constructible<value_type>(),  // copyable
+                                         false_type(),                         // cloning
+                                         st_new, st_old);
       }
 
     static
@@ -346,9 +346,9 @@ struct storage_traits
         ASTERIA_ASSERT(st_new.nelem == 0);
         ASTERIA_ASSERT(st_new.nblk == st_old.nblk);
 
-        do_copy_insert(is_copy_constructible<value_type>(),  // copyable
-                       true_type(),                          // cloning
-                       st_new, st_old);
+        storage_traits::do_copy_insert(is_copy_constructible<value_type>(),  // copyable
+                                       true_type(),                          // cloning
+                                       st_new, st_old);
       }
   };
 

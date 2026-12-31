@@ -263,7 +263,7 @@ struct storage_traits
         ASTERIA_ASSERT(append_count <= st_old.epos - append_from);
         ASTERIA_ASSERT(append_count <= st_new.max_nelem_for_nblk(st_new.nblk) - st_new.epos);
 
-        return do_transfer(
+        return storage_traits::do_transfer(
             is_move_constructible<value_type>(),              // movable
             conjunction<is_trivially_copyable<value_type>,
                         is_std_allocator<allocator_type>>(),  // trivial
