@@ -1,5 +1,5 @@
 // This file is part of Asteria.
-// Copyright (C) 2024-2026 LH_Mouse. All wrongs reserved.
+// Copyright (C) 2024-2027 LH_Mouse. All wrongs reserved.
 
 #ifndef ASTERIA_ROCKET_SHARED_FUNCTION_
 #define ASTERIA_ROCKET_SHARED_FUNCTION_
