@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - uses: msys2/setup-msys2@v2
-        with: { msystem: MSYS }
+        with: { msystem: MSYS, update: true }
 
       - name: Install dependencies
         run: >-
